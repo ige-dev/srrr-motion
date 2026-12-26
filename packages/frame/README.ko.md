@@ -1,0 +1,200 @@
+<h1 align="center">
+  <img src="https://cdn.jsdelivr.net/npm/srrr-motion@0.6.0/brand/srrr.svg" width="180" height="48" alt="srrr-motion">
+</h1>
+
+<p align="center">
+  <strong>React와 Next.js에서 구현하는 네이티브 앱의 제스처와 스프링 애니메이션</strong><br>
+  <a href="https://github.com/ige-dev/srrr-motion/blob/main/README.md">English</a> · <a href="https://github.com/ige-dev/srrr-motion/blob/main/packages/frame/GUIDE.ko.md">컴포넌트 가이드</a> · <a href="https://github.com/ige-dev/srrr-motion/issues">이슈</a>
+</p>
+
+**srrr-motion**은 iOS와 Android에서 익숙한 동작을 웹에서 구현하는 React 라이브러리입니다. 바텀시트를 끌어 올리거나 목록을 옆으로 밀어 메뉴를 열 수 있습니다. 같은 스프링과 제스처를 직접 만든 UI에도 적용할 수 있습니다.
+
+![바텀시트로 일정을 펼치고, 스와이프로 메뉴를 열고, 시간에 따른 스프링 위치를 확인하는 예시](https://raw.githubusercontent.com/ige-dev/srrr-motion/main/assets/interactions.png)
+
+## 설치하기
+
+```sh
+npm i srrr-motion
+```
+
+React와 React DOM은 18.3.1 또는 19.x의 같은 버전으로 맞추세요. 기본 npm 설정에서는 Motion도 함께 설치됩니다. 피어 의존성 자동 설치를 껐다면 `motion`을 별도로 설치하세요. 지원 범위는 12.23 이상 16 미만입니다. 별도 CSS import나 Provider 설정은 필요 없습니다.
+
+**로컬 빌드를 시험할 때는** 앱의 `package.json` 옆에 `srrr-motion.tgz`를 놓고 `npm i ./srrr-motion.tgz`를 실행하세요. 두 방식 모두 import 경로는 같습니다.
+
+## 첫 바텀시트 만들기
+
+Next.js의 `app/page.tsx`에 아래 코드를 붙여 넣으세요. 일반 React 프로젝트에서도 그대로 컴포넌트로 쓸 수 있습니다.
+
+```tsx
+import { BottomSheet, FrameClose } from "srrr-motion";
+
+export default function Trip() {
+  return (
+    <BottomSheet
+      label="당일 여행"
+      trigger="일정 보기"
+      snapPoints={[0.4, 0.9]}
+      handleLabel="시트 높이"
+      footer={<FrameClose>완료</FrameClose>}
+    >
+      <h2>서울</h2>
+      <p>09:00 · 성수에서 커피 한 잔</p>
+      <p>11:00 · 서울숲 산책</p>
+    </BottomSheet>
+  );
+}
+```
+
+**일정 보기**를 누르면 시트가 화면 높이의 40%까지 올라옵니다. 손잡이를 위로 끌거나 손잡이에 포커스를 두고 ↑ 키를 누르면 90%까지 펼쳐집니다. **완료**를 누르면 시트가 닫히고 포커스가 처음 누른 버튼으로 돌아옵니다.
+
+Next.js App Router에서는 이 페이지를 서버 컴포넌트로 유지할 수 있습니다. 제스처, 스크롤, 포커스는 라이브러리 내부의 클라이언트 컴포넌트가 처리합니다. 직접 상태나 이벤트, 훅을 다루는 컴포넌트에만 `"use client"`를 붙이세요.
+
+## 어디에서 가져오나요?
+
+| 가져올 경로          | 용도                                       | Next.js에서 사용하는 곳                                   |
+| -------------------- | ------------------------------------------ | --------------------------------------------------------- |
+| `srrr-motion`        | 패널, 버튼, 스크롤 영역 등 완성된 컴포넌트 | 직렬화할 수 있는 속성으로 서버 컴포넌트에서 렌더링합니다. |
+| `srrr-motion/motion` | 직접 제어하는 스프링, 제스처, 전환 효과    | 클라이언트 컴포넌트에서 훅을 호출합니다.                  |
+| `srrr-motion/core`   | DOM을 사용하지 않는 값, 곡선, 영역 계산    | 서버와 브라우저 양쪽에서 계산할 수 있습니다.              |
+
+## 용도별로 고르기
+
+| 만들고 싶은 화면                                    | 사용할 기능                                      |
+| --------------------------------------------------- | ------------------------------------------------ |
+| 아래에서 올라오는 시트, 확인 창, 옆에서 나오는 메뉴 | `BottomSheet`, `Modal`, `Drawer`, `Frame`        |
+| 화면 키보드 위에 고정되는 댓글 입력창               | `footer`, `keyboardBehavior`                     |
+| 썸네일이 상세 화면으로 펼쳐지는 전환                | `useHero`                                        |
+| 안내 문구와 알림의 등장·퇴장                        | `useFade`, `useFadeUp`, `useZoomUpDown`          |
+| 밀어서 보관하는 메일함, 순서를 바꾸는 재생 목록     | `SwipeActions`, `ReorderList`, `PullToRefresh`   |
+| 선택 탭이나 스크롤 목록                             | `SegmentedControl`, `ScrollArea`                 |
+| 배치와 움직임을 직접 설계한 모달                    | `MotionFrame`, `useMotionFrame`                  |
+| 카드 슬라이더, 손을 떼도 관성으로 움직이는 화면     | `useSnapMotion`, `usePanMotion`                  |
+| 직접 그리는 애니메이션이나 서버에서의 계산          | `createSpring`, `createInertia`, `releaseTarget` |
+
+## 모양과 움직임 바꾸기
+
+공통 디자인은 `theme`부터 설정하세요. `headerPadding`, `bodyPadding`, `footerPadding`은 영역별 여백을, `handleLength`와 `handleThickness`는 손잡이 막대 크기를 조절합니다. `styles`와 `classNames`는 추가 스타일이 필요할 때만 사용하세요.
+
+`{...motionPresets.ios}`와 `{...motionPresets.android}` 중 하나를 시트에 적용해 보세요. iOS 설정은 손을 뗄 때의 속도로 정지 위치를 예측하고, Android 설정은 한 번에 한 단계씩 이동합니다. 두 설정 모두 웹용 프리셋이라 기기 종류와 관계없이 직접 선택할 수 있습니다.
+
+```tsx
+import { BottomSheet, FrameClose, motionPresets } from "srrr-motion";
+
+export default function Places() {
+  return (
+    <BottomSheet
+      {...motionPresets.ios}
+      label="저장한 장소"
+      trigger="저장한 장소"
+      variant="floating"
+      handle={{ size: 44 }}
+      handleLabel="저장한 장소 닫기"
+      theme={{ radius: 28, surface: "#fff", color: "#18231e" }}
+    >
+      <h2>서울숲 산책</h2>
+      <FrameClose>닫기</FrameClose>
+    </BottomSheet>
+  );
+}
+```
+
+- `handle={false}`는 손잡이와 여백을 함께 없앱니다. `handle={{ indicator: false }}`는 막대만 숨기고 드래그 영역을 남깁니다.
+- 스크롤바는 중립색이고 기본 패널의 오버레이는 불투명도 40%의 검정입니다. `theme.scrollbarColor`와 `theme.backdrop`으로 각각 바꿀 수 있습니다. `MotionFrame`은 `theme.backdrop`을 생략하면 브라우저의 기본 배경을 사용합니다.
+- 내용이 넘치면 SimpleBar를 불러옵니다. `scrollbar="native"`를 지정하면 브라우저 기본 스크롤바를 사용합니다. 키보드 조작과 운영체제의 동작 줄이기 설정도 지원합니다.
+
+## 링크를 누르면 닫힌 뒤 이동하기
+
+```tsx
+import { Drawer, FrameClose } from "srrr-motion";
+
+export default function Menu() {
+  return (
+    <Drawer
+      label="내 메뉴"
+      trigger="메뉴 열기"
+      side="left"
+      handleLabel="메뉴 닫기"
+      theme={{ surface: "#1b1930", color: "white", radius: 16, width: 360 }}
+      footer={<FrameClose>닫기</FrameClose>}
+    >
+      <a href="/profile">내 프로필</a>
+    </Drawer>
+  );
+}
+```
+
+같은 탭에서 여는 일반 링크는 패널이 닫히고 포커스와 스크롤이 복원된 뒤 이동합니다. 새 탭, 다운로드, 앱에서 취소한 클릭은 그대로 둡니다. 자동 처리를 끄려면 `closeOnNavigate={false}`를 지정하세요. Next.js `Link`는 [가이드](https://github.com/ige-dev/srrr-motion/blob/main/packages/frame/GUIDE.ko.md)의 `onNavigate`와 `closeThen` 예제를 참고하세요.
+
+## 원하는 애니메이션 만들기
+
+`useHero`, `useFade`, `useFadeUp`, `useZoom`을 사용할 때는 `show`를 훅에 넘기고, JSX는 `effect.present`로 표시하세요. `fromOpacity`는 등장 시작값입니다. 퇴장할 때는 현재 불투명도에서 0까지 이어집니다. `useZoom`과 `useZoomUpDown`은 같은 훅입니다.
+
+`srrr-motion/motion`의 훅을 직접 만든 화면에 연결할 수 있습니다. 아래 예제에서 **이동**을 누른 뒤 점이 멈추기 전에 **돌아오기**를 눌러 보세요. 위치를 Motion에 직접 연결하므로 매 프레임 React 상태를 갱신할 필요가 없습니다.
+
+```tsx
+"use client";
+
+import { motion } from "motion/react";
+import { useNativeMotion } from "srrr-motion/motion";
+
+export default function SpringDot() {
+  const { value, start } = useNativeMotion(0);
+
+  return (
+    <div>
+      <motion.div
+        aria-hidden
+        style={{ x: value, width: 20, height: 20, borderRadius: 10, background: "#288858" }}
+      />
+      <button onClick={() => start(120)}>이동</button>
+      <button onClick={() => start(0)}>돌아오기</button>
+    </div>
+  );
+}
+```
+
+렌더링을 직접 제어하려면 `srrr-motion/core`에서 `createSpring`을 가져오세요. `createSpring({ from: 0, to: 1 }).sample(120)`은 120ms 시점의 위치와 완료 여부를 반환합니다. 코어는 React나 브라우저 없이도 실행됩니다.
+
+[상세 가이드](https://github.com/ige-dev/srrr-motion/blob/main/packages/frame/GUIDE.ko.md)에서 외부 상태 제어, 손잡이 교체, 키보드 정렬, 모션 시퀀스와 버전별 주의점을 확인할 수 있습니다.
+
+## 패널 안에서 입력하기
+
+댓글 입력창은 `footer`에 두고 메시지는 본문에 넣으세요. 기본값인 `keyboardBehavior="auto"`는 시트를 보이는 영역 안으로 올립니다. 대화를 넓게 보려면 `"expand"`, 스냅 비율을 유지하려면 `"resize"`를 사용하세요. 앱이 직접 처리할 때는 `"none"`을 지정합니다. 선택한 스냅 인덱스는 바뀌지 않습니다.
+
+기본적으로 폼을 열면 입력칸을 누르거나 Tab 키로 이동할 때까지 기다립니다. 검색창은 `initialFocus="input"`으로 첫 입력칸에, 내용을 읽는 창은 `initialFocus="dialog"`로 창 자체에 포커스를 둘 수 있습니다. 창을 닫으면 페이지 위치를 복원하고 키보드가 늦게 내려가며 생기는 이동을 잠시 보정합니다. 다음 터치나 휠, 키 입력이 있으면 바로 보정을 멈춥니다. 직접 만든 `MotionFrame`에서는 긴 폼을 높이가 제한된 `ScrollArea`에 넣고 조작 버튼을 그 아래에 두세요.
+
+로컬 문서의 `/ko/keyboard`, `/ko/hero`, `/ko/fade-zoom`에서 직접 실행해 보세요. [컴포넌트 가이드](https://github.com/ige-dev/srrr-motion/blob/main/packages/frame/GUIDE.ko.md)에는 댓글 입력창, 등장·퇴장 훅과 직접 스타일을 계산하는 함수의 예제가 있습니다.
+
+## 자주 겪는 문제
+
+| 증상                                              | 확인할 내용                                                                                                                            |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| 사라지는 애니메이션이 중간에 끊겨요.              | 표시 여부를 훅에 전달하고 `effect.present`가 참인 동안 `effect.ref`를 연결한 요소를 유지하세요. `useHero`는 원래 썸네일도 남겨 두세요. |
+| 키보드 위에 빈 공간이 생겨요.                     | 앱에서 키보드 높이만큼 추가로 올리고 있는지 확인하세요. 앱이 직접 조정한다면 `keyboardBehavior="none"`을 사용하세요.                   |
+| Next.js에서 경로를 바꾸면 드로어가 바로 사라져요. | 패널 안에서 링크의 `onNavigate` 기본 동작을 취소하고 `closeThen(() => router.push(href))`를 사용하세요.                                |
+| 드래그하기가 어려워요.                            | 이름이 있는 닫기 버튼과 키보드나 탭으로 같은 동작을 하는 방법을 제공하세요. 동작 줄이기 설정도 확인하세요.                             |
+
+문제를 제보할 때는 운영체제, 브라우저, 패키지 버전, 패널 종류와 간단한 재현 예제를 알려 주세요. 비밀번호, 토큰, 개인정보는 제외하고 예시 데이터를 사용하세요.
+
+## 문서와 예제 실행하기
+
+Node.js 22.18 이상에서 저장소 최상위 폴더를 열고 다음 명령을 실행하세요.
+
+```sh
+npm ci
+npm run dev
+```
+
+`http://127.0.0.1:3210/ko`에서 한국어 문서를 볼 수 있습니다. 기본 언어는 영어입니다. 플레이그라운드에서 시작해 스타일 스튜디오와 스프링 그래프를 사용해 보세요. 설치 파일만 필요하다면 `npm run pack:local`을 실행하세요.
+
+### 같은 Wi-Fi에서 테스트하기
+
+```sh
+npm run build
+npm run start:lan
+```
+
+신뢰할 수 있는 같은 네트워크의 휴대폰에서 터미널에 표시된 주소를 열고 `/ko/keyboard#device`에서 테스트하세요. 키보드를 올리고 내릴 때 입력칸 아래 여백과 배경 이동량을 볼 수 있습니다. 어댑터가 여러 개면 `npm run start:lan -- <PC의 Wi-Fi IPv4 주소>`로 선택하세요. HTTP 연결에서는 테스트 값만 입력하세요. Ctrl+C로 공유를 중지합니다.
+
+**관리자** · [MehMeh](https://www.npmjs.com/~mehmeh-moontaera)  
+**라이선스** · UNLICENSED

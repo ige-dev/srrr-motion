@@ -1,0 +1,306 @@
+/* Plain application classes can override defaults regardless of stylesheet order. */
+@layer srrr {
+  [data-vf-layer] {
+    position: fixed;
+    inset: 0;
+    box-sizing: border-box;
+    border: 0;
+    margin: 0;
+    padding: var(--vf-inset, 0px);
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    align-items: center;
+    justify-content: center;
+    overflow: clip;
+    overscroll-behavior: contain;
+    background: transparent;
+    color: inherit;
+    isolation: isolate;
+  }
+  [data-vf-layer][open],
+  [data-vf-layer="container"] {
+    display: flex;
+  }
+  [data-vf-layer="container"] {
+    position: absolute;
+    height: 100%;
+    z-index: 1;
+  }
+  [data-vf-layer="viewport"]:is([data-placement="bottom"], [data-placement="center"]) {
+    padding-top: max(var(--vf-inset, 0px), env(safe-area-inset-top, 0px));
+  }
+  :where([data-vf-layer="viewport"][data-variant="attached"][data-placement="bottom"])
+    > [data-vf-panel] {
+    padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+  }
+  [data-vf-pass-through] {
+    pointer-events: none;
+  }
+  [data-vf-pass-through] > [data-vf-panel] {
+    pointer-events: auto;
+  }
+  [data-vf-layer]::backdrop {
+    background: transparent;
+  }
+  [data-vf-backdrop] {
+    position: absolute;
+    inset: 0;
+    background: var(--vf-backdrop, rgb(0 0 0 / 40%));
+    opacity: 0;
+    touch-action: none;
+  }
+  [data-vf-panel] {
+    box-sizing: border-box;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(calc(100% - 32px), var(--vf-width, 440px));
+    max-height: calc(100% - 32px);
+    color: var(--vf-color, #17171e);
+    border: var(--vf-border, none);
+    line-height: var(--vf-line-height, inherit);
+    background: var(--vf-bg, white);
+    border-radius: var(--vf-radius, 22px);
+    box-shadow: var(--vf-shadow, 0 12px 56px rgb(0 0 0 / 14%));
+    overflow: clip;
+    text-align: start;
+    outline: none;
+    accent-color: var(--vf-accent, auto);
+  }
+  [data-vf-panel] :focus-visible {
+    outline-color: var(--vf-accent, revert);
+  }
+  /* Hide inline content until hydration positions the first frame. */
+  :where([data-placement="bottom"]) > [data-vf-panel] {
+    align-self: flex-end;
+    width: min(100%, var(--vf-width, 640px));
+    max-height: 100%;
+    border-radius: var(--vf-radius, 24px) var(--vf-radius, 24px) 0 0;
+    transform: translateY(calc(100% + var(--vf-inset, 0px)));
+  }
+  :where([data-placement="center"]) > [data-vf-panel] {
+    opacity: 0;
+  }
+  :where([data-placement="left"]) > [data-vf-panel] {
+    transform: translateX(calc(-100% - var(--vf-inset, 0px)));
+  }
+  :where([data-placement="right"]) > [data-vf-panel] {
+    transform: translateX(calc(100% + var(--vf-inset, 0px)));
+  }
+  [data-vf-layer][data-placement="right"] {
+    justify-content: flex-end;
+  }
+  [data-vf-layer][data-placement="left"] {
+    justify-content: flex-start;
+  }
+  :where([data-placement="left"], [data-placement="right"]) > [data-vf-panel] {
+    width: min(92%, var(--vf-width, 400px));
+    height: 100%;
+    max-height: 100%;
+    border-radius: var(--vf-radius, 0);
+  }
+  :where([data-variant="floating"]) > [data-vf-panel] {
+    border-radius: var(--vf-radius, 24px);
+  }
+  :where(
+      [data-vf-layer="viewport"][data-placement="left"],
+      [data-vf-layer="viewport"][data-placement="right"]
+    )
+    > [data-vf-panel] {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+  }
+  [data-vf-stack] {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1 1 auto;
+    background: inherit;
+  }
+  :where([data-placement="bottom"]) > [data-vf-panel] > [data-vf-stack] {
+    flex: 0 1 auto;
+  }
+  [data-vf-body] {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding: var(--vf-padding, 20px 24px);
+  }
+  [data-vf-header],
+  [data-vf-footer] {
+    flex: none;
+    background: inherit;
+    padding: var(--vf-padding, 20px 24px);
+  }
+  [data-vf-footer] {
+    z-index: 1;
+  }
+  /* A docked keyboard already covers the home indicator. Preserve authored gaps. */
+  [data-vf-layer] {
+    --vf-bottom-safe: env(safe-area-inset-bottom, 0px);
+  }
+  [data-vf-layer][data-vf-keyboard] {
+    --vf-bottom-safe: 0px;
+  }
+  :where([data-vf-keyboard][data-placement="center"]) > [data-vf-panel] {
+    max-height: max(calc(100% - 32px), 94%);
+  }
+  [data-vf-keyboard="expand"][data-placement="bottom"] > [data-vf-panel] {
+    height: 100%;
+  }
+  /* In very short windows, make even unusually tall fixed slots reachable. */
+  [data-vf-compact] > [data-vf-panel] > [data-vf-stack] {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  [data-vf-compact] > [data-vf-panel] > [data-vf-stack] > [data-vf-body] {
+    flex: none;
+    /* Keep the header within one swipe even for a long chat history. */
+    max-height: clamp(80px, 100%, 192px);
+    overscroll-behavior-y: auto;
+  }
+  [data-vf-header] {
+    padding-bottom: 0;
+  }
+  [data-vf-handle="inline"] + [data-vf-header] {
+    padding-top: 0;
+  }
+  [data-vf-grip] {
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+  }
+  [data-vf-grip]:active {
+    cursor: grabbing;
+  }
+  [data-vf-handle] {
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 100%;
+    height: var(--vf-grip-size, 28px);
+    border: none;
+    outline-offset: -4px;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+  }
+  [data-vf-handle="overlay"] {
+    position: absolute;
+    z-index: 2;
+    inset: 0 0 auto;
+  }
+  [data-vf-indicator] {
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+  [data-vf-indicator="custom"] {
+    color: var(--vf-handle, inherit);
+  }
+  [data-vf-indicator="bar"] {
+    width: var(--vf-handle-length, 40px);
+    height: var(--vf-handle-thickness, 4px);
+    border-radius: var(--vf-handle-radius, 10px);
+    background: var(--vf-handle, #d1d1d8);
+  }
+  :where([data-placement="left"], [data-placement="right"])
+    > [data-vf-panel]
+    > [data-vf-stack]
+    > [data-vf-handle] {
+    inset: calc(50% - 40px) auto auto 0;
+    width: var(--vf-grip-size, 22px);
+    height: 80px;
+  }
+  :where([data-placement="left"]) > [data-vf-panel] > [data-vf-stack] > [data-vf-handle] {
+    left: auto;
+    right: 0;
+  }
+  :where([data-placement="left"], [data-placement="right"])
+    > [data-vf-panel]
+    > [data-vf-stack]
+    > [data-vf-handle]
+    > [data-vf-indicator="bar"] {
+    height: var(--vf-handle-length, 40px);
+    width: var(--vf-handle-thickness, 4px);
+  }
+  :where([data-vf-layer="viewport"][data-variant="attached"]:not([data-placement="center"]))
+    > [data-vf-panel]
+    > [data-vf-stack]
+    > :last-child {
+    margin-bottom: max(var(--vf-safe-bottom, 0px), var(--vf-bottom-safe));
+  }
+  [data-vf-layer="viewport"][data-placement="center"],
+  [data-vf-layer="viewport"]:not([data-variant="attached"]) {
+    padding-bottom: max(
+      var(--vf-inset, 0px),
+      var(--vf-safe-bottom, 0px),
+      var(--vf-bottom-safe)
+    );
+    padding-left: max(var(--vf-inset, 0px), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--vf-inset, 0px), env(safe-area-inset-right, 0px));
+  }
+  [data-vf-layer="viewport"]:not([data-variant="attached"])[data-placement="bottom"] {
+    --vf-travel-gap: max(
+      var(--vf-inset, 0px),
+      var(--vf-safe-bottom, 0px),
+      var(--vf-bottom-safe)
+    );
+  }
+  [data-vf-layer="viewport"]:not([data-variant="attached"])[data-placement="left"] {
+    --vf-travel-gap: max(var(--vf-inset, 0px), env(safe-area-inset-left, 0px));
+  }
+  [data-vf-layer="viewport"]:not([data-variant="attached"])[data-placement="right"] {
+    --vf-travel-gap: max(var(--vf-inset, 0px), env(safe-area-inset-right, 0px));
+  }
+  :where([data-variant="actions"]) > [data-vf-panel] {
+    background: transparent;
+    box-shadow: var(--vf-shadow, none);
+    border-radius: var(--vf-radius, 18px);
+    color: var(--vf-color, var(--vf-accent, #1769d4));
+  }
+  :where([data-variant="actions"])
+    > [data-vf-panel]
+    > [data-vf-stack]
+    > :where([data-vf-body], [data-vf-footer], [data-vf-header], [data-vf-handle]) {
+    background: var(--vf-bg, white);
+    padding: var(--vf-padding, 0);
+  }
+  :where([data-variant="actions"]) > [data-vf-panel] > [data-vf-stack] > [data-vf-body] {
+    border-radius: 0 0 var(--vf-radius, 18px) var(--vf-radius, 18px);
+  }
+  :where([data-variant="actions"]) > [data-vf-panel] > [data-vf-stack] > [data-vf-footer] {
+    margin-top: var(--vf-action-gap, 8px);
+    border-radius: var(--vf-radius, 18px);
+    font-weight: 600;
+  }
+  :where([data-variant="actions"])
+    > [data-vf-panel]
+    > [data-vf-stack]
+    > :is([data-vf-body], [data-vf-footer])
+    > button {
+    display: block;
+    width: 100%;
+    color: inherit;
+    background: transparent;
+    min-height: 48px;
+    border: 0;
+    font: inherit;
+    cursor: pointer;
+  }
+  :where([data-variant="actions"])
+    > [data-vf-panel]
+    > [data-vf-stack]
+    > [data-vf-body]
+    > button
+    + button {
+    box-shadow: inset 0 1px var(--vf-divider, rgb(127 127 127 / 25%));
+  }
+}

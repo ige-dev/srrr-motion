@@ -1,0 +1,100 @@
+{
+  "name": "srrr-motion",
+  "version": "0.6.0",
+  "description": "Native-feeling gestures and spring animations for React and Next.js. Build iOS and Android-style bottom sheets, modals, drawers and swipe actions on the web.",
+  "keywords": [
+    "srrr",
+    "react",
+    "nextjs",
+    "typescript",
+    "animation",
+    "motion",
+    "spring",
+    "spring-animation",
+    "shared-element-transition",
+    "hero-animation",
+    "fade-in",
+    "virtual-keyboard",
+    "keyboard-avoidance",
+    "gestures",
+    "touch",
+    "ios",
+    "android",
+    "mobile-web",
+    "bottom-sheet",
+    "react-bottom-sheet",
+    "modal",
+    "react-modal",
+    "drawer",
+    "drag-and-drop",
+    "swipe-actions",
+    "pull-to-refresh",
+    "snap-points",
+    "react-server-components",
+    "ssr",
+    "accessibility"
+  ],
+  "author": "MehMeh (https://www.npmjs.com/~mehmeh-moontaera)",
+  "license": "UNLICENSED",
+  "homepage": "https://github.com/ige-dev/srrr-motion#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ige-dev/srrr-motion.git",
+    "directory": "packages/frame"
+  },
+  "bugs": {
+    "url": "https://github.com/ige-dev/srrr-motion/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist",
+    "styles.css",
+    "styles.d.ts",
+    "brand/srrr.svg",
+    "README.ko.md",
+    "GUIDE.md",
+    "GUIDE.ko.md"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": {
+      "types": "./styles.d.ts",
+      "default": "./styles.css"
+    },
+    "./motion": {
+      "types": "./dist/native.d.ts",
+      "import": "./dist/native.js",
+      "default": "./dist/native.js"
+    },
+    "./core": {
+      "types": "./dist/core.d.ts",
+      "import": "./dist/core.js",
+      "default": "./dist/core.js"
+    }
+  },
+  "scripts": {
+    "build": "node ../../scripts/embed-css.mjs && tsc -p tsconfig.json",
+    "prepack": "npm run build && node ../../scripts/prepare-readmes.mjs"
+  },
+  "peerDependencies": {
+    "motion": ">=12.23.0 <16",
+    "react": "^18.3.1 || ^19.0.0",
+    "react-dom": "^18.3.1 || ^19.0.0"
+  },
+  "dependencies": {
+    "simplebar-core": "1.3.2"
+  }
+}

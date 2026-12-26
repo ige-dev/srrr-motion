@@ -1,0 +1,14 @@
+**/node_modules
+**/.next
+**/out
+**/dist
+**/.env*
+**/.npmrc
+**/*.tsbuildinfo
+**/*.tgz
+**/*.log
+**/*.key
+**/*.pem
+test-results
+playwright-report
+coverage

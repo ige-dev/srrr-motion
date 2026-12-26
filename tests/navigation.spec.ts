@@ -1,0 +1,201 @@
+import { expect, test, type Page } from "@playwright/test";
+import { hydrate } from "./hydrate";
+
+async function setup(page: Page) {
+  await page.route("**/nav-test", (route) =>
+    route.fulfill({ contentType: "text/html", body: "Ready" }),
+  );
+  await page.goto("/nav-test");
+  return hydrate(page, "navigationFixture");
+}
+const changes = (page: Page) => page.evaluate(() => window.changes);
+const trigger = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+async function open(page: Page, name: string) {
+  await trigger(page, name).click();
+  const dialog = page.getByRole("dialog", { name, exact: true });
+  await expect(dialog).toBeVisible();
+  const panel = dialog.locator("[data-vf-panel],[data-vf-surface]");
+  if (name === "Raw") await page.waitForTimeout(450);
+  else if (name === "Modal" || name === "MotionFrame")
+    await expect(panel).toHaveCSS("opacity", "1");
+  else await expect(panel).toHaveCSS("will-change", "auto");
+  return dialog;
+}
+
+for (const kind of ["Drawer", "BottomSheet", "Modal", "MotionFrame", "Raw"]) {
+  test(
+    kind + " keeps the panel mounted until its link can safely navigate",
+    async ({ page }) => {
+      const errors = await setup(page);
+      const dialog = await open(page, kind);
+      const link = dialog.getByRole("link", { name: "Profile" });
+      await link.focus();
+      await link.press("Enter");
+      if (kind !== "Raw") {
+        const moving = await page.evaluate(async () => {
+          const dialog = document.querySelector("dialog[open]")!;
+          const panel = dialog.querySelector("[data-vf-panel],[data-vf-surface]")!;
+          const poses = new Set<string>();
+          while (dialog.isConnected && poses.size < 3) {
+            const style = getComputedStyle(panel);
+            poses.add(style.opacity + style.transform);
+            await new Promise(requestAnimationFrame);
+          }
+          return [
+            poses.size,
+            dialog.getAttribute("data-state"),
+            location.hash,
+            document.documentElement.style.overflow,
+          ];
+        });
+        expect(moving).toEqual([3, "closing", "", "hidden"]);
+      }
+      await expect(page).toHaveURL(/#arrived$/);
+      await expect(dialog).toHaveCount(0);
+      await expect
+        .poll(() => changes(page))
+        .toEqual(
+          kind === "Raw" ? ["closed", "destination"] : ["click", "closed", "destination"],
+        );
+      expect(errors).toEqual([]);
+    },
+  );
+}
+
+test("a document navigation runs after unlocking, with the full destination", async ({
+  page,
+}) => {
+  const errors = await setup(page);
+  await page.route("**/landing?tab=2", (route) =>
+    route.fulfill({ contentType: "text/html", body: "Profile loaded" }),
+  );
+  const dialog = await open(page, "Drawer");
+  await dialog.getByText("Page", { exact: true }).click();
+  await expect(page).toHaveURL(/\/landing\?tab=2#top$/);
+  await expect(page.locator("body")).toHaveText("Profile loaded");
+  expect(await page.evaluate(() => sessionStorage.getItem("closed"))).toBe("closed");
+  expect(errors).toEqual([]);
+});
+
+test("a cancelled click, modifier, download or new tab never queues a close", async ({
+  page,
+}) => {
+  const errors = await setup(page);
+  const dialog = await open(page, "Drawer");
+  await dialog.getByText("Veto").click();
+  const results = await dialog.evaluate((node) => {
+    const outcomes: boolean[] = [];
+    for (const config of [
+      { target: "_blank" },
+      { download: "a.txt" },
+      { href: "mailto:a@example.com" },
+      { ctrlKey: true },
+      { metaKey: true },
+      { altKey: true },
+      { button: 1 },
+      { shiftKey: true },
+    ]) {
+      const a = document.createElement("a");
+      a.href = "#other";
+      Object.assign(a, config);
+      node.append(a);
+      const event = new MouseEvent("click", { bubbles: true, cancelable: true, ...config });
+      document.addEventListener(
+        "click",
+        (e) => {
+          outcomes.push(e.defaultPrevented);
+          e.preventDefault();
+        },
+        { once: true },
+      );
+      a.dispatchEvent(event);
+      a.remove();
+    }
+    return outcomes;
+  });
+  expect(results).toEqual(Array(8).fill(false));
+  await expect(dialog).toHaveAttribute("data-state", "open");
+  await dialog.getByText("Close").click();
+  await expect(dialog).toHaveCount(0);
+  expect(await changes(page)).toEqual(["closed"]);
+  expect(errors).toEqual([]);
+});
+
+test("a veto or reversal cancels stale work, while closeThen runs once after cleanup", async ({
+  page,
+}) => {
+  const errors = await setup(page);
+  const dialog = await open(page, "Drawer");
+  await page.evaluate(() => (window.rejectClose = true));
+  await dialog.getByText("Profile").click();
+  await expect(dialog).toHaveAttribute("data-state", "open");
+  await page.evaluate(() => (window.rejectClose = false));
+  await dialog.getByText("Profile").click();
+  await expect(dialog).toHaveAttribute("data-state", "closing");
+  await page.evaluate(() => window.openPanel(true));
+  await expect(dialog).toHaveAttribute("data-state", "open");
+  await expect(dialog.locator("[data-vf-panel]")).toHaveCSS("will-change", "auto");
+  await dialog.getByText("After exit").click();
+  await expect(dialog).toHaveCount(0);
+  expect(await changes(page)).toEqual(["click", "click", "closed", "task"]);
+  await expect(page).toHaveURL(/nav-test$/);
+  expect(errors).toEqual([]);
+});
+
+test("opt-out preserves ordinary hash links, instant mode still releases focus first", async ({
+  page,
+}) => {
+  const errors = await setup(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const dialog = await open(page, "Normal");
+  await dialog.getByText("Profile").click();
+  await expect(page).toHaveURL(/#arrived$/);
+  await expect(dialog).toHaveAttribute("data-state", "open");
+  await dialog.getByText("Close").click();
+  const next = await open(page, "BottomSheet");
+  await next.getByText("After exit").click();
+  await expect(next).toHaveCount(0);
+  expect((await changes(page)).slice(-2)).toEqual(["closed", "task"]);
+  expect(errors).toEqual([]);
+});
+
+test("theme covers each panel, grip direction, actions and slot spacing without CSS", async ({
+  page,
+}) => {
+  const errors = await setup(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const kind of ["BottomSheet", "Modal", "Drawer", "MotionFrame"]) {
+    const dialog = await open(page, kind);
+    const surface = dialog.locator("[data-vf-panel],[data-vf-surface]");
+    await expect(surface).toHaveCSS("color", "rgb(255, 255, 255)");
+    await expect(surface).toHaveCSS("background-color", "rgb(27, 25, 48)");
+    await expect(surface).toHaveCSS("width", "360px");
+    await expect(surface).toHaveCSS("border-top-left-radius", "16px");
+    await expect(surface).toHaveCSS("border-top-width", "1px");
+    await expect(surface).toHaveCSS("line-height", "25.6px");
+    if (kind === "MotionFrame") {
+      await expect(surface).toHaveCSS("padding", "14px");
+      expect(
+        await dialog.evaluate((el) => getComputedStyle(el, "::backdrop").backgroundColor),
+      ).toBe("rgba(0, 0, 0, 0.54)");
+    } else {
+      await expect(dialog.locator("[data-vf-body]")).toHaveCSS("padding-left", "17px");
+      await expect(dialog.locator("[data-vf-header]")).toHaveCSS("padding-bottom", "9px");
+      await expect(dialog.locator("[data-vf-footer]")).toHaveCSS("padding", "11px");
+      if (kind !== "Modal") {
+        const bar = dialog.locator("[data-vf-indicator]");
+        await expect(bar).toHaveCSS("width", kind === "Drawer" ? "6px" : "56px");
+        await expect(bar).toHaveCSS("height", kind === "Drawer" ? "56px" : "6px");
+        await expect(bar).toHaveCSS("border-radius", "3px");
+        await expect(dialog.locator("[data-vf-footer]")).toHaveCSS("margin-bottom", "12px");
+      }
+    }
+    await dialog.getByText("Close", { exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+  }
+  const actions = await open(page, "Actions");
+  await expect(actions.locator("[data-vf-footer]")).toHaveCSS("margin-top", "16px");
+  await expect(actions.getByText("Move")).toHaveCSS("box-shadow", /197, 206, 222/);
+  await expect(actions).toHaveCSS("padding-bottom", "12px");
+  expect(errors).toEqual([]);
+});

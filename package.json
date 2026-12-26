@@ -1,0 +1,41 @@
+{
+  "name": "srrr-motion-workspace",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "workspaces": [
+    "packages/frame",
+    "apps/docs"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build:site": "node scripts/build-site.mjs",
+    "build:lib": "npm run build -w srrr-motion",
+    "dev": "npm run pack:local && npm run dev -w srrr-docs",
+    "build": "npm run pack:local && npm run build -w srrr-docs",
+    "start": "npm run start -w srrr-docs",
+    "start:lan": "node apps/docs/lan.mjs",
+    "typecheck": "npm run build:lib && tsc --noEmit -p apps/docs && tsc --noEmit -p tests",
+    "test": "npm run build:lib && node --test tests/*.test.mjs",
+    "watch:lib": "node scripts/embed-css.mjs && tsc --watch -p packages/frame",
+    "test:e2e": "npm run build && playwright test",
+    "size": "npm run build:lib && node scripts/size.mjs",
+    "measure": "npm run build:lib && node scripts/measure.mjs",
+    "pack:local": "node scripts/pack.mjs",
+    "github:preview": "node scripts/github-preview.mjs",
+    "release:check": "npm run typecheck && npm run build && node --test tests/*.test.mjs && npm publish ./srrr-motion.tgz --dry-run --ignore-scripts",
+    "format": "prettier --write \"{packages/frame/src,apps/docs/app,tests,scripts}/**/*.{tsx,ts,css,mjs}\""
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@axe-core/playwright": "4.14.1",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "esbuild": "0.28.2",
+    "prettier": "^3.6.0",
+    "typescript": "~6.0.0"
+  }
+}

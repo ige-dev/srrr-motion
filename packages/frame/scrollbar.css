@@ -1,0 +1,77 @@
+/* These rules load with the adapter, only after overflow. */
+[data-srrr-scroll] {
+  scrollbar-width: none;
+}
+[data-srrr-scroll]::-webkit-scrollbar {
+  display: none;
+}
+[data-srrr-rails] {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+}
+[data-srrr-rails] > .simplebar-track {
+  position: absolute;
+  overflow: hidden;
+  visibility: hidden;
+}
+[data-srrr-rails] > .simplebar-vertical {
+  inset-block: 3px;
+  inset-inline-end: 0;
+  width: 12px;
+}
+[data-srrr-rails] > .simplebar-horizontal {
+  inset-inline: 3px;
+  bottom: 0;
+  height: 12px;
+}
+[data-srrr-rails] .simplebar-scrollbar {
+  position: absolute;
+  inset: 0;
+}
+[data-srrr-rails] .simplebar-scrollbar::before {
+  content: "";
+  position: absolute;
+  inset: 1px var(--vf-scrollbar-inset, 4px);
+  background: var(--vf-scrollbar, CanvasText);
+  border-radius: 999px;
+  opacity: 0;
+  transition: opacity 220ms ease-out 320ms;
+}
+[data-srrr-rails] .simplebar-horizontal .simplebar-scrollbar::before {
+  inset: var(--vf-scrollbar-inset, 4px) 1px;
+}
+[data-srrr-rails] .simplebar-visible::before {
+  opacity: var(--vf-scrollbar-opacity, 0.38);
+  transition: opacity 80ms;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-srrr-rails] .simplebar-scrollbar {
+    pointer-events: auto;
+    cursor: grab;
+  }
+  [data-srrr-rails] .simplebar-scrollbar:hover::before,
+  [data-srrr-rails].simplebar-dragging .simplebar-visible::before {
+    opacity: 0.65;
+    --vf-scrollbar-inset: 3px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-srrr-rails] .simplebar-scrollbar::before {
+    transition: none;
+  }
+}
+/* SimpleBar's temporary probe detects how this browser measures RTL offsets. */
+.simplebar-dummy-scrollbar-size {
+  direction: rtl;
+  position: fixed;
+  visibility: hidden;
+  width: 100px;
+  height: 100px;
+  overflow: scroll;
+}
+.simplebar-dummy-scrollbar-size > div {
+  width: 200%;
+  height: 200%;
+}

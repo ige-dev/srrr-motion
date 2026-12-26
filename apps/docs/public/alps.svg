@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" fill="none">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#8bc3f3"/><stop offset="1" stop-color="#f8f0dc"/></linearGradient>
+<g id="birds" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M0 0q10-2 15 5q2-7 13-10M46-16q7-2 11 3q1-5 9-7M38 13q5-1 9 2q1-4 7-5"/></g>
+<g id="pine"><path d="M0 0l-10 28h5l-13 25h8l-14 28h48L10 53h8L5 28h5Z"/><path d="M-2 64h4v29h-4z"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0H640V320H0Z"/>
+<circle cx="418" cy="96" r="49" fill="#fff6cf"/>
+<g fill="#fff" opacity=".75"><path d="M0 86q39-44 90-9 33-26 73 2l44 15H0ZM470 71l66-18q-4-20 44-13 18-18 60-27v58Z"/></g>
+<path fill="#85a8cd" d="M0 163l123-82 99 62 116 27 115-75 52 12 68-30 67 80v92H0Z"/>
+<path fill="#5679ab" d="M88 208L200 103l28 5 69-76 49 85 17-11 109 91Z"/>
+<path fill="#395585" d="M181 179l43-62 73-85-14 78-18 12-5 18-41 54-43 14Z"/>
+<path fill="#f3fcff" d="M211 128l17-20 69-76 50 85-29-30 10 39-30-37-19 32 7-38-31 38 4-17-23 30ZM88 106l35-25 39 24-34-10-5 7-10-3zm420 4 65-33 31 39-29-18-11 8-17-6Z"/>
+<path fill="#438e98" d="M0 149q92-40 211 32l141 38 145-52 70-16 73-56v142H0Z"/>
+<path fill="#215b71" d="M0 105q114 70 205 93l56 31-261 4Zm640 51-123 26-115 48h238Z"/>
+<path fill="#7fd0d6" d="M0 220H640V320H0Z"/>
+<path fill="#3c96ae" d="M0 225h238L78 245l169-5-94 27 155 26L0 320Zm640-2H419l68 13-95 17 126 18 122-11Z"/>
+<g stroke="#e8f8fa" stroke-width="3" stroke-linecap="round"><path d="M248 249h70m9-7h52m-98-9h43m-115 36h34m-130-34h45m234 14h42m-107 32h16"/></g>
+<g fill="#173954"><path d="M0 185q66-1 156 95l114 40H0Zm640 21q-84 12-178 73l-75 41h253Z"/>
+<use href="#pine" transform="translate(12 50) scale(2.38)"/><use href="#pine" transform="translate(61 82) scale(1.92)"/><use href="#pine" transform="translate(111 151) scale(1.51)"/><use href="#pine" transform="translate(145 199) scale(1.22)"/><use href="#pine" transform="translate(521 151) scale(1.5)"/><use href="#pine" transform="translate(577 71) scale(2.1)"/><use href="#pine" transform="translate(617 117) scale(1.68)"/></g>
+<use href="#birds" x="372" y="56" color="#455d89"/>
+</svg>

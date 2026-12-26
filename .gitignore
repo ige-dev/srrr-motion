@@ -1,0 +1,17 @@
+node_modules/
+.vercel/
+apps/docs/out/
+.npmrc
+*.pem
+*.key
+.next/
+dist/
+coverage/
+*.tgz
+*.tsbuildinfo
+next-env.d.ts
+playwright-report/
+test-results/
+.env*
+*.log
+.DS_Store
