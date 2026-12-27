@@ -285,7 +285,7 @@
 .flight-grip:focus-visible {
   outline: none;
 }
-.flight-grip:focus-visible span {
+html:not([data-pointer]) .flight-grip:focus-visible span {
   outline: 2px solid #288858;
   outline-offset: 4px;
 }

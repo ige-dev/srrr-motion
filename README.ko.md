@@ -73,7 +73,7 @@ Next.js App Router에서는 이 페이지를 서버 컴포넌트로 유지할 �
 
 ## 모양과 움직임 바꾸기
 
-공통 디자인은 `theme`부터 설정하세요. `headerPadding`, `bodyPadding`, `footerPadding`은 영역별 여백을, `handleLength`와 `handleThickness`는 손잡이 막대 크기를 조절합니다. `styles`와 `classNames`는 추가 스타일이 필요할 때만 사용하세요.
+공통 디자인은 `theme`부터 설정하세요. `headerPadding`, `bodyPadding`, `footerPadding`으로 영역별 여백을 조절합니다. 바텀시트 손잡이의 기본색은 `#ccc`입니다. 색은 `theme.handleColor`로, 크기는 `handleLength`와 `handleThickness`로 변경하세요. `styles`와 `classNames`는 추가 스타일이 필요할 때만 사용하세요.
 
 `{...motionPresets.ios}`와 `{...motionPresets.android}` 중 하나를 시트에 적용해 보세요. iOS 설정은 손을 뗄 때의 속도로 정지 위치를 예측하고, Android 설정은 한 번에 한 단계씩 이동합니다. 두 설정 모두 웹용 프리셋이라 기기 종류와 관계없이 직접 선택할 수 있습니다.
 
@@ -99,6 +99,7 @@ export default function Places() {
 ```
 
 - `handle={false}`는 손잡이와 여백을 함께 없앱니다. `handle={{ indicator: false }}`는 막대만 숨기고 드래그 영역을 남깁니다.
+- `Modal`, `BottomSheet`, `Drawer`는 기본적으로 배경을 클릭하거나 터치하면 닫힙니다. `closeOnBackdrop={false}`를 설정하면 배경을 눌러도 열린 상태를 유지하며 Esc 키로는 닫을 수 있습니다.
 - 스크롤바는 중립색이고 기본 패널의 오버레이는 불투명도 40%의 검정입니다. `theme.scrollbarColor`와 `theme.backdrop`으로 각각 바꿀 수 있습니다. `MotionFrame`은 `theme.backdrop`을 생략하면 브라우저의 기본 배경을 사용합니다.
 - 내용이 넘치면 SimpleBar를 불러옵니다. `scrollbar="native"`를 지정하면 브라우저 기본 스크롤바를 사용합니다. 키보드 조작과 운영체제의 동작 줄이기 설정도 지원합니다.
 
@@ -162,6 +163,10 @@ export default function SpringDot() {
 댓글 입력창은 `footer`에 두고 메시지는 본문에 넣으세요. 기본값인 `keyboardBehavior="auto"`는 시트를 보이는 영역 안으로 올립니다. 대화를 넓게 보려면 `"expand"`, 스냅 비율을 유지하려면 `"resize"`를 사용하세요. 앱이 직접 처리할 때는 `"none"`을 지정합니다. 선택한 스냅 인덱스는 바뀌지 않습니다.
 
 기본적으로 폼을 열면 입력칸을 누르거나 Tab 키로 이동할 때까지 기다립니다. 검색창은 `initialFocus="input"`으로 첫 입력칸에, 내용을 읽는 창은 `initialFocus="dialog"`로 창 자체에 포커스를 둘 수 있습니다. 창을 닫으면 페이지 위치를 복원하고 키보드가 늦게 내려가며 생기는 이동을 잠시 보정합니다. 다음 터치나 휠, 키 입력이 있으면 바로 보정을 멈춥니다. 직접 만든 `MotionFrame`에서는 긴 폼을 높이가 제한된 `ScrollArea`에 넣고 조작 버튼을 그 아래에 두세요.
+
+패널은 보이는 화면과 브라우저가 제공하는 키보드 위치에 맞춰 움직입니다. 페이지의 키보드 설정은 그대로 두고, 하단 여백을 한 번 더 빼지 마세요. 직접 화면을 그린다면 `resolveKeyboardViewport`에 키보드 영역과 `screenWidth: window.screen.width`를 함께 넘겨 가로 모드의 카메라 영역까지 반영할 수 있습니다.
+
+휴대폰에서 `/ko/keyboard#device`를 열고 댓글 입력창이나 배송지 폼을 눌러 보세요. 패널을 닫으면 최대 배경 이동, 패널 하강, 입력칸 아래 최소 여백이 표시됩니다. **키보드 전환 기록**을 펼치면 본문과 메뉴의 실제 좌표 변화와 화면 이동 추정치를 비교할 수 있습니다. 순간적인 깜박임은 측정 사이에 생길 수 있으니 화면 녹화도 함께 확인하세요. 터치로 닫은 버튼은 Tab으로 이동할 때 다시 포커스가 표시됩니다.
 
 로컬 문서의 `/ko/keyboard`, `/ko/hero`, `/ko/fade-zoom`에서 직접 실행해 보세요. [컴포넌트 가이드](./packages/frame/GUIDE.ko.md)에는 댓글 입력창, 등장·퇴장 훅과 직접 스타일을 계산하는 함수의 예제가 있습니다.
 

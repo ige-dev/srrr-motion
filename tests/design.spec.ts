@@ -49,6 +49,9 @@ test("style studio changes hit area, custom indicator, actions and theme on ever
   await expect(grip).toHaveAttribute("data-vf-handle", "inline");
   await expect(grip).toHaveCSS("height", "32px");
   await expect(indicator).toHaveCSS("height", "4px");
+  await expect(indicator).toHaveCSS("background-color", "rgb(204, 204, 204)");
+  await page.getByLabel("Indicator", { exact: true }).fill("#128858");
+  await expect(indicator).toHaveCSS("background-color", "rgb(18, 136, 88)");
   await page.getByRole("slider", { name: "Drag area" }).press("End");
   await expect(grip).toHaveCSS("height", "56px");
   await select.selectOption("overlay");

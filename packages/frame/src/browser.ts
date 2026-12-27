@@ -1,4 +1,6 @@
-import { firstEditor } from "./editors.js";
+import { firstEditor, isEditor, isIOSWebKit } from "./editors.js";
+import { beginIOSFocus } from "./ios-focus.js";
+import { rememberStyles } from "./inline-styles.js";
 import type { InitialFocus } from "./types.js";
 import { lockScroll } from "./scroll-lock.js";
 import { useEffect, useLayoutEffect, useSyncExternalStore } from "react";
@@ -53,9 +55,40 @@ export function hideDialogBackdrop(dialog: HTMLDialogElement) {
   };
 }
 
+// A touch click can leave :focus-visible on both the initial modal control
+// and the button restored by dialog.close(), especially on WebKit.
+const pointerOpeners = new WeakSet<HTMLElement>();
+
+export function focusTrigger(button: HTMLButtonElement, pointer: boolean) {
+  if (pointer) pointerOpeners.add(button);
+  else pointerOpeners.delete(button);
+  button.focus({ preventScroll: true });
+}
+
+function quietPointerFocus(node: Element | null) {
+  if (
+    !(node instanceof HTMLElement) ||
+    node.isContentEditable ||
+    !node.matches(":focus") ||
+    node.style.outlineStyle === "none"
+  )
+    return;
+  if (!node.matches("button, dialog, a[href], [role=button], [role=slider]")) return;
+  const restore = rememberStyles(node.style, ["outline-style"]);
+  const clear = () => {
+    node.removeEventListener("blur", clear);
+    node.removeEventListener("keydown", clear, true);
+    if (node.style.outlineStyle === "none") restore();
+  };
+  node.style.outlineStyle = "none";
+  node.addEventListener("blur", clear);
+  node.addEventListener("keydown", clear, true);
+}
+
 export function mountDialog(dialog: HTMLDialogElement, initialFocus: InitialFocus = "auto") {
   const root = dialog.getRootNode() as Document | ShadowRoot;
   const previous = root.activeElement;
+  let pointer = previous instanceof HTMLElement && pointerOpeners.has(previous);
   // Let showModal choose the right focus target in one step. Blurring a field
   // after showModal can already have started a virtual keyboard animation.
   const editor = firstEditor(dialog);
@@ -64,14 +97,16 @@ export function mountDialog(dialog: HTMLDialogElement, initialFocus: InitialFocu
     (initialFocus === "auto" && editor && !dialog.querySelector("[autofocus]"));
   // Some engines focus the first descendant even with autofocus on the dialog.
   // Keep its contents inert only during showModal. Respect existing inert sections.
-  const guarded = focusPanel
-    ? Array.from(dialog.children).filter(
-        (el): el is HTMLElement => el instanceof HTMLElement && !el.inert,
-      )
-    : [];
-  const autofocus = initialFocus === "input" && editor && !editor.autofocus;
+  const focusInput = initialFocus === "input" && editor && navigator.maxTouchPoints > 0;
+  const guarded =
+    focusPanel || focusInput
+      ? Array.from(dialog.children).filter(
+          (el): el is HTMLElement => el instanceof HTMLElement && !el.inert,
+        )
+      : [];
+  const autofocus = !focusInput && initialFocus === "input" && editor && !editor.autofocus;
   // showModal may synchronously focus an input and change page coordinates.
-  const unlock = lockScroll(dialog);
+  const unlock = lockScroll(dialog, Boolean(editor));
   try {
     for (const child of guarded) child.inert = true;
     if (autofocus) editor.autofocus = true;
@@ -85,12 +120,30 @@ export function mountDialog(dialog: HTMLDialogElement, initialFocus: InitialFocu
     if (autofocus) editor.autofocus = false;
   }
 
+  const endFocus =
+    focusInput && isIOSWebKit() ? beginIOSFocus(window.visualViewport) : undefined;
+  if (focusInput) editor.focus({ preventScroll: true });
+  if (pointer) quietPointerFocus(root.activeElement);
+  function pressed() {
+    pointer = true;
+  }
+  function keyed(event: KeyboardEvent) {
+    if (event.key === "Tab" || event.key === "Escape" || !isEditor(root.activeElement))
+      pointer = false;
+  }
+  dialog.addEventListener("pointerdown", pressed, true);
+  dialog.addEventListener("keydown", keyed, true);
+
   return () => {
+    endFocus?.();
+    dialog.removeEventListener("pointerdown", pressed, true);
+    dialog.removeEventListener("keydown", keyed, true);
     const restore =
       dialog.contains(root.activeElement) || root.activeElement === document.body;
     dialog.close();
     if (restore && previous instanceof HTMLElement && previous.isConnected) {
       previous.focus({ preventScroll: true });
+      if (pointer) quietPointerFocus(previous);
     }
     unlock();
   };

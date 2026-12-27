@@ -4,6 +4,24 @@ import { swipe } from "./swipe";
 
 test.use({ hasTouch: true });
 
+test("tapping a segment or a row action never leaves a keyboard ring", async ({ page }) => {
+  const errors = await hydrate(page, "widgetsFixture");
+  await page.addStyleTag({ content: "button:focus-visible {outline:2px solid green}" });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const target = page.getByRole("radio", { name: "C", exact: true });
+  await target.tap();
+  await expect(target).toHaveCSS("outline-style", "none");
+  const button = page.getByRole("button", { name: "Options", exact: true });
+  await button.tap();
+  await page.getByRole("button", { name: "Archive" }).tap();
+  await expect(button).toBeFocused();
+  await expect(button).toHaveCSS("outline-style", "none");
+  await page.keyboard.press("Shift+Tab");
+  await expect(target).toBeFocused();
+  await expect(target).toHaveCSS("outline-style", "solid");
+  expect(errors).toEqual([]);
+});
+
 test("segmented control skips disabled choices, wraps and supports reduced motion", async ({
   page,
 }) => {

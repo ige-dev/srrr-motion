@@ -112,8 +112,8 @@ export default function Delivery() {
     keyboardMath: `import { resolveKeyboardViewport } from "srrr-motion/core";
 
 const area = resolveKeyboardViewport({
-  width: 390, height: 844,
-  visual: { width: 390, height: 520, offsetTop: 24 },
+  width: 390, height: 844, screenWidth: 390, scrollY: 600,
+  visual: { width: 390, height: 520, offsetTop: 24, pageTop: 624 },
   keyboard: { x: 0, y: 544, width: 390, height: 300 },
 });
 

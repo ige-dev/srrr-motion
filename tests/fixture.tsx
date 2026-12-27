@@ -10,7 +10,7 @@ import {
   type PanMotionControls,
   type NativeMotionControls,
 } from "srrr-motion/motion";
-import { BottomSheet, FrameClose, useFrame } from "srrr-motion";
+import { BottomSheet, FrameClose, Modal, useFrame } from "srrr-motion";
 
 declare global {
   interface Window {
@@ -30,6 +30,24 @@ declare global {
     openPanel: (open: boolean) => void;
   }
 }
+
+export const modalFixture = (
+  <StrictMode>
+    <Modal
+      trigger="Default"
+      label="Default"
+      onOpenChange={(_, reason) => window.changes.push(reason)}
+    >
+      <FrameClose>Close</FrameClose>
+    </Modal>
+    <Modal trigger="Ignore backdrop" label="Ignore backdrop" closeOnBackdrop={false}>
+      <FrameClose>Close</FrameClose>
+    </Modal>
+    <Modal trigger="Explicit only" label="Explicit only" dismissible={false}>
+      <FrameClose>Close</FrameClose>
+    </Modal>
+  </StrictMode>
+);
 
 function Content() {
   const { snapIndex } = useFrame();

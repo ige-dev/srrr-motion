@@ -73,7 +73,7 @@ In the Next.js App Router, this page stays a Server Component. srrr handles gest
 
 ## Tune the look and feel
 
-Start with `theme`. Set `headerPadding`, `bodyPadding` and `footerPadding` separately. Adjust the grip with `handleLength` and `handleThickness`. Use `styles` or `classNames` only for additional overrides.
+Start with `theme`. Set `headerPadding`, `bodyPadding` and `footerPadding` separately. The bottom sheet handle defaults to `#ccc`. Change it with `theme.handleColor` and adjust its size with `handleLength` and `handleThickness`. Use `styles` or `classNames` only for additional overrides.
 
 Spread `{...motionPresets.ios}` or `{...motionPresets.android}` onto a sheet. The iOS profile projects the release velocity to choose a stop. Android moves one stop at a time. Choose either on any device. These are web presets with no OS detection.
 
@@ -99,6 +99,7 @@ export default function Places() {
 ```
 
 - `handle={false}` removes the grip and its space. `handle={{ indicator: false }}` keeps the drag area.
+- Click or tap the backdrop to close a `Modal`, `BottomSheet` or `Drawer` by default. Set `closeOnBackdrop={false}` to keep it open and still allow Escape.
 - Scrollbars use a neutral system color. Preset panels use a black overlay at 40% opacity. Change them independently with `theme.scrollbarColor` and `theme.backdrop`. `MotionFrame` keeps the native backdrop unless you set `theme.backdrop`.
 - SimpleBar loads when content overflows. Use `scrollbar="native"` to keep the browser scrollbar. Keyboard controls and the system’s reduced-motion setting are supported.
 
@@ -162,6 +163,10 @@ For a custom rendering loop, import `createSpring` from `srrr-motion/core`. Call
 Place a reply input in `footer` and keep the messages in the scrolling body. The default `keyboardBehavior="auto"` raises a sheet within the visible screen. Use `"expand"` for a full-height conversation or `"resize"` to preserve the snap ratio. `"none"` leaves keyboard adjustments to your app. The selected snap index stays intact.
 
 Forms wait for a tap or Tab by default. Use `initialFocus="input"` for a search dialog or `initialFocus="dialog"` to focus the panel. On close, the library restores the page position and briefly corrects late keyboard scrolling. Your next tap, wheel event or key press ends recovery. In a custom `MotionFrame`, wrap long fields in a bounded `ScrollArea` and put the action buttons after it.
+
+The panels follow the visible viewport and any keyboard rectangle the browser reports. Keep the browser’s keyboard policy and avoid a second bottom offset. In a custom renderer, pass `screenWidth: window.screen.width` to `resolveKeyboardViewport` along with the keyboard rectangle to account for a screen cutout in landscape.
+
+On a phone, open `/keyboard#device` and tap a reply or address field. Close the panel to check peak shift, panel dip and minimum gap. Expand **Keyboard movement details** to compare the measured article and header coordinates with the estimated on-screen movement. A short flash may fall between frames. Check a screen recording as well. Closing by touch leaves the trigger ready for Tab navigation with a visible keyboard focus indicator.
 
 Explore the live demos at `/keyboard`, `/hero` and `/fade-zoom`. The [component guide](./packages/frame/GUIDE.md) includes a reply field, entry and exit hooks, and pure style functions for custom renderers.
 

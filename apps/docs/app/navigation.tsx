@@ -153,18 +153,15 @@ function DocSearch({ lang }: { lang: Language }) {
   const [open, setOpen] = useState(false);
   const label = t("Search docs", "문서 검색");
   useEffect(() => {
-    function key(event: KeyboardEvent) {
-      if (
-        event.isComposing ||
-        !(event.metaKey || event.ctrlKey) ||
-        event.key.toLowerCase() !== "k"
-      )
-        return;
-      event.preventDefault();
+    function consumeShortcut() {
+      const root = document.documentElement;
+      if (!root.hasAttribute("data-search-request")) return;
+      root.removeAttribute("data-search-request");
       if (open || !document.querySelector("dialog[open]")) setOpen(!open);
     }
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
+    consumeShortcut();
+    document.addEventListener("srrr:search", consumeShortcut);
+    return () => document.removeEventListener("srrr:search", consumeShortcut);
   }, [open]);
   return (
     <MotionFrame
@@ -223,12 +220,22 @@ export function Navigation({ lang }: { lang: Language }) {
     active?.scrollIntoView({ block: "nearest" });
   }, [path]);
   useEffect(() => {
-    function closeVersion(event: Event) {
+    const root = document.documentElement;
+    function onPointer(event: PointerEvent) {
+      root.toggleAttribute("data-pointer", true);
       if (version.current && !version.current.contains(event.target as Node))
         version.current.open = false;
     }
-    document.addEventListener("pointerdown", closeVersion);
-    return () => document.removeEventListener("pointerdown", closeVersion);
+    function onKey(event: KeyboardEvent) {
+      if (!event.isComposing) root.removeAttribute("data-pointer");
+    }
+    document.addEventListener("pointerdown", onPointer, true);
+    document.addEventListener("keydown", onKey, true);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer, true);
+      document.removeEventListener("keydown", onKey, true);
+      root.removeAttribute("data-pointer");
+    };
   }, []);
   function theme() {
     const root = document.documentElement;

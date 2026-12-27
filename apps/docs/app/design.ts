@@ -6,7 +6,7 @@ export const palettes = [
     surface: "#ffffff",
     color: "#191925",
     accent: "#288858",
-    handleColor: "#cbcad6",
+    handleColor: "#cccccc",
     backdrop: "#000000",
   },
   {

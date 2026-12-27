@@ -184,6 +184,10 @@ test("theme covers each panel, grip direction, actions and slot spacing without 
       await expect(dialog.locator("[data-vf-footer]")).toHaveCSS("padding", "11px");
       if (kind !== "Modal") {
         const bar = dialog.locator("[data-vf-indicator]");
+        await expect(bar).toHaveCSS(
+          "background-color",
+          kind === "Drawer" ? "rgb(209, 209, 216)" : "rgb(204, 204, 204)",
+        );
         await expect(bar).toHaveCSS("width", kind === "Drawer" ? "6px" : "56px");
         await expect(bar).toHaveCSS("height", kind === "Drawer" ? "56px" : "6px");
         await expect(bar).toHaveCSS("border-radius", "3px");

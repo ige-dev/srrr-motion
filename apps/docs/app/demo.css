@@ -88,8 +88,10 @@
   height: var(--demo-height);
   --vf-bg: #fff;
   --vf-color: #191923;
-  --vf-handle: #d3d3db;
   color-scheme: light;
+}
+.scene[data-kind="Drawer"] [data-vf-layer] {
+  --vf-handle: #d3d3db;
 }
 .scene [data-vf-panel] {
   box-shadow:

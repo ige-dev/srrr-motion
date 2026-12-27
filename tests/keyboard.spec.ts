@@ -43,14 +43,17 @@ async function visual(page: Page, height: number, offsetTop = 0, scale = 1) {
   );
 }
 
-async function overlay(page: Page, top: number) {
-  await page.evaluate((y) => {
-    const keyboard = (
-      navigator as Navigator & { virtualKeyboard: EventTarget & { boundingRect: DOMRect } }
-    ).virtualKeyboard;
-    keyboard.boundingRect = new DOMRect(0, y, innerWidth, innerHeight - y);
-    keyboard.dispatchEvent(new Event("geometrychange"));
-  }, top);
+async function overlay(page: Page, top: number, height?: number) {
+  await page.evaluate(
+    ({ y, height }) => {
+      const keyboard = (
+        navigator as Navigator & { virtualKeyboard: EventTarget & { boundingRect: DOMRect } }
+      ).virtualKeyboard;
+      keyboard.boundingRect = new DOMRect(0, y, innerWidth, height ?? innerHeight - y);
+      keyboard.dispatchEvent(new Event("geometrychange"));
+    },
+    { y: top, height },
+  );
 }
 
 const top = (node: Locator) =>
@@ -269,6 +272,55 @@ test("keyboard animation preserves a mid-list reading position and follows the l
       .toBeLessThanOrEqual(1);
   }
   expect(errors).toEqual([]);
+});
+
+for (const kind of ["Default", "Modal", "Drawer", "Custom"]) {
+  test(
+    kind + " follows a docked overlay even when its origin is misplaced",
+    async ({ page }) => {
+      const errors = await open(page, kind, "overlay");
+      const field = page.getByLabel("End", { exact: true });
+      await field.evaluate((node) => node.focus({ preventScroll: true }));
+      const y = await page.evaluate(() => scrollY);
+      await overlay(page, 51, 311);
+      await expect(page.locator("[data-vf-keyboard]")).toHaveCount(1);
+      await visible(field, 0, 489);
+      await visual(page, 489);
+      await visible(field, 0, 489);
+      await overlay(page, 800);
+      await visual(page, 800);
+      await expect(page.locator("[data-vf-keyboard]")).toHaveCount(0);
+      await expect(field).toBeFocused();
+      expect(await page.evaluate(() => scrollY)).toBe(y);
+      expect(errors).toEqual([]);
+    },
+  );
+}
+
+test.describe("touch overlay keyboard", () => {
+  test.use({ hasTouch: true });
+
+  test("a second tap can follow a delayed docked overlay before its geometry arrives", async ({
+    page,
+  }) => {
+    const errors = await open(page, "Default", "overlay");
+    const field = page.getByLabel("Reply");
+    const dialog = page.getByRole("dialog");
+    await field.tap();
+    await page.waitForTimeout(140);
+    await expect(dialog).toHaveCSS("height", "800px");
+    await overlay(page, 51, 311);
+    await expect(dialog).toHaveCSS("height", "489px");
+    await field.blur();
+    await overlay(page, 800);
+    await expect(dialog).toHaveCSS("height", "800px");
+    await field.tap();
+    await expect(dialog).toHaveCSS("height", "489px", { timeout: 900 });
+    await overlay(page, 51, 330);
+    await expect(dialog).toHaveCSS("height", "470px");
+    await visible(field, 0, 470);
+    expect(errors).toEqual([]);
+  });
 });
 
 test("keyboard geometry and visual resize do not double the inset", async ({ page }) => {

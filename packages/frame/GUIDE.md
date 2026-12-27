@@ -106,7 +106,7 @@ Start with `theme`. Pass a plain object from a Server Component, or share a type
 | `width`, `radius`, `border`, `shadow` | Shape and elevation. Keep the width inside the viewport. |
 | `padding`, `lineHeight` | Default spacing and text rhythm. A numeric line height is a unitless multiplier. |
 | `headerPadding`, `bodyPadding`, `footerPadding` | Change one section without changing the others. |
-| `handleColor`, `handleLength`, `handleThickness`, `handleRadius` | Style the visible indicator. Set `handle.size` separately for touch. |
+| `handleColor`, `handleLength`, `handleThickness`, `handleRadius` | Style the visible indicator. The bottom sheet bar defaults to `#ccc`. Set `handle.size` separately for touch. |
 | `safeBottom`, `actionGap`, `divider` | Minimum bottom clearance, action group spacing and divider color. |
 | `scrollbarColor` | Custom scroll thumb color. The default is neutral. |
 
@@ -261,9 +261,15 @@ Place chat history in the body and the message field in `footer`. The layer reme
 
 **Test on a phone.** In the repository run `npm run build`, then `npm run start:lan`. Connect both devices to the same trusted Wi-Fi. Open the printed address with `/keyboard#device`. Type, switch fields, rotate, hide the keyboard and close the panel. Check that the gap below the focused field stays nonnegative and page shift returns to 0 px at the original orientation. The example reads geometry locally. Use test text.
 
+**On iPhone.** When an iOS dialog has an editor, the library temporarily pins the page when possible. Compare the first tap with a second tap on the same field. After closing, expand **Keyboard movement details**. The document scroll or visual viewport offset can change while the article and header stay in place. Check the screen as well. A short movement can finish before the browser reports new coordinates.
+
+For a separate page header with `position: fixed`, set `style={{ top: "var(--vf-viewport-top, 0px)" }}` to follow the page when iOS pans the visible window. Ordinary content and sticky headers move with the page automatically.
+
 `Frame`, `Modal`, `Drawer`, `MotionFrame` and `useMotionFrame` also support keyboard avoidance. Snap sizing applies to bottom sheets only. The selected stop stays unchanged when the keyboard appears. A container stays within its parent. In a long form the active editor is revealed inside its scrollable ancestors. For a custom dialog, allow vertical scrolling and avoid oversized fixed minimum heights.
 
 The input area follows the visual viewport, window resizes and available virtual keyboard rectangles. If the browser reports no change and exposes no rectangle, the library cannot locate a floating keyboard. Test rotation, switching fields, dismissal and text composition on target hardware. Try `/keyboard` locally.
+
+Some phones report a new height only after the keyboard has moved. Compare the first tap with the next one. When a text keyboard arrives in one late step, the next touch in the same window size can use its measured height for up to one minute. New browser measurements take precedence. The size stays in memory on this page. No text is recorded. This early movement is skipped for keyboard navigation, numeric fields, reduced motion and zoom.
 
 Keep the form mounted as the keyboard moves. Use `footer` for the composer and let the body scroll. When the fixed sections are taller than the space left in landscape, the stack becomes scrollable too. On touch screens, the built-in panels give text fields a default size of at least 16 CSS pixels. Your own CSS can override it. With `useMotionFrame`, you provide the field styles.
 
@@ -275,11 +281,17 @@ import { resolveKeyboardViewport } from "srrr-motion/core";
 const view = resolveKeyboardViewport({
   width: 390,
   height: 844,
-  visual: { width: 390, height: 520, offsetTop: 24 },
+  screenWidth: 390,
+  scrollY: 600,
+  visual: { width: 390, height: 520, offsetTop: 24, pageTop: 624 },
   keyboard: { x: 0, y: 544, width: 390, height: 300 },
 });
 // { top: 24, left: 0, width: 390, height: 520 }
 ```
+
+In a browser, read `visual: window.visualViewport` and `scrollY: window.scrollY` together. In this example the visible top is 624px down the page and the page has scrolled 600px, so the panel moves 24px. These optional coordinates guard against an early `offsetTop` update while the keyboard opens. Built-in panels do this automatically.
+
+If the page uses an overlay keyboard, include `screenWidth: window.screen.width`. For a keyboard spanning the layout, the helper uses its measured height when the reported top is too high. It accounts for a landscape cutout and keeps the reported coordinates for narrower floating keyboards and when zoomed in.
 
 ## Scroll a panel or a standalone list
 
@@ -885,7 +897,7 @@ export default function Filter() {
 | `onSnapComplete(index)` | Called once on initial settlement and for each new settled index. |
 | `scrollBehavior` | On touch, an upward pull at the top scrolls the body by default. With `expand-first` it first expands the sheet and transfers excess travel to scrolling. |
 | `side` · `placement` | Drawer opens from right or left. Frame also accepts center and bottom. |
-| `dismissible` · `closeOnBackdrop` | Block implicit dismissal or just backdrop clicks. Always provide an explicit close action. |
+| `dismissible` · `closeOnBackdrop` | Both default to `true`. Click or tap outside a Modal, BottomSheet or Drawer to close it. Set `closeOnBackdrop={false}` to ignore only the backdrop. Set `dismissible={false}` to also block Escape and swipe dismissal. Always include a close button. |
 | `backdrop={false}` | Remove the backdrop. Container scope also passes pointer events through to uncovered controls. |
 | `initialFocus` | `auto` protects forms from accidental keyboard activation. `dialog` focuses the panel. `input` requests its first enabled text editor. |
 | `closeOnNavigate` | Wait for exit before following a regular same-tab link. Defaults to true. |

@@ -7,6 +7,30 @@ async function openGuide(page: Page, path: string) {
   await page.waitForLoadState("networkidle");
 }
 
+test("the first search shortcut survives a slow start", async ({ page }) => {
+  let resume!: () => void;
+  const paused = new Promise<void>((resolve) => {
+    resume = resolve;
+  });
+  await page.route("**/_next/static/**/*.js", async (route) => {
+    await paused;
+    await route.continue();
+  });
+  const search = page.getByRole("textbox", { name: "Search", exact: true });
+  try {
+    await page.goto("/", { waitUntil: "commit" });
+    await expect(page.locator(".search-button")).toBeAttached();
+    await page.keyboard.press("Control+k");
+  } finally {
+    resume();
+  }
+  await expect(search).toBeFocused();
+  await page.keyboard.press("Control+k");
+  await expect(search).toHaveCount(0);
+  await page.keyboard.press("Meta+k");
+  await expect(search).toBeFocused();
+});
+
 test("a search for useReorder finds a shared route that can also be edited in Korean", async ({
   page,
 }) => {

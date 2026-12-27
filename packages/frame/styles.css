@@ -52,6 +52,45 @@
     opacity: 0;
     touch-action: none;
   }
+  /* Only the panel follows a panned keyboard. Keep the dimmer on the
+     layout viewport even between two visual viewport notifications. */
+  [data-vf-layer="viewport"] > [data-vf-backdrop] {
+    position: fixed;
+  }
+  /* The iOS compositor can shift fixed layers before JS receives a viewport
+     event. Extend only the shade, leaving its hit area and panel layout intact. */
+  [data-vf-ios-editing] > [data-vf-backdrop]::before,
+  [data-vf-ios-editing] > [data-vf-backdrop]::after {
+    content: "";
+    position: absolute;
+    inset: -100% 0 100%;
+    background: inherit;
+  }
+  [data-vf-ios-editing] > [data-vf-backdrop]::after {
+    inset-block: 100% -100%;
+  }
+  /* Keep the attached edge covered as the keyboard slides in and out. */
+  :where([data-vf-layer="viewport"][data-variant="attached"][data-state="open"]):not(
+      [data-placement="center"]
+    )::after {
+    content: "";
+    position: fixed;
+    inset: var(--vf-keyboard-edge, 100%) 0 0;
+    width: min(100%, var(--vf-width, 640px));
+    margin-inline: auto;
+    background: var(--vf-bg, white);
+    pointer-events: none;
+  }
+  [data-vf-layer][data-placement="left"]::after,
+  [data-vf-layer][data-placement="right"]::after {
+    width: min(92%, var(--vf-width, 400px));
+  }
+  [data-vf-layer][data-placement="left"]::after {
+    margin-left: 0;
+  }
+  [data-vf-layer][data-placement="right"]::after {
+    margin-right: 0;
+  }
   [data-vf-panel] {
     box-sizing: border-box;
     position: relative;
@@ -143,10 +182,13 @@
   }
   /* A docked keyboard already covers the home indicator. Preserve authored gaps. */
   [data-vf-layer] {
-    --vf-bottom-safe: env(safe-area-inset-bottom, 0px);
+    --vf-bottom-safe: var(--vf-focus-bottom, env(safe-area-inset-bottom, 0px));
   }
   [data-vf-layer][data-vf-keyboard] {
-    --vf-bottom-safe: 0px;
+    --vf-bottom-safe: max(
+      0px,
+      var(--vf-focus-bottom, env(safe-area-inset-bottom, 0px)) - var(--vf-covered, 0px)
+    );
   }
   :where([data-vf-keyboard][data-placement="center"]) > [data-vf-panel] {
     max-height: max(calc(100% - 32px), 94%);
@@ -209,7 +251,7 @@
     width: var(--vf-handle-length, 40px);
     height: var(--vf-handle-thickness, 4px);
     border-radius: var(--vf-handle-radius, 10px);
-    background: var(--vf-handle, #d1d1d8);
+    background: var(--vf-handle, #ccc);
   }
   :where([data-placement="left"], [data-placement="right"])
     > [data-vf-panel]
@@ -230,6 +272,7 @@
     > [data-vf-indicator="bar"] {
     height: var(--vf-handle-length, 40px);
     width: var(--vf-handle-thickness, 4px);
+    background: var(--vf-handle, #d1d1d8);
   }
   :where([data-vf-layer="viewport"][data-variant="attached"]:not([data-placement="center"]))
     > [data-vf-panel]

@@ -3,6 +3,23 @@ import { hydrate } from "./hydrate";
 import { swipe } from "./swipe";
 
 test.use({ hasTouch: true });
+test("a tap reorder keeps focus without leaving a ring after the drop", async ({ page }) => {
+  const errors = await hydrate(page, "reorderFixture");
+  await page.addStyleTag({ content: "button:focus-visible {outline: 2px solid green}" });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const first = lift(page, 1);
+  await first.tap();
+  await expect(first).toHaveCSS("outline-style", "none");
+  await lift(page, 2).tap();
+  await expect(first).toBeFocused();
+  await expect(first).toHaveCSS("outline-style", "none");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Shift+Tab");
+  await expect(first).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(first).toHaveCSS("outline-style", "solid");
+  expect(errors).toEqual([]);
+});
 const lift = (page: Page, n: number) =>
   page.getByRole("button", { name: "Reorder Row " + n, exact: true });
 const events = (page: Page) => page.evaluate(() => window.changes);

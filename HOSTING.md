@@ -14,7 +14,7 @@ To return to the local SSR preview, run `npm run build` and `npm start`. The pub
 ## Request and transfer limits
 
 - Documentation links wait for a click before fetching the next page. The player loads audio only on demand.
-- Documents use a short browser lifetime and a separate CDN lifetime. Hashed assets can stay in the browser for a year. The package download revalidates to avoid serving an earlier release. See [Vercel cache headers](https://vercel.com/docs/caching/cache-control-headers).
+- Documents use a short browser lifetime and a separate CDN lifetime. Hashed assets can stay in the browser for a year. The download URL stays the same across releases, so both the browser and CDN must revalidate `/srrr-motion.tgz`. The download rule overrides the site-wide CDN lifetime. See [Vercel cache headers](https://vercel.com/docs/caching/cache-control-headers).
 - Check requests, transfer and cache hit rates under project usage. A cache hit can still use bandwidth. On eligible plans, [set a budget for this project](https://vercel.com/docs/spend-management) with alerts and a pause action if the site should stop at that budget. Alerts alone do not stop traffic.
 - If usage spikes, inspect the paths first. Vercel offers [Attack Mode](https://vercel.com/docs/vercel-firewall/attack-mode). Limit a specific abusive route before considering a site-wide rule. Keep legitimate downloads, assistive tools and search indexes in mind.
 

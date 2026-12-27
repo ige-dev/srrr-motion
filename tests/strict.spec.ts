@@ -1,6 +1,36 @@
 import { test, expect } from "@playwright/test";
 import { hydrate } from "./hydrate";
 
+test("Modal reports one backdrop dismissal and honors explicit opt-outs", async ({
+  page,
+}) => {
+  const errors = await hydrate(page, "modalFixture");
+  const dialog = page.getByRole("dialog");
+  const backdrop = dialog.locator("[data-vf-backdrop]");
+  const openAndClickBackdrop = async (name: string) => {
+    await page.getByRole("button", { name }).click();
+    await expect(dialog.locator("[data-vf-panel]")).toHaveCSS("will-change", "auto");
+    await backdrop.click({ position: { x: 8, y: 8 } });
+  };
+
+  await openAndClickBackdrop("Default");
+  await expect(dialog).toHaveCount(0);
+  expect(await page.evaluate(() => window.changes)).toEqual(["trigger", "backdrop"]);
+
+  await openAndClickBackdrop("Ignore backdrop");
+  await expect(dialog).toHaveAttribute("data-state", "open");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+
+  await openAndClickBackdrop("Explicit only");
+  await expect(dialog).toHaveAttribute("data-state", "open");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveAttribute("data-state", "open");
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test("hydrate a visible sheet, interrupt closing and keep pointer motion out of React commits", async ({
   page,
 }) => {

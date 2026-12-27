@@ -96,7 +96,30 @@ test("content-sized panel fits a short message and keeps its footer visible", as
   await expect(panel).toHaveCount(0);
 });
 
-test("modal can deny implicit dismissal but allow explicit close", async ({ page }) => {
+test.describe("Modal backdrop", () => {
+  test.use({ hasTouch: true });
+
+  for (const action of ["click", "tap"] as const) {
+    test(`a ${action} closes the default modal only outside its panel`, async ({ page }) => {
+      await load(page, "/modal");
+      const sample = page.locator(".code-block pre").filter({ hasText: "<Modal" });
+      await expect(sample).toHaveCount(1);
+      await expect(sample).not.toContainText(/dismissible|closeOnBackdrop/);
+      const open = button(page, "확인창 열기");
+      await open[action]();
+      const modal = dialog(page, "저장 확인");
+      await waitForRest(modal.locator("[data-vf-panel]"));
+      await modal.getByRole("heading")[action]();
+      await expect(modal).toHaveAttribute("data-state", "open");
+      await modal.locator("[data-vf-backdrop]")[action]({ position: { x: 8, y: 8 } });
+      await expect(modal).toHaveCount(0);
+      await expect(open).toBeFocused();
+      await expect(page.locator("html")).not.toHaveCSS("overflow", "hidden");
+    });
+  }
+});
+
+test("modal closes with Escape and its explicit close button", async ({ page }) => {
   await load(page, "/modal");
   const open = button(page, "확인창 열기");
   await open.focus();
@@ -107,8 +130,10 @@ test("modal can deny implicit dismissal but allow explicit close", async ({ page
   await expect(button(page, "확인")).toBeFocused();
   await expect(page.locator("html")).toHaveCSS("overflow", "hidden");
   await page.keyboard.press("Escape");
-  await modal.click({ position: { x: 5, y: 5 } });
-  await expect(modal).toHaveAttribute("data-state", "open");
+  await expect(modal).toHaveCount(0);
+  await expect(open).toBeFocused();
+  await open.press("Enter");
+  await waitForRest(modal.locator("[data-vf-panel]"));
   await button(page, "확인").click();
   await expect(modal).toHaveCount(0);
   await expect(open).toBeFocused();

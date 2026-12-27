@@ -19,12 +19,14 @@
   --limit: 1500px;
   --vf-bg: var(--bg);
   --vf-color: var(--text);
-  --vf-handle: #cdcdcd;
   color-scheme: light;
   font-family: "Inter Variable", "Pretendard Variable", sans-serif;
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+:where([data-vf-layer]:is([data-placement="left"], [data-placement="right"])) {
+  --vf-handle: #cdcdcd;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -46,6 +48,7 @@ html {
 }
 body {
   margin: 0;
+  padding-top: var(--header);
   background: var(--bg);
   color: var(--text);
   letter-spacing: -0.022em;
@@ -79,6 +82,12 @@ a:focus-visible,
 pre:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
+}
+/* Restoring focus after a touch may still match :focus-visible in WebKit. */
+html[data-pointer]
+  :is(button, a, summary, select, [role="button"], [role="slider"]):focus-visible,
+html[data-pointer] .language:focus-within {
+  outline-style: none;
 }
 svg {
   flex-shrink: 0;
@@ -142,8 +151,9 @@ p {
 .topbar {
   height: var(--header);
   padding: var(--safe-top) var(--safe-right) 0 var(--safe-left);
-  position: sticky;
-  top: 0;
+  /* Tabbing through a sticky header can scroll back to its original position. */
+  position: fixed;
+  inset: var(--vf-viewport-top, 0px) 0 auto;
   z-index: 10;
   background: var(--bg);
   border-bottom: 1px solid var(--line);

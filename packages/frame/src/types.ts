@@ -93,7 +93,9 @@ export type FrameProps = MotionProfile &
     onAfterClose?: () => void;
     header?: ReactNode;
     footer?: ReactNode;
+    /** Allow Escape, backdrop and swipe dismissal where supported. Defaults to true. */
     dismissible?: boolean;
+    /** Close a dismissible panel when its backdrop is clicked or tapped. Defaults to true. */
     closeOnBackdrop?: boolean;
     /** Finish the exit before following an ordinary same-tab HTTP(S) link. */
     closeOnNavigate?: boolean;

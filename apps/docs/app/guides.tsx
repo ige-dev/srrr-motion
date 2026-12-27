@@ -160,7 +160,10 @@ export function Guide({ topic, lang }: { topic: GuideTopic; lang: Language }) {
               [
                 "handleColor · handleRadius",
                 '"#b8aaff" · 4',
-                t("Bar color and rounding", "손잡이 막대의 색과 둥글기"),
+                t(
+                  "Bar color and rounding. The bottom sheet handle defaults to #ccc.",
+                  "손잡이 막대의 색과 둥글기입니다. 바텀시트의 기본 손잡이 색은 #ccc입니다.",
+                ),
               ],
               [
                 "handleLength · handleThickness",
@@ -563,8 +566,16 @@ export function Guide({ topic, lang }: { topic: GuideTopic; lang: Language }) {
             <li>
               <Link href={href(lang, "styling") + "#theme"}>
                 {t(
-                  "Share a theme across panels and widgets.",
-                  "패널과 위젯에서 하나의 테마를 공유합니다.",
+                  "Share a theme across panels and widgets. The bottom sheet grip defaults to #ccc. Set theme.handleColor to change it.",
+                  "패널과 위젯에서 테마를 공유합니다. 바텀시트 손잡이의 기본 색상은 #ccc이며 theme.handleColor로 바꿀 수 있습니다.",
+                )}
+              </Link>
+            </li>
+            <li>
+              <Link href={href(lang, "modal")}>
+                {t(
+                  "Try the default Modal behavior in the updated example. Click or tap outside the panel to close it.",
+                  "수정된 예제에서 Modal의 기본 동작을 확인하세요. 패널 바깥을 클릭하거나 터치하면 닫힙니다.",
                 )}
               </Link>
             </li>
@@ -753,12 +764,12 @@ export function Guide({ topic, lang }: { topic: GuideTopic; lang: Language }) {
           <h2>{t("Upgrading from v0.1", "이전 버전에서 변경하기")}</h2>
           <p>
             {t(
-              "Remove the old stylesheet import and replace showHandle={false} with handle={false}. The old prop and CSS path remain available for compatibility. The package is still local.",
-              "기존 스타일 파일 import를 지우고 showHandle={false}는 handle={false}로 바꾸세요. 이전 속성과 CSS 경로는 호환을 위해 유지합니다. 패키지는 아직 로컬 버전입니다.",
+              "Remove the old stylesheet import and replace showHandle={false} with handle={false}. The old prop and CSS path remain available for compatibility.",
+              "기존 스타일 파일 import를 지우고 showHandle={false}를 handle={false}로 바꾸세요. 이전 속성과 CSS 경로는 호환을 위해 유지합니다.",
             )}
           </p>
           <Link href={href(lang, "installation")}>
-            {t("Installation guide →", "로컬 패키지 설치 절차 →")}
+            {t("Installation guide →", "설치 가이드 →")}
           </Link>
         </>
       );

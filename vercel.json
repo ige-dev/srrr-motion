@@ -70,6 +70,10 @@
           "value": "public, max-age=0, must-revalidate"
         },
         {
+          "key": "Vercel-CDN-Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        },
+        {
           "key": "Content-Disposition",
           "value": "attachment; filename=\"srrr-motion.tgz\""
         }

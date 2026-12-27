@@ -301,8 +301,8 @@ const reordered = moveItem(["A", "B", "C"], 0, 2);`}
             "resolveKeyboardViewport(input)",
             "top · left · width · height",
             t(
-              "Pass layout width and height in CSS pixels. Optional visual and keyboard rectangles describe the same screen. The returned box avoids overlapping the keyboard twice.",
-              "CSS 픽셀 단위로 화면 width와 height를 넘기세요. 선택적으로 visual과 keyboard를 추가합니다. 두 영역이 겹쳐도 키보드 높이를 한 번만 반영합니다.",
+              "Use layout width and height in CSS pixels. Pass scrollY with visual.pageTop to check for a stale offset. If you read a keyboard rectangle, include screenWidth from window.screen.width to account for a landscape cutout.",
+              "CSS 픽셀 단위로 화면 width와 height를 넘기세요. scrollY와 visual.pageTop을 함께 넘기면 입력 직후의 위치 오차를 보정합니다. keyboard를 쓴다면 screenWidth에 window.screen.width를 넘겨 가로 화면의 카메라 영역까지 반영하세요.",
             ),
           ],
           [

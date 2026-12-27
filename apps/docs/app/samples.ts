@@ -50,7 +50,7 @@ export default function Filter() {
 
 export default function Confirm() {
   return (
-    <Modal label="${t("Confirm save", "저장 확인")}" trigger="${t("Open dialog", "확인창 열기")}" dismissible={false}>
+    <Modal label="${t("Confirm save", "저장 확인")}" trigger="${t("Open dialog", "확인창 열기")}">
       <h2>${t("Review your changes", "변경 내용을 확인하세요")}</h2>
       <p>${t("Confirm when you are ready.", "검토가 끝났다면 아래 버튼을 눌러 주세요.")}</p>
       <FrameClose>${t("Confirm", "확인")}</FrameClose>

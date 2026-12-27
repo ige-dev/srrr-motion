@@ -214,6 +214,17 @@ export function TransitionGuide({
               ),
             ],
             [
+              t("Send a reply in Korean", "한글 댓글 보내기"),
+              t(
+                "Type a Korean word and tap the arrow without adding a space. Try again with the keyboard’s Send key. Each reply should appear once with its final syllable intact.",
+                "‘한글’을 입력하고 공백 없이 화살표를 누르세요. 이번에는 자판의 보내기 키로 시도하세요. 각각 마지막 글자까지 한 번씩만 올라와야 합니다.",
+              ),
+              t(
+                "Use form submission for the keyboard action. If the keyboard is still composing, wait for compositionend. Pressing Enter to confirm a character alone should keep the draft.",
+                "자판 전송은 폼의 submit에서 처리하세요. 글자 조합 중에 전송 요청이 오면 compositionend까지 기다립니다. 글자를 확정하기만 한 경우에는 초안을 유지하세요.",
+              ),
+            ],
+            [
               t("Rotate while typing", "입력 중 가로로 돌리기"),
               t(
                 "In a short window, the header and footer can scroll with the body. A tall text area scrolls internally while you type, then returns to its original height.",
@@ -252,6 +263,12 @@ export function TransitionGuide({
         <h2>{t("What the browser reports", "브라우저가 알려 주는 범위")}</h2>
         <p>
           {t(
+            "Some browsers report the keyboard size only after it slides in. On the first tap the panel waits for that measurement. Try hiding the keyboard and tapping again. For the same window size, the panel can start moving with a recently measured text keyboard. A new measurement always takes priority. Keyboard navigation and reduced motion skip this early movement.",
+            "일부 브라우저는 키보드가 다 올라온 뒤에야 높이를 알려 줍니다. 첫 탭에서는 이 값을 기다립니다. 키보드를 내린 뒤 같은 화면에서 다시 입력칸을 눌러 보세요. 직전에 측정한 글자 키보드 높이로 먼저 움직이다가 새 값이 오면 바로 맞춥니다. Tab으로 이동하거나 동작 줄이기를 켜면 미리 움직이지 않습니다.",
+          )}
+        </p>
+        <p>
+          {t(
             "Frame, BottomSheet, Drawer and Modal follow the visible part of the page. MotionFrame and useMotionFrame adjust their native dialog while editing. A container stays inside its positioned parent. Give custom content a scrollable area and avoid a fixed minimum height larger than the screen.",
             "Frame, BottomSheet, Drawer, Modal은 실제로 보이는 화면에 맞춥니다. MotionFrame과 useMotionFrame은 편집 중 대화상자 위치를 보정합니다. container는 부모 범위 안에 머무릅니다. 직접 만든 본문은 스크롤을 허용하고 화면을 넘는 고정 최소 높이는 피하세요.",
           )}
@@ -265,8 +282,14 @@ export function TransitionGuide({
         <Code name="layout.ts" source={samples.keyboardMath} />
         <p>
           {t(
-            "In this example, the visible area starts 24 px from the top and ends at 544 px. Use the returned height of 520 px directly. Subtracting the 300 px keyboard again would leave a gap.",
-            "이 예제에서는 위에서 24px부터 544px까지 보입니다. 반환된 높이 520px을 그대로 쓰세요. 키보드 높이 300px을 또 빼면 빈 공간이 생깁니다.",
+            "If your app lets the keyboard cover the page, pass its rectangle and screenWidth from window.screen.width. For a keyboard spanning the screen, the helper can use its measured height when the reported top is too high. A narrower floating keyboard keeps its own position. The built-in panels handle these readings automatically.",
+            "키보드가 페이지를 덮도록 설정했다면 키보드 영역과 함께 screenWidth에 window.screen.width를 넘기세요. 화면 폭을 채우는 키보드의 시작점이 너무 높게 보고되면 측정된 높이를 기준으로 맞춥니다. 폭이 좁은 플로팅 키보드는 원래 좌표를 사용합니다. 기본 패널에는 이 처리가 자동으로 적용됩니다.",
+          )}
+        </p>
+        <p>
+          {t(
+            "Read window.scrollY and window.visualViewport together. Here pageTop is 624 px and the page has scrolled 600 px, confirming a 24 px pan. The visible area ends at 544 px. Use the returned height of 520 px directly. Subtracting the keyboard again would leave a gap.",
+            "window.scrollY와 window.visualViewport를 같은 시점에 읽으세요. 예제에서는 pageTop 624px에서 페이지 스크롤 600px을 빼면 실제 이동량이 24px입니다. 위에서 24px부터 544px까지 보이므로 반환된 높이 520px을 그대로 쓰세요. 키보드 높이를 또 빼면 빈 공간이 생깁니다.",
           )}
         </p>
         <p>

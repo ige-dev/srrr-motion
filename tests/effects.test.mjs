@@ -58,12 +58,64 @@ test("editor geometry respects panning, zoom, and simultaneous viewport and keyb
   );
   for (const input of [
     { ...layout, width: 0 },
+    { ...layout, screenWidth: NaN },
     { ...layout, height: NaN },
     { ...layout, visual: { ...visual, scale: 0 } },
     { ...layout, keyboard: { ...keyboard, height: -1 } },
   ]) {
     assert.throws(() => resolveKeyboardViewport(input), RangeError);
   }
+});
+
+test("a docked overlay with a misplaced origin uses the measured height once", () => {
+  const phone = { width: 411, height: 784, screenWidth: 412 };
+  const keyboard = { x: 0, y: 51, width: 411, height: 311 };
+  const view = (changes) =>
+    resolveKeyboardViewport({ ...phone, visual: phone, keyboard, ...changes });
+  const expected = { left: 0, top: 0, width: 411, height: 473 };
+  assert.deepEqual(view({}), expected);
+  assert.deepEqual(view({ keyboard: { ...keyboard, y: 473 } }), expected);
+  assert.deepEqual(view({ visual: { ...phone, height: 473 } }), expected);
+  // A floating keyboard and a zoomed view retain their actual coordinates.
+  assert.deepEqual(view({ keyboard: { ...keyboard, x: 51, width: 360 } }), {
+    left: 0,
+    top: 362,
+    width: 411,
+    height: 422,
+  });
+  assert.deepEqual(view({ visual: { width: 274, height: 520, scale: 1.5 } }), {
+    left: 0,
+    top: 362,
+    width: 274,
+    height: 158,
+  });
+  for (const x of [0, 51]) {
+    const wide = { width: 864, height: 303 };
+    assert.deepEqual(
+      resolveKeyboardViewport({
+        ...wide,
+        screenWidth: 915,
+        visual: wide,
+        keyboard: { x, y: 29, width: 864 - x, height: 236 },
+      }),
+      { left: 0, top: 0, width: 864, height: 67 },
+    );
+  }
+});
+
+test("a stale visual offset cannot move a fixed layer down over the keyboard", () => {
+  const screen = { width: 390, height: 668, scrollY: 960 };
+  const visual = { width: 390, height: 443, offsetTop: 222, pageTop: 960 };
+  const read = (changes) =>
+    resolveKeyboardViewport({ ...screen, visual: { ...visual, ...changes } }).top;
+  assert.equal(read({}), 0);
+  assert.equal(read({ pageTop: 1182 }), 222);
+  assert.equal(read({ pageTop: 996 }), 36);
+  assert.equal(read({ pageTop: 1181.6 }), 222);
+  assert.equal(read({ pageTop: 940 }), 0);
+  assert.equal(read({ pageTop: undefined }), 222);
+  assert.equal(read({ height: 264, scale: 1.5 }), 222);
+  assert.throws(() => read({ pageTop: NaN }), RangeError);
 });
 
 test("hero maps the target onto the source and counter-scales the corner radius", () => {

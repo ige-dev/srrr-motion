@@ -157,7 +157,7 @@ export function Reference({ lang }: { lang: Language }) {
             "closeOnBackdrop",
             "boolean",
             "true",
-            t("Allow backdrop clicks to dismiss.", "배경을 누르면 닫습니다."),
+            t("Close on a backdrop click or tap.", "배경을 클릭하거나 터치하면 닫힙니다."),
           ],
           [
             "closeOnNavigate",

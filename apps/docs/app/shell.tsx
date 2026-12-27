@@ -50,16 +50,28 @@ export const viewport: Viewport = {
   themeColor: "#288858",
 };
 
+// The server-rendered search button can appear before the client bundle arrives.
+// Keep a single pending toggle for React. No typed text is buffered.
+const boot = `
+  try {
+    if (localStorage.getItem("srrr-theme") === "dark") document.documentElement.dataset.theme = "dark";
+  } catch {}
+  window.addEventListener("keydown", (event) => {
+    if (event.defaultPrevented || event.isComposing || !(event.metaKey || event.ctrlKey)) return;
+    if (event.key.toLowerCase() !== "k") return;
+    event.preventDefault();
+    if (event.repeat) return;
+    document.documentElement.toggleAttribute("data-search-request");
+    document.dispatchEvent(new Event("srrr:search"));
+  });
+`;
+
 export function Shell({ lang, children }: { lang: Language; children: React.ReactNode }) {
   const t = translate(lang);
   return (
     <html lang={lang} suppressHydrationWarning>
       <body>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{if(localStorage.getItem("srrr-theme")==="dark"){document.documentElement.dataset.theme="dark"}}catch{}`,
-          }}
-        />
+        <script dangerouslySetInnerHTML={{ __html: boot }} />
         <a href="#main" className="skip">
           {t("Skip to content", "본문으로 이동")}
         </a>

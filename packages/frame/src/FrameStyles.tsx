@@ -3,10 +3,14 @@ import { stylesheet, styleId } from "./stylesheet.js";
 
 // Give small touch inputs a readable default without changing page zoom.
 // Unlayered app CSS still wins, including a simple input selector.
-export const fieldDefaults = `@layer srrr{@media(any-pointer:coarse){
+export const fieldDefaults = `@layer srrr{
+  [data-vf-motion][data-vf-ios-editing]::backdrop {inset-block:-100%}
+@media(any-pointer:coarse){
   :where([data-vf-motion]) {
+    --vf-bottom-safe: var(--vf-focus-bottom,env(safe-area-inset-bottom,0px));
     inset: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
-      env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+      calc(var(--vf-bottom-safe) + max(0px,100% - var(--vf-focus-height,100%)))
+      env(safe-area-inset-left, 0px);
   }
   :where([data-vf-surface]) {box-sizing:border-box}
   :where([data-vf-panel],[data-vf-surface]) :where(

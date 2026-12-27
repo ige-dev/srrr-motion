@@ -146,8 +146,8 @@ const descriptions = {
     "패널 안에서 가장 가까운 프레임의 높이를 확인하고 동작을 제어합니다.",
   ],
   changelog: [
-    "See what changed in the local preview and how to update your app.",
-    "로컬 버전에서 바뀐 기능과 기존 프로젝트에 적용하는 방법을 확인하세요.",
+    "Review changes by version and learn how to update your app.",
+    "버전별 변경 사항과 기존 프로젝트에 적용하는 방법을 확인하세요.",
   ],
   playground: [
     "Drag the handle, adjust the spring and open Code to copy your configuration.",
@@ -448,7 +448,6 @@ function Content({ topic, lang }: { topic: Topic; lang: Language }) {
             label={t("Confirm save", "저장 확인")}
             trigger={t("Open dialog", "확인창 열기")}
             triggerProps={triggerProps}
-            dismissible={false}
           >
             <div className="example-stack">
               <h2>{t("Review your changes", "변경 내용을 확인하세요")}</h2>
@@ -458,18 +457,18 @@ function Content({ topic, lang }: { topic: Topic; lang: Language }) {
               <FrameClose>{t("Confirm", "확인")}</FrameClose>
             </div>
           </Modal>
-          <h2>{t("Require a decision", "명시적으로 닫기")}</h2>
+          <h2>{t("Close a modal", "모달 닫기")}</h2>
           <p>
             {t(
-              "The dialog scales and fades in at the center. Use dismissible={false} only when accidental dismissal would lose progress. Always include a clear way to leave.",
-              "대화상자는 중앙에서 크기와 투명도가 변하며 열립니다. 실수로 닫으면 작업을 잃는 경우에만 dismissible={false}를 사용하고 항상 닫기 동작을 제공하세요.",
+              "Click or tap outside the modal to close it. This is the default for Modal, BottomSheet and Drawer. You can also press Escape or select Confirm in this example.",
+              "모달 바깥의 배경을 클릭하거나 터치하면 닫힙니다. 바텀시트와 드로어도 기본 동작이 같습니다. 이 예제에서는 Esc 키나 확인 버튼으로도 닫을 수 있습니다.",
             )}
           </p>
           <Code name="Confirm.tsx" source={samples.modal} />
           <p>
             {t(
-              "To disable only backdrop clicks, set closeOnBackdrop={false}. Escape still works.",
-              "배경 클릭만 차단하려면 closeOnBackdrop={false}를 사용하세요. 이 경우 Esc 키로 닫을 수 있습니다.",
+              "Set closeOnBackdrop={false} to ignore clicks and taps outside the modal. Escape still works. To block Escape as well, use dismissible={false} and provide a FrameClose button.",
+              "배경을 눌러도 모달을 유지하려면 closeOnBackdrop={false}를 설정하세요. Esc 키로는 닫을 수 있습니다. Esc 키도 막으려면 dismissible={false}를 설정하고 FrameClose 버튼을 제공하세요.",
             )}
           </p>
           <Link href={href(lang, "styling") + "#Modal"}>

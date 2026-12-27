@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { FrameContext } from "./context.js";
 import { fieldDefaults } from "./FrameStyles.js";
+import { isIOSWebKit } from "./editors.js";
 import { useScrollbars } from "./scroll.js";
 import { surfaceStyle } from "./appearance.js";
 import { useDisclosure } from "./disclosure.js";
@@ -84,7 +85,8 @@ export function MotionRuntime(props: Props) {
   // the first visible frame, including the device's safe area.
   useBrowserLayout(() => {
     const surface = panel.current;
-    if (!surface || !window.matchMedia("(any-pointer: coarse)").matches) return;
+    if (!surface || (!isIOSWebKit() && !window.matchMedia("(any-pointer: coarse)").matches))
+      return;
     const fields = surface.ownerDocument.createElement("style");
     fields.textContent = fieldDefaults;
     surface.before(fields);
@@ -140,7 +142,7 @@ export function MotionRuntime(props: Props) {
               }
               style={{
                 maxHeight:
-                  "calc(var(--vf-keyboard-height, 100dvh - env(safe-area-inset-bottom, 0px)) - env(safe-area-inset-top, 0px) - min(32px, var(--vf-keyboard-height, 600px) * 0.06))",
+                  "calc(var(--vf-keyboard-height, min(100dvh, var(--vf-focus-height, 100dvh)) - var(--vf-bottom-safe, env(safe-area-inset-bottom, 0px))) - env(safe-area-inset-top, 0px) - min(32px, var(--vf-keyboard-height, 600px) * 0.06))",
                 overflow: "auto",
                 overscrollBehavior: "contain",
                 ...surfaceStyle(theme),

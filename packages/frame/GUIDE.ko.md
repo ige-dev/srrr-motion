@@ -106,7 +106,7 @@ export default function FloatingCard() {
 | `width`, `radius`, `border`, `shadow` | 너비, 모서리, 테두리, 그림자 |
 | `padding`, `lineHeight` | 기본 안쪽 여백과 줄 높이. 줄 높이에 쓴 숫자는 글자 크기에 곱하는 배수입니다. |
 | `headerPadding`, `bodyPadding`, `footerPadding` | 헤더, 본문, 하단의 개별 여백 |
-| `handleColor`, `handleLength`, `handleThickness`, `handleRadius` | 손잡이 막대의 색, 길이, 두께, 모서리. 터치 영역은 `handle.size`로 따로 정합니다. |
+| `handleColor`, `handleLength`, `handleThickness`, `handleRadius` | 손잡이 막대의 색, 길이, 두께, 모서리를 조절합니다. 바텀시트의 기본색은 `#ccc`입니다. 터치 영역은 `handle.size`로 따로 정합니다. |
 | `safeBottom`, `actionGap`, `divider` | 최소 하단 여백, 액션 그룹 사이 간격, 구분선 색 |
 | `scrollbarColor` | 스크롤 막대의 색. 기본값은 무채색입니다. |
 
@@ -261,9 +261,15 @@ export default function Comments() {
 
 **휴대폰에서 확인하기** 프로젝트에서 `npm run build`를 실행한 뒤 `npm run start:lan`을 실행하세요. 같은 신뢰할 수 있는 Wi-Fi에 연결한 휴대폰에서 표시된 주소 뒤에 `/ko/keyboard#device`를 붙여 여세요. 입력, 입력칸 전환, 회전, 키보드 내리기, 패널 닫기를 순서대로 해 보세요. 입력칸 아래 여백이 음수가 되지 않고 원래 방향으로 돌아왔을 때 배경 이동이 0px인지 확인하세요. 예제는 화면 좌표를 기기 안에서 측정합니다. 테스트용 문구를 쓰세요.
 
+**iPhone에서 확인할 점** iOS의 입력칸이 있는 대화 상자는 열릴 때 배경을 잠시 고정합니다. 같은 입력칸을 처음 누를 때와 다시 누를 때를 비교하세요. 패널을 닫은 뒤 **키보드 전환 기록**을 펼치면 본문과 상단 메뉴의 이동량, 문서 스크롤 변화, 보이는 영역의 이동량을 따로 볼 수 있습니다. 브라우저가 화면을 조정해도 본문과 상단 메뉴가 제자리에 있으면 정상입니다. 짧은 움직임은 브라우저가 좌표를 알리기 전에 끝날 수 있으므로 화면도 함께 확인하세요.
+
+페이지에서 `position: fixed`로 별도 상단 메뉴를 만들었다면 `style={{ top: "var(--vf-viewport-top, 0px)" }}`을 적용할 수 있습니다. iOS가 보이는 영역을 옮겼을 때 메뉴가 본문을 따라갑니다. 일반 본문과 `position: sticky` 메뉴는 자동으로 처리됩니다.
+
 `Frame`, `Modal`, `Drawer`, `MotionFrame`, `useMotionFrame`도 키보드에 대응합니다. 스냅 높이 설정은 바텀시트에만 적용됩니다. 키보드가 열려도 선택한 스냅 위치는 바뀌지 않습니다. container는 부모 영역 안에 머뭅니다. 긴 폼에서는 입력칸을 감싼 스크롤 영역을 움직여 입력칸이 보이도록 합니다. 커스텀 창에는 세로 스크롤을 허용하고 화면보다 높은 고정 최소 높이를 피하세요.
 
 화면 크기 변화, 실제로 보이는 영역, 브라우저가 제공하는 키보드 위치를 읽어 배치를 조정합니다. 이 정보가 전혀 바뀌지 않는 브라우저에서는 플로팅 키보드 위치를 정확히 알 수 없습니다. 로컬 문서 `/ko/keyboard`와 대상 기기에서 화면 회전, 입력칸 전환, 키보드 닫기와 한글 조합을 확인하세요.
+
+첫 입력과 재입력을 비교해 보세요. 글자 키보드가 올라온 뒤에야 화면 높이를 한 번에 알려 주는 브라우저에서는 다음 터치 때 직전 높이를 최대 1분 동안 활용합니다. 창 크기가 같을 때만 적용하며 새 측정값이 들어오면 즉시 그 값을 따릅니다. 크기는 이 페이지의 메모리에서만 사용하며 입력 내용은 기록하지 않습니다. Tab 이동, 숫자 입력칸, 동작 줄이기, 화면 확대 중에는 미리 움직이지 않습니다.
 
 키보드가 움직여도 같은 입력 요소를 유지하세요. 댓글 입력창은 `footer`에 두고, 본문만 스크롤하도록 구성하세요. 가로 화면에서 고정 영역이 남은 높이보다 크면 패널 안에서 헤더와 하단까지 스크롤할 수 있습니다. 터치 화면에서 기본 패널에 들어가는 텍스트 입력창은 글자 크기가 최소 16 CSS px입니다. 앱의 CSS로 바꿀 수 있습니다. `useMotionFrame`으로 직접 창을 만들 때는 입력창 스타일도 지정하세요.
 
@@ -275,11 +281,17 @@ import { resolveKeyboardViewport } from "srrr-motion/core";
 const view = resolveKeyboardViewport({
   width: 390,
   height: 844,
-  visual: { width: 390, height: 520, offsetTop: 24 },
+  screenWidth: 390,
+  scrollY: 600,
+  visual: { width: 390, height: 520, offsetTop: 24, pageTop: 624 },
   keyboard: { x: 0, y: 544, width: 390, height: 300 },
 });
 // { top: 24, left: 0, width: 390, height: 520 }
 ```
+
+브라우저에서 직접 계산할 때는 `visual: window.visualViewport`와 `scrollY: window.scrollY`를 같은 시점에 넘기세요. 위 예제에서는 문서 기준 624px에서 스크롤 600px을 빼면 실제 이동량이 24px입니다. 입력 직후 `offsetTop`만 먼저 커져도 이 두 값으로 이동량을 확인할 수 있습니다. 기본 패널은 이 과정을 자동으로 처리합니다.
+
+페이지가 키보드에 가려지는 방식이라면 `screenWidth: window.screen.width`도 함께 넘기세요. 키보드가 화면 폭을 채우고 시작 위치가 실제보다 높게 전달되면 측정된 높이로 위치를 보정합니다. 가로 화면의 카메라 영역을 고려하며 폭이 좁은 플로팅 키보드와 확대 중인 화면은 보고된 위치를 따릅니다.
 
 ## 패널과 독립 목록의 스크롤
 
@@ -885,7 +897,7 @@ export default function Filter() {
 | `onSnapComplete(index)` | 처음 위치에 정착하거나 새로운 위치에 도달하면 한 번 실행합니다. |
 | `scrollBehavior` | 터치로 본문 맨 위를 위로 밀면 기본값인 `content-first`는 목록을 스크롤합니다. `expand-first`는 시트를 먼저 펼치고 남은 거리만큼 스크롤합니다. |
 | `side` · `placement` | Drawer는 오른쪽 또는 왼쪽, Frame은 중앙과 아래쪽도 지원합니다. |
-| `dismissible` · `closeOnBackdrop` | 사용자의 간접 닫기 전체 또는 배경 클릭만 막습니다. 닫기 버튼은 항상 제공하세요. |
+| `dismissible` · `closeOnBackdrop` | 두 값 모두 기본은 `true`입니다. Modal, BottomSheet, Drawer 바깥을 클릭하거나 터치하면 닫힙니다. 배경으로 닫기만 막으려면 `closeOnBackdrop={false}`를, Esc 키와 스와이프로 닫기까지 막으려면 `dismissible={false}`를 설정하세요. 닫기 버튼은 항상 제공하세요. |
 | `backdrop={false}` | 배경을 제거합니다. container에서만 패널 바깥의 지도나 버튼을 조작할 수 있습니다. |
 | `initialFocus` | `auto`는 폼을 열 때 키보드가 갑자기 뜨는 것을 막습니다. `dialog`는 창에, `input`은 첫 번째 편집 가능한 입력칸에 포커스를 둡니다. |
 | `closeOnNavigate` | 같은 탭의 일반 링크를 열기 전에 닫기가 끝날 때까지 기다립니다. 기본값은 true입니다. |

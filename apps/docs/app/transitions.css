@@ -65,7 +65,7 @@
   width: 30px;
   height: 3px;
   border-radius: 4px;
-  background: var(--muted);
+  background: #ccc;
 }
 .reply-peek {
   overflow: clip;
@@ -261,6 +261,64 @@
 }
 .kb-demo #device {
   scroll-margin-top: 4px;
+}
+.keyboard-result {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 12px 0 0;
+  padding: 12px 0;
+  background: var(--soft);
+  border-radius: 12px;
+  text-align: center;
+}
+.keyboard-result > div {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  padding-inline: 4px;
+}
+.keyboard-result > div + div {
+  border-inline-start: 1px solid var(--line);
+}
+.keyboard-result dt {
+  color: var(--sub);
+  font-size: 12px;
+  word-break: keep-all;
+}
+.keyboard-result dd {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.keyboard-details {
+  margin-top: 10px;
+  color: var(--sub);
+  font-size: 13px;
+}
+.keyboard-details summary {
+  padding-block: 10px;
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+}
+.keyboard-details dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 16px;
+  margin: 0;
+  border-block: 1px solid var(--line);
+  padding: 12px 0;
+}
+.keyboard-details dd {
+  margin: 0;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.keyboard-details p {
+  font-size: inherit;
+  margin: 10px 0 0;
 }
 .kb-demo .demo-row {
   margin-top: 10px;

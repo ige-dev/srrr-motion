@@ -1,13 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { KeyboardTools, ReportMovement } from "./keyboard-tools";
+import { KeyboardTools, ReportMovement, type KeyboardReport } from "./keyboard-tools";
 import { ArrowUp, MessageCircle, X } from "lucide-react";
 import { BottomSheet, FrameClose, type KeyboardBehavior } from "srrr-motion";
 import { resolveKeyboardViewport } from "srrr-motion/core";
 import { translate, type Language } from "./language";
 import { Code } from "./code";
 import { replySample } from "./transition-samples";
+
+function pixels(value?: number | null) {
+  return value == null ? "—" : value + " px";
+}
 
 function notes(lang: Language) {
   const t = translate(lang);
@@ -133,18 +137,20 @@ export function KeyboardDemo({ lang, children }: { lang: Language; children: Rea
     window.addEventListener("hashchange", enableForDeviceLink);
     return () => window.removeEventListener("hashchange", enableForDeviceLink);
   }, []);
-  const [movement, setMovement] = useState<number | null>(null);
+  const [movement, setMovement] = useState<KeyboardReport | null>(null);
   const [sent, setSent] = useState<string[]>([]);
   const [draft, setDraft] = useState("");
   const field = useRef<HTMLInputElement>(null);
   const log = useRef<HTMLDivElement>(null);
-  const composing = useRef(false);
+  const composition = useRef<"idle" | "editing" | "submit">("idle");
   const title = t("Comments", "댓글");
   const label = t("Your reply", "댓글 입력");
 
-  function send() {
-    if (composing.current || !draft.trim()) return;
-    setSent((previous) => [...previous, draft.trim()]);
+  function send(text: string) {
+    const message = text.trim();
+    if (!message) return;
+    composition.current = "idle";
+    setSent((previous) => [...previous, message]);
     setDraft("");
     field.current?.focus({ preventScroll: true });
     requestAnimationFrame(() => {
@@ -219,7 +225,6 @@ export function KeyboardDemo({ lang, children }: { lang: Language; children: Rea
                   surface: "var(--bg)",
                   color: "var(--text)",
                   padding: 0,
-                  handleColor: "var(--muted)",
                 }}
                 classNames={{ panel: "reply-sheet" }}
                 header={
@@ -237,7 +242,10 @@ export function KeyboardDemo({ lang, children }: { lang: Language; children: Rea
                       className="reply-compose"
                       onSubmit={(e) => {
                         e.preventDefault();
-                        send();
+                        // Gboard can submit before committing its final syllable.
+                        // A key press alone never requests a submission.
+                        if (composition.current === "idle") send(draft);
+                        else composition.current = "submit";
                       }}
                     >
                       <input
@@ -249,16 +257,24 @@ export function KeyboardDemo({ lang, children }: { lang: Language; children: Rea
                         enterKeyHint="send"
                         autoComplete="off"
                         onCompositionStart={() => {
-                          composing.current = true;
+                          // A second compositionstart can precede the final input.
+                          if (composition.current === "idle") composition.current = "editing";
                         }}
-                        onCompositionEnd={() => {
-                          composing.current = false;
+                        onCompositionEnd={(e) => {
+                          const pending = composition.current === "submit";
+                          composition.current = "idle";
+                          if (pending) send(e.currentTarget.value);
+                        }}
+                        onBlur={() => {
+                          composition.current = "idle";
                         }}
                         onChange={(e) => setDraft(e.target.value)}
                       />
                       <button
+                        type="button"
                         disabled={!draft.trim()}
                         onPointerDown={(e) => e.preventDefault()}
+                        onClick={() => send(draft)}
                         aria-label={t("Send reply", "댓글 보내기")}
                       >
                         <ArrowUp size={20} />
@@ -274,16 +290,62 @@ export function KeyboardDemo({ lang, children }: { lang: Language; children: Rea
             </div>
             {children}
             <span className="widget-feedback" role="status">
-              {measure && movement != null
+              {measure
                 ? t(
-                    `Page shift on close · ${movement} px`,
-                    `닫은 뒤 배경 이동 · ${movement} px`,
+                    `Page shift on close · ${pixels(movement?.shift)}`,
+                    `닫은 뒤 배경 이동 · ${pixels(movement?.shift)}`,
                   )
                 : t(
                     "Replies stay on this page only.",
                     "작성한 댓글은 이 페이지에만 남습니다.",
                   )}
             </span>
+            {measure && (
+              <dl
+                className="keyboard-result"
+                aria-label={t("Last panel", "직전 패널 측정값")}
+              >
+                {(
+                  [
+                    [t("Peak shift", "최대 배경 이동"), movement?.peak],
+                    [t("Panel dip", "패널 하강"), movement?.dip],
+                    [t("Min. gap", "최소 여백"), movement?.gap],
+                  ] as const
+                ).map(([label, value]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{pixels(value)}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {/* Mount the summary before a panel opens. Adding a row on close
+                moves WebKit's scroll anchor in the two-column layout. */}
+            {measure && (
+              <details className="keyboard-details">
+                <summary>{t("Keyboard movement details", "키보드 전환 기록")}</summary>
+                <dl>
+                  <dt>{t("Article", "본문 이동")}</dt>
+                  <dd>{pixels(movement?.content)}</dd>
+                  <dt>{t("Fixed header", "상단 메뉴 이동")}</dt>
+                  <dd>{pixels(movement?.header)}</dd>
+                  <dt>{t("Document scroll", "문서 스크롤 변화")}</dt>
+                  <dd>{pixels(movement?.scroll)}</dd>
+                  <dt>{t("Visual viewport offset", "보이는 영역의 이동")}</dt>
+                  <dd>{pixels(movement?.pan)}</dd>
+                  <dt>{t("Article before correction", "보정 전 본문 이동")}</dt>
+                  <dd>{pixels(movement?.rawContent)}</dd>
+                  <dt>{t("Header before correction", "보정 전 상단 메뉴 이동")}</dt>
+                  <dd>{pixels(movement?.rawHeader)}</dd>
+                </dl>
+                <p>
+                  {t(
+                    "The first two values estimate screen movement using the browser’s reported offset. The last two track page elements directly. Each value is a peak at the original width. A brief flash can occur between samples, so compare these readings with a screen recording.",
+                    "처음 두 값은 브라우저가 알려 준 이동량을 반영한 추정치입니다. 마지막 두 값은 본문과 메뉴의 좌표를 직접 잰 값입니다. 모두 패널을 연 화면 너비에서 기록한 최댓값입니다. 측정 사이에 짧은 깜박임이 생길 수 있으니 화면 녹화와 함께 확인하세요.",
+                  )}
+                </p>
+              </details>
+            )}
           </div>
         </div>
       </ReportMovement.Provider>
@@ -291,6 +353,12 @@ export function KeyboardDemo({ lang, children }: { lang: Language; children: Rea
         {t(
           "The gap is measured from the last active field to the bottom of the visible area. Negative values indicate overlap. The keyboard button lets you hide it and then tap the field again. Rotate your phone and check that your draft stays put.",
           "입력칸 아래 값은 마지막으로 누른 입력칸 하단에서 보이는 화면 끝까지의 거리입니다. 음수이면 입력칸이 가려진 상태입니다. 키보드 아이콘을 눌러 내린 뒤 다시 입력하고, 가로로 돌려 초안이 유지되는지 확인하세요.",
+        )}
+      </p>
+      <p>
+        {t(
+          "With live measurements on, tap a field near the bottom without dragging. Watch the header and the article as the keyboard opens. Close the panel and check the peak shift, panel dip and minimum gap. Aim for zero movement and a non-negative gap. Open Keyboard movement details to see what moved.",
+          "실시간 측정을 켜고 화면을 끌지 않은 채 아래쪽 입력칸을 누르세요. 키보드가 올라올 때 상단 메뉴와 본문이 움직이는지 살펴보세요. 패널을 닫은 뒤에는 최대 배경 이동과 패널 하강이 0px인지, 최소 여백이 0px 이상인지 확인하세요. 키보드 전환 기록에서 각 위치의 변화를 볼 수 있습니다.",
         )}
       </p>
       <h2>{t("Pin the input to the footer", "입력창을 하단에 고정하기")}</h2>
@@ -301,6 +369,19 @@ export function KeyboardDemo({ lang, children }: { lang: Language; children: Rea
         )}
       </p>
       <Code name="app/page.tsx" source={replySample(lang, mode)} />
+      <h2>{t("Fixed headers on iPhone", "iPhone에서 상단 메뉴 고정하기")}</h2>
+      <p>
+        {t(
+          "The page and sticky menus follow the visible area automatically. If your page has a separate fixed header, use the offset below to keep it aligned during keyboard movement. It falls back to zero when the panel closes.",
+          "본문과 sticky 메뉴는 자동으로 보이는 영역을 따라갑니다. 페이지 상단에 별도의 고정 메뉴가 있다면 아래처럼 top을 지정하세요. 키보드가 움직일 때 본문과 같은 위치를 유지하고, 패널을 닫으면 0으로 돌아옵니다.",
+        )}
+      </p>
+      <Code
+        name="Header.tsx"
+        source={`<header style={{ position: "fixed", top: "var(--vf-viewport-top, 0px)" }}>
+  ${t("Menu", "메뉴")}
+</header>`}
+      />
     </>
   );
 }

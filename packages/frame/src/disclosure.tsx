@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { focusTrigger } from "./browser.js";
 import type { FrameProps, ChangeReason } from "./types.js";
 
 type DisclosureProps = Pick<
@@ -40,7 +41,7 @@ export function useDisclosure(props: DisclosureProps) {
         triggerProps?.onClick?.(event);
         if (event.defaultPrevented) return;
         // A pointer click does not give buttons focus in every browser.
-        if (props.scope !== "container") event.currentTarget.focus({ preventScroll: true });
+        if (props.scope !== "container") focusTrigger(event.currentTarget, event.detail > 0);
         change(true, "trigger");
       }}
     >

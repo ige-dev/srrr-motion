@@ -27,7 +27,10 @@ test("immutable caching is reserved for hashed assets and the archive revalidate
   assert.doesNotMatch(site["Cache-Control"], /immutable/);
   assert.match(site["Vercel-CDN-Cache-Control"], /max-age=86400/);
   assert.match(headers("/_next/static/(.*)")["Cache-Control"], /immutable/);
-  assert.match(headers("/srrr-motion.tgz")["Cache-Control"], /must-revalidate/);
+  const download = headers("/srrr-motion.tgz");
+  for (const key of ["Cache-Control", "Vercel-CDN-Cache-Control"]) {
+    assert.equal(download[key], "public, max-age=0, must-revalidate");
+  }
   assert.equal(site["X-Content-Type-Options"], "nosniff");
   assert.equal(site["X-Frame-Options"], "DENY");
   for (const directive of [
