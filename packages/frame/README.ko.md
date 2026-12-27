@@ -4,12 +4,16 @@
 
 <p align="center">
   <strong>React와 Next.js에서 구현하는 네이티브 앱의 제스처와 스프링 애니메이션</strong><br>
-  <a href="https://github.com/ige-dev/srrr-motion/blob/main/README.md">English</a> · <a href="https://github.com/ige-dev/srrr-motion/blob/main/packages/frame/GUIDE.ko.md">컴포넌트 가이드</a> · <a href="https://github.com/ige-dev/srrr-motion/issues">이슈</a>
+  <a href="https://srrr-motion.vercel.app/ko"><strong>공식 문서</strong></a> · <a href="https://srrr-motion.vercel.app/ko/playground">플레이그라운드</a> · <a href="https://srrr-motion.vercel.app/ko/api">API 레퍼런스</a> · <a href="https://github.com/ige-dev/srrr-motion/blob/main/README.md">English</a> · <a href="https://github.com/ige-dev/srrr-motion/issues">이슈</a>
 </p>
 
 **srrr-motion**은 iOS와 Android에서 익숙한 동작을 웹에서 구현하는 React 라이브러리입니다. 바텀시트를 끌어 올리거나 목록을 옆으로 밀어 메뉴를 열 수 있습니다. 같은 스프링과 제스처를 직접 만든 UI에도 적용할 수 있습니다.
 
-![바텀시트로 일정을 펼치고, 스와이프로 메뉴를 열고, 시간에 따른 스프링 위치를 확인하는 예시](https://raw.githubusercontent.com/ige-dev/srrr-motion/main/assets/interactions.png)
+[![바텀시트로 일정을 펼치고, 스와이프로 메뉴를 열고, 시간에 따른 스프링 위치를 확인하는 예시](https://raw.githubusercontent.com/ige-dev/srrr-motion/main/assets/interactions.png)](https://srrr-motion.vercel.app/ko/playground)
+
+**설치 전에 직접 체험해 보세요.** [플레이그라운드](https://srrr-motion.vercel.app/ko/playground)에서 바텀시트를 끌었다가 놓아 보세요. **Damping** 값을 바꾸면 손을 뗀 뒤의 움직임이 달라집니다. **코드**를 누르면 설정이 반영된 TSX를 확인하고 복사할 수 있습니다.
+
+[공식 문서](https://srrr-motion.vercel.app/ko)에서 단계별 사용법과 [실전 예제](https://srrr-motion.vercel.app/ko/examples)를 확인하세요. [스타일 스튜디오](https://srrr-motion.vercel.app/ko/styling)에서는 색상과 모서리, 손잡이를 바꿔 볼 수 있습니다.
 
 ## 설치하기
 
@@ -124,9 +128,11 @@ export default function Menu() {
 }
 ```
 
-같은 탭에서 여는 일반 링크는 패널이 닫히고 포커스와 스크롤이 복원된 뒤 이동합니다. 새 탭, 다운로드, 앱에서 취소한 클릭은 그대로 둡니다. 자동 처리를 끄려면 `closeOnNavigate={false}`를 지정하세요. Next.js `Link`는 [가이드](https://github.com/ige-dev/srrr-motion/blob/main/packages/frame/GUIDE.ko.md)의 `onNavigate`와 `closeThen` 예제를 참고하세요.
+같은 탭에서 여는 일반 링크는 패널이 닫히고 포커스와 스크롤이 복원된 뒤 이동합니다. 새 탭, 다운로드, 앱에서 취소한 클릭은 그대로 둡니다. 자동 처리를 끄려면 `closeOnNavigate={false}`를 지정하세요. Next.js `Link`를 사용한다면 [페이지 이동 예제](https://srrr-motion.vercel.app/ko/drawer#links)에서 `onNavigate`와 `closeThen`을 함께 사용하는 방법을 확인하세요.
 
 ## 원하는 애니메이션 만들기
+
+[공유 요소 전환](https://srrr-motion.vercel.app/ko/hero)과 [페이드·줌 데모](https://srrr-motion.vercel.app/ko/fade-zoom)에서 화면이 나타나고 사라지는 동작을 비교해 보세요.
 
 `useHero`, `useFade`, `useFadeUp`, `useZoom`을 사용할 때는 `show`를 훅에 넘기고, JSX는 `effect.present`로 표시하세요. `fromOpacity`는 등장 시작값입니다. 퇴장할 때는 현재 불투명도에서 0까지 이어집니다. `useZoom`과 `useZoomUpDown`은 같은 훅입니다.
 
@@ -166,9 +172,9 @@ export default function SpringDot() {
 
 패널은 보이는 화면과 브라우저가 제공하는 키보드 위치에 맞춰 움직입니다. 페이지의 키보드 설정은 그대로 두고, 하단 여백을 한 번 더 빼지 마세요. 직접 화면을 그린다면 `resolveKeyboardViewport`에 키보드 영역과 `screenWidth: window.screen.width`를 함께 넘겨 가로 모드의 카메라 영역까지 반영할 수 있습니다.
 
-휴대폰에서 `/ko/keyboard#device`를 열고 댓글 입력창이나 배송지 폼을 눌러 보세요. 패널을 닫으면 최대 배경 이동, 패널 하강, 입력칸 아래 최소 여백이 표시됩니다. **키보드 전환 기록**을 펼치면 본문과 메뉴의 실제 좌표 변화와 화면 이동 추정치를 비교할 수 있습니다. 순간적인 깜박임은 측정 사이에 생길 수 있으니 화면 녹화도 함께 확인하세요. 터치로 닫은 버튼은 Tab으로 이동할 때 다시 포커스가 표시됩니다.
+휴대폰에서 [키보드 데모](https://srrr-motion.vercel.app/ko/keyboard#device)를 열고 댓글 입력창이나 배송지 폼을 눌러 보세요. 패널을 닫으면 최대 배경 이동, 패널 하강, 입력칸 아래 최소 여백이 표시됩니다. **키보드 전환 기록**을 펼치면 본문과 메뉴의 실제 좌표 변화와 화면 이동 추정치를 비교할 수 있습니다. 순간적인 깜박임은 측정 사이에 생길 수 있으니 화면 녹화도 함께 확인하세요. 터치로 닫은 버튼은 Tab으로 이동할 때 다시 포커스가 표시됩니다.
 
-로컬 문서의 `/ko/keyboard`, `/ko/hero`, `/ko/fade-zoom`에서 직접 실행해 보세요. [컴포넌트 가이드](https://github.com/ige-dev/srrr-motion/blob/main/packages/frame/GUIDE.ko.md)에는 댓글 입력창, 등장·퇴장 훅과 직접 스타일을 계산하는 함수의 예제가 있습니다.
+구현 방법은 [화면 키보드 가이드](https://srrr-motion.vercel.app/ko/keyboard)에서 확인하세요.
 
 ## 자주 겪는 문제
 
@@ -181,7 +187,7 @@ export default function SpringDot() {
 
 문제를 제보할 때는 운영체제, 브라우저, 패키지 버전, 패널 종류와 간단한 재현 예제를 알려 주세요. 비밀번호, 토큰, 개인정보는 제외하고 예시 데이터를 사용하세요.
 
-## 문서와 예제 실행하기
+## 로컬에서 문서와 예제 실행하기
 
 Node.js 22.18 이상에서 저장소 최상위 폴더를 열고 다음 명령을 실행하세요.
 

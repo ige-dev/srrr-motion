@@ -36,7 +36,7 @@
   ],
   "author": "MehMeh (https://www.npmjs.com/~mehmeh-moontaera)",
   "license": "UNLICENSED",
-  "homepage": "https://github.com/ige-dev/srrr-motion#readme",
+  "homepage": "https://srrr-motion.vercel.app/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ige-dev/srrr-motion.git",

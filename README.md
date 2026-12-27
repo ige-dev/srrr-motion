@@ -4,12 +4,16 @@
 
 <p align="center">
   <strong>Native-feeling gestures and spring animations for React and Next.js</strong><br>
-  <a href="./README.ko.md">한국어</a> · <a href="./packages/frame/GUIDE.md">Component guide</a> · <a href="https://github.com/ige-dev/srrr-motion/issues">Issues</a>
+  <a href="https://srrr-motion.vercel.app/"><strong>Documentation</strong></a> · <a href="https://srrr-motion.vercel.app/playground">Playground</a> · <a href="https://srrr-motion.vercel.app/api">API reference</a> · <a href="./README.ko.md">한국어</a> · <a href="https://github.com/ige-dev/srrr-motion/issues">Issues</a>
 </p>
 
 **srrr-motion** brings familiar iOS and Android interactions to the web. Drag a bottom sheet between heights, swipe a row to reveal actions or build a custom animation with the same springs and gestures.
 
-![A draggable trip sheet, a swipe action and a spring response in srrr-motion](./assets/interactions.png)
+[![A draggable trip sheet, a swipe action and a spring response in srrr-motion](./assets/interactions.png)](https://srrr-motion.vercel.app/playground)
+
+**Try it before installing.** Drag the sheet in the [playground](https://srrr-motion.vercel.app/playground), then adjust **Damping** and release it again. Select **Code** to see and copy the TSX for your settings.
+
+Explore the [official documentation](https://srrr-motion.vercel.app/) for step-by-step guides, [working examples](https://srrr-motion.vercel.app/examples) and a [style studio](https://srrr-motion.vercel.app/styling) where you can change colors, corners and handles.
 
 ## Install
 
@@ -124,11 +128,11 @@ export default function Menu() {
 }
 ```
 
-A regular same-tab link waits for exit and focus restoration. New tabs, downloads and cancelled clicks keep their usual behavior. Use `closeOnNavigate={false}` to opt out. For Next.js `Link`, see the [guide](./packages/frame/GUIDE.md) for `onNavigate` and `closeThen`.
+A regular same-tab link waits for exit and focus restoration. New tabs, downloads and cancelled clicks keep their usual behavior. Use `closeOnNavigate={false}` to opt out. For Next.js `Link`, see the [navigation example](https://srrr-motion.vercel.app/drawer#links) for `onNavigate` and `closeThen`.
 
 ## Build your own animation
 
-With `useHero`, `useFade`, `useFadeUp` and `useZoom`, pass `show` into the hook and render while `effect.present` is true. `fromOpacity` sets the entry value. An exit fades from the current opacity down to zero. `useZoom` and `useZoomUpDown` are the same hook.
+Try the [shared element transition](https://srrr-motion.vercel.app/hero) or [fade and zoom demos](https://srrr-motion.vercel.app/fade-zoom). With `useHero`, `useFade`, `useFadeUp` and `useZoom`, pass `show` into the hook and render while `effect.present` is true. `fromOpacity` sets the entry value. An exit fades from the current opacity down to zero. `useZoom` and `useZoomUpDown` are the same hook.
 
 The hooks in `srrr-motion/motion` work with your own markup. Move this dot, then reverse it before it settles. The animated value goes straight to Motion without setting React state on every frame.
 
@@ -166,9 +170,9 @@ Forms wait for a tap or Tab by default. Use `initialFocus="input"` for a search 
 
 The panels follow the visible viewport and any keyboard rectangle the browser reports. Keep the browser’s keyboard policy and avoid a second bottom offset. In a custom renderer, pass `screenWidth: window.screen.width` to `resolveKeyboardViewport` along with the keyboard rectangle to account for a screen cutout in landscape.
 
-On a phone, open `/keyboard#device` and tap a reply or address field. Close the panel to check peak shift, panel dip and minimum gap. Expand **Keyboard movement details** to compare the measured article and header coordinates with the estimated on-screen movement. A short flash may fall between frames. Check a screen recording as well. Closing by touch leaves the trigger ready for Tab navigation with a visible keyboard focus indicator.
+On a phone, open the [keyboard demo](https://srrr-motion.vercel.app/keyboard#device) and tap a reply or address field. Close the panel to check peak shift, panel dip and minimum gap. Expand **Keyboard movement details** to compare the measured article and header coordinates with the estimated on-screen movement. A short flash may fall between frames. Check a screen recording as well. Closing by touch leaves the trigger ready for Tab navigation with a visible keyboard focus indicator.
 
-Explore the live demos at `/keyboard`, `/hero` and `/fade-zoom`. The [component guide](./packages/frame/GUIDE.md) includes a reply field, entry and exit hooks, and pure style functions for custom renderers.
+For the full implementation, see the [keyboard guide](https://srrr-motion.vercel.app/keyboard).
 
 ## Common questions
 
@@ -181,7 +185,7 @@ Explore the live demos at `/keyboard`, `/hero` and `/fade-zoom`. The [component 
 
 For an issue, include the OS, browser, package version, panel type and a minimal example with sample data. Never paste passwords, tokens or personal form values.
 
-## Run the interactive docs
+## Run the docs locally
 
 From the repository root with Node.js 22.18 or later, run the following commands.
 

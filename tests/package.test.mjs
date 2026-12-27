@@ -6,6 +6,7 @@ import test from "node:test";
 const read = (path) => readFileSync(path, "utf8");
 const pkg = JSON.parse(read("packages/frame/package.json"));
 const repository = "https://github.com/ige-dev/srrr-motion";
+const docsOrigin = "https://srrr-motion.vercel.app";
 
 test("only the library workspace is publishable and its public entry points exist", () => {
   assert.ok(JSON.parse(read("package.json")).private);
@@ -18,7 +19,7 @@ test("only the library workspace is publishable and its public entry points exis
   assert.equal(pkg.publishConfig.access, "public");
   assert.equal(pkg.repository.url, "git+" + repository + ".git");
   assert.equal(pkg.repository.directory, "packages/frame");
-  assert.equal(pkg.homepage, repository + "#readme");
+  assert.equal(pkg.homepage, docsOrigin + "/");
   assert.equal(pkg.bugs.url, repository + "/issues");
   for (const entry of Object.values(pkg.exports)) {
     for (const target of Object.values(entry))
@@ -48,7 +49,33 @@ test("discovery metadata describes mobile interactions on the web", () => {
   }
   assert.ok(pkg.keywords.includes("virtual-keyboard"));
   assert.ok(preview.includes(pkg.description));
+  assert.ok(preview.includes(pkg.homepage));
   assert.ok(existsSync("assets/github-preview.png"));
+});
+
+test("GitHub and npm READMEs link to live documentation in the reader's language", () => {
+  for (const lang of ["en", "ko"]) {
+    const file = lang === "ko" ? "README.ko.md" : "README.md";
+    const home = lang === "ko" ? docsOrigin + "/ko" : docsOrigin + "/";
+    const base = lang === "ko" ? home : docsOrigin;
+    for (const path of [file, "packages/frame/" + file]) {
+      const content = read(path);
+      const intro = content.split("\n## ")[0];
+      assert.ok(intro.includes(`href="${home}"`), path);
+      assert.ok(intro.includes(`](${home})`), path);
+      assert.ok(intro.includes(`](${base}/playground)`), path);
+      for (const route of [
+        "api",
+        "styling",
+        "examples",
+        "keyboard#device",
+        "hero",
+        "fade-zoom",
+      ]) {
+        assert.ok(content.includes(base + "/" + route), path + " → " + route);
+      }
+    }
+  }
 });
 
 test("both languages use local images on GitHub and absolute URLs on npm", () => {
