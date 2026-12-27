@@ -54,9 +54,13 @@ test("keyboard search, no results, navigation, dark mode, package manager", asyn
   await page.getByRole("button", { name: "테마 전환" }).click();
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page.getByText("v0.6.0", { exact: true }).first().click();
+  const version = page.locator(".version summary");
+  const label = (await version.innerText()).trim();
+  expect(label).toMatch(/^v\d+\.\d+\.\d+$/);
+  await version.click();
   await page.locator(".version a").click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("변경 내역");
+  await expect(page.getByRole("heading", { level: 2, name: label })).toBeVisible();
 });
 
 test("audio is opt-in; transport and seeking do not move the panel", async ({

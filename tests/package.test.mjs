@@ -17,6 +17,7 @@ test("only the library workspace is publishable and its public entry points exis
   assert.equal(pkg.license, "UNLICENSED");
   assert.ok(!pkg.private);
   assert.equal(pkg.publishConfig.access, "public");
+  assert.ok(pkg.files.includes("README.md"));
   assert.equal(pkg.repository.url, "git+" + repository + ".git");
   assert.equal(pkg.repository.directory, "packages/frame");
   assert.equal(pkg.homepage, docsOrigin + "/");
@@ -61,7 +62,16 @@ test("GitHub and npm READMEs link to live documentation in the reader's language
     for (const path of [file, "packages/frame/" + file]) {
       const content = read(path);
       const intro = content.split("\n## ")[0];
-      assert.ok(intro.includes(`href="${home}"`), path);
+      if (path.startsWith("packages/")) {
+        assert.ok(intro.startsWith("# "), path);
+        assert.ok(
+          intro.includes(`[${lang === "ko" ? "공식 문서" : "Documentation"}](${home})`),
+          path,
+        );
+        assert.ok(!intro.includes("<h1"), path);
+      } else {
+        assert.ok(intro.includes(`href="${home}"`), path);
+      }
       assert.ok(intro.includes(`](${home})`), path);
       assert.ok(intro.includes(`](${base}/playground)`), path);
       for (const route of [
@@ -92,7 +102,12 @@ test("both languages use local images on GitHub and absolute URLs on npm", () =>
       assert.ok(source.includes('alt="srrr-motion"'));
     }
     assert.doesNotMatch(published, /(?:src="|href="|\]\()\.\//);
-    assert.ok(published.includes(pkg.name + "@" + pkg.version + "/brand/srrr.svg"));
+    assert.ok(published.includes("/main/packages/frame/brand/srrr.svg"));
     assert.ok(published.includes(repository + "/blob/main/"));
+    assert.deepEqual(
+      published.match(/^## .+$/gm),
+      local.match(/^## .+$/gm),
+      "All README sections must be included on npm",
+    );
   }
 });

@@ -1,11 +1,6 @@
-<h1 align="center">
-  <img src="https://cdn.jsdelivr.net/npm/srrr-motion@0.6.0/brand/srrr.svg" width="180" height="48" alt="srrr-motion">
-</h1>
+# [<img src="https://raw.githubusercontent.com/ige-dev/srrr-motion/main/packages/frame/brand/srrr.svg" width="180" height="48" alt="srrr-motion">](https://srrr-motion.vercel.app/)
 
-<p align="center">
-  <strong>Native-feeling gestures and spring animations for React and Next.js</strong><br>
-  <a href="https://srrr-motion.vercel.app/"><strong>Documentation</strong></a> · <a href="https://srrr-motion.vercel.app/playground">Playground</a> · <a href="https://srrr-motion.vercel.app/api">API reference</a> · <a href="https://github.com/ige-dev/srrr-motion/blob/main/README.ko.md">한국어</a> · <a href="https://github.com/ige-dev/srrr-motion/issues">Issues</a>
-</p>
+[Documentation](https://srrr-motion.vercel.app/) · [Playground](https://srrr-motion.vercel.app/playground) · [API reference](https://srrr-motion.vercel.app/api) · [한국어](https://github.com/ige-dev/srrr-motion/blob/main/README.ko.md) · [Issues](https://github.com/ige-dev/srrr-motion/issues)
 
 **srrr-motion** brings familiar iOS and Android interactions to the web. Drag a bottom sheet between heights, swipe a row to reveal actions or build a custom animation with the same springs and gestures.
 

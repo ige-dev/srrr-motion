@@ -36,6 +36,9 @@ import {
   MountainSnow,
 } from "lucide-react";
 import { translate, type Language } from "./language";
+import { dependencies } from "../package.json";
+
+export const releaseVersion = dependencies["srrr-motion"];
 
 export function getPages(lang: Language) {
   const t = translate(lang);
@@ -276,7 +279,7 @@ export function getPages(lang: Language) {
       slug: "changelog",
       title: t("Changelog", "변경 내역"),
       icon: History,
-      tags: "release version 버전 srrr v0.6.0 v0.5.0 v0.4.0 v0.3.0 v0.2.1 v0.2.0 개발",
+      tags: `release version 버전 srrr v${releaseVersion} v0.6.0 v0.5.0 v0.4.0 v0.3.0 v0.2.1 v0.2.0 개발`,
     },
     {
       group: examples,

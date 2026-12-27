@@ -15,7 +15,7 @@ import {
   Globe,
   X,
 } from "lucide-react";
-import { getPages } from "./routes";
+import { getPages, releaseVersion } from "./routes";
 import { type Language, href, translate } from "./language";
 
 function MenuLink({ href, ...props }: ComponentPropsWithoutRef<"a"> & { href: string }) {
@@ -291,7 +291,7 @@ export function Navigation({ lang }: { lang: Language }) {
             }}
           >
             <summary>
-              v0.6.0 <ChevronDown size={13} />
+              v{releaseVersion} <ChevronDown size={13} />
             </summary>
             <Link
               href={href(lang, "changelog")}

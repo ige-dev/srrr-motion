@@ -540,6 +540,13 @@ export function Guide({ topic, lang }: { topic: GuideTopic; lang: Language }) {
     case "changelog":
       return (
         <>
+          <h2>{t("v0.6.1 · npm README", "v0.6.1 · npm 사용 안내")}</h2>
+          <p>
+            {t(
+              "The npm README links to the playground, API reference and examples. The components and hooks are unchanged from 0.6.0.",
+              "npm README에서 플레이그라운드와 API 레퍼런스, 실전 예제를 바로 열 수 있습니다. 컴포넌트와 훅은 0.6.0과 동일합니다.",
+            )}
+          </p>
           <h2>
             {t(
               "v0.6.0 · Keyboard, navigation and themes",

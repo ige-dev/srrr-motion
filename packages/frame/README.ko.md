@@ -1,11 +1,6 @@
-<h1 align="center">
-  <img src="https://cdn.jsdelivr.net/npm/srrr-motion@0.6.0/brand/srrr.svg" width="180" height="48" alt="srrr-motion">
-</h1>
+# [<img src="https://raw.githubusercontent.com/ige-dev/srrr-motion/main/packages/frame/brand/srrr.svg" width="180" height="48" alt="srrr-motion">](https://srrr-motion.vercel.app/ko)
 
-<p align="center">
-  <strong>React와 Next.js에서 구현하는 네이티브 앱의 제스처와 스프링 애니메이션</strong><br>
-  <a href="https://srrr-motion.vercel.app/ko"><strong>공식 문서</strong></a> · <a href="https://srrr-motion.vercel.app/ko/playground">플레이그라운드</a> · <a href="https://srrr-motion.vercel.app/ko/api">API 레퍼런스</a> · <a href="https://github.com/ige-dev/srrr-motion/blob/main/README.md">English</a> · <a href="https://github.com/ige-dev/srrr-motion/issues">이슈</a>
-</p>
+[공식 문서](https://srrr-motion.vercel.app/ko) · [플레이그라운드](https://srrr-motion.vercel.app/ko/playground) · [API 레퍼런스](https://srrr-motion.vercel.app/ko/api) · [English](https://github.com/ige-dev/srrr-motion/blob/main/README.md) · [이슈](https://github.com/ige-dev/srrr-motion/issues)
 
 **srrr-motion**은 iOS와 Android에서 익숙한 동작을 웹에서 구현하는 React 라이브러리입니다. 바텀시트를 끌어 올리거나 목록을 옆으로 밀어 메뉴를 열 수 있습니다. 같은 스프링과 제스처를 직접 만든 UI에도 적용할 수 있습니다.
 
