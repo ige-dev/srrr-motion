@@ -6,18 +6,25 @@ export type FeedbackLanguage = "en" | "ko";
 export type FeedbackTheme = FrameTheme & {
   /** Defaults to the platform UI font. Use "inherit" to follow app typography. */
   fontFamily?: string;
-  /** Colors for the action label, supporting text and secondary buttons. */
+  /** Text on the primary action. Pair with accent. */
   onAccent?: string;
+  /** Text on a destructive action. Pair with danger. */
   onDanger?: string;
+  /** Secondary text such as a description. */
   muted?: string;
+  /** Low-contrast background for secondary buttons and fields. */
   subtle?: string;
+  /** Color of the success mark. */
   success?: string;
+  /** Color of error marks and destructive actions. */
   danger?: string;
-  /** Background of the selected time row. */
+  /** Background of the selected time row. Defaults to #eee. */
   selection?: string;
+  /** Button corner radius. Defaults to 999px. */
   buttonRadius?: string | number;
+  /** Input corner radius. Defaults to 20px. */
   fieldRadius?: string | number;
-  /** Circle size on the check-only result card. */
+  /** Diameter of the compact floating success card. Defaults to 86px. */
   successSize?: string | number;
   /** Width-independent gap between a notification and the safe area. */
   offset?: string | number;
@@ -27,13 +34,16 @@ export type FeedbackOptions = Pick<
   FrameProps,
   "motion" | "spring" | "exitSpring" | "className" | "style"
 > & {
+  /** Merge individual keys over the provider defaults. Numeric lengths use CSS pixels. */
   theme?: FeedbackTheme;
+  /** Built-in labels and time units. Defaults to "en". Use "ko" for Korean. */
   lang?: FeedbackLanguage;
 };
 
 type Kind = "toast" | "snackbar" | "confirm" | "dialog" | "timePicker";
 export type FeedbackDefaults = Omit<FeedbackOptions, "className" | "style"> &
   FeedbackEffects & {
+    /** Override shared theme keys per widget. TimeWheel reads timePicker. Per-call keys win. */
     themes?: Partial<Record<Kind, FeedbackTheme>>;
   };
 
@@ -85,6 +95,7 @@ export type PromptProps = FeedbackOptions &
     | "handleLabel"
   > & { placement?: "center" | "bottom"; confirmLabel?: string; cancelLabel?: string };
 
+/** Hook requests manage visibility and deliver results through the returned handle or promise. */
 export type RequestOptions<T> = T extends unknown
   ? Omit<T, "trigger" | "triggerProps" | "open" | "defaultOpen" | "onOpenChange" | "onResult">
   : never;

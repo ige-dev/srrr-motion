@@ -52,7 +52,7 @@ export default function Page() {
 }
 ```
 
-스타일 파일을 가져오거나 Provider를 추가할 필요가 없습니다. 기본 진입점은 서버 컴포넌트에서 배치와 테마를 결정합니다. 브라우저 동작은 내부 클라이언트 컴포넌트가 처리합니다. `children`, `header`, `footer`에 서버에서 만든 JSX를 넣을 수 있습니다. 상태와 이벤트 함수, 훅을 사용하는 파일에만 `"use client"`를 작성하세요.
+단독 컴포넌트는 스타일 파일을 가져오거나 프로바이더를 추가하지 않아도 동작합니다. 기본 진입점은 서버 컴포넌트에서 배치와 테마를 결정합니다. 브라우저 동작은 내부 클라이언트 컴포넌트가 처리합니다. `children`, `header`, `footer`에 서버에서 만든 JSX를 넣을 수 있습니다. 상태와 이벤트 함수, 훅을 사용하는 파일에만 `"use client"`를 작성하세요.
 
 서버에서 닫힌 패널은 열기 버튼만 출력합니다. `defaultOpen`을 지정하면 패널 마크업도 포함합니다. 하이드레이션 과정에서 브라우저가 대화상자를 표시하고 포커스를 옮깁니다. 최초 상태는 `window`에 의존하지 않게 정하세요.
 
@@ -448,9 +448,56 @@ export default function Alarm({ save }: { save: (time: string) => void }) {
 }
 ```
 
+### SrrrMotionProvider 설정하기
+
+Next.js에서는 `app/layout.tsx`를 서버 컴포넌트로 유지하고, 알림과 입력창을 공유할 범위만 감싸세요. 아래 객체를 JSX에 펼치면 여러 레이아웃에서도 같은 설정을 재사용할 수 있습니다. 함수가 필요한 경우 클라이언트 컴포넌트에서 전달하세요.
+
+```tsx
+import type { ReactNode } from "react";
+import { SrrrMotionProvider, type SrrrMotionProviderProps } from "srrr-motion";
+
+const settings: Omit<SrrrMotionProviderProps, "children"> = {
+  lang: "ko",
+  sound: { volume: 0.28 },
+  haptics: true,
+  theme: { fontFamily: "inherit", buttonRadius: 999, fieldRadius: 20 },
+  themes: {
+    confirm: { accent: "#20784e", radius: 32, successSize: 86 },
+    snackbar: { surface: "#18231f", color: "white", radius: 28 },
+  },
+};
+
+export default function Layout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="ko">
+      <body>
+        <SrrrMotionProvider {...settings}>{children}</SrrrMotionProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+| 설정 | 기본값 | 이렇게 사용하세요 |
+| --- | --- | --- |
+| `children` | 필수 | 훅을 호출할 자식 컴포넌트를 넣습니다. 중첩하면 가장 가까운 프로바이더의 설정과 대기열을 사용합니다. |
+| `lang` | `"en"` | `"ko"`는 확인·취소 버튼과 시간 단위를 한국어로 표시합니다. 제목과 메시지는 직접 작성합니다. |
+| `theme` | 각 컴포넌트의 기본값 | `{ buttonRadius: 16 }`은 피드백 버튼의 모서리를 바꿉니다. 바텀시트, 모달, 드로어의 테마는 각각 따로 지정합니다. |
+| `themes` | 없음 | `toast`, `snackbar`, `confirm`, `dialog`, `timePicker`별로 설정합니다. TimeWheel은 `timePicker`를 사용합니다. |
+| `sound` | `true`, 음량 `0.34` | `{ success: false, volume: 0.2 }`로 오류음만 작게 재생합니다. 개별 호출의 sound는 공통 sound 객체를 통째로 대체합니다. |
+| `haptics` | `true` | 오류 진동만 끄려면 `false`를 넣습니다. 지원되는 앱 환경이라면 `"error"`를 받는 함수를 전달할 수 있습니다. |
+| `motion` | `"system"` | 기기의 동작 줄이기 설정을 따릅니다. `"instant"`로 바꾸면 즉시 전환합니다. |
+| `spring`, `exitSpring` | 컴포넌트마다 다름 | `spring: { damping: 38 }`로 진입을, `exitSpring: { stiffness: 520 }`으로 닫기를 조절합니다. |
+
+공통 설정은 `theme`, 한 종류에만 적용할 값은 `themes.confirm`이나 `themes.snackbar`에 넣으세요. 개별 호출에 `theme`를 넣으면 지정한 키만 다시 바뀝니다. 예를 들어 위 설정에서 `snackbar("보관했어요", { theme: { radius: 18 } })`을 호출하면 진한 배경과 흰 글씨를 유지하고 모서리만 18px로 바뀝니다.
+
+[프로바이더 설정과 기본값](https://srrr-motion.vercel.app/ko/srrr-motion-provider#options) · [훅 결과와 취소 처리](https://srrr-motion.vercel.app/ko/srrr-motion-provider#calls) · [테마 속성별 예제](https://srrr-motion.vercel.app/ko/srrr-motion-provider#theme)
+
+`toast`와 `snackbar`는 알림을 변경하거나 닫는 핸들을 반환합니다. `confirm`은 승인 시 `true`, 취소 시 `false`입니다. `dialog`는 `FormData`, `pickTime`은 `HH:mm`을 돌려주며 둘 다 취소하면 `null`입니다. 훅 호출에서는 `trigger`, `open`, `onResult` 대신 반환값을 사용하세요.
+
 ### 여러 화면에서 호출하기
 
-레이아웃의 body 안에 `<FeedbackProvider lang="ko">{children}</FeedbackProvider>`를 넣으세요. 레이아웃은 서버에 유지할 수 있습니다. 클라이언트 자식에서는 `useFeedback`으로 다섯 메서드를 얻거나 `useToast`, `useSnackbar`, `useConfirm`, `useDialog`, `useTimePicker`로 필요한 함수만 가져옵니다.
+레이아웃의 body 안에 `<SrrrMotionProvider lang="ko">{children}</SrrrMotionProvider>`를 넣으세요. 레이아웃은 서버에 유지할 수 있습니다. 클라이언트 자식에서는 `useFeedback`으로 다섯 메서드를 얻거나 `useToast`, `useSnackbar`, `useConfirm`, `useDialog`, `useTimePicker`로 필요한 함수만 가져옵니다.
 
 ```tsx
 "use client";
@@ -511,15 +558,15 @@ export default function Edit() {
 ```tsx
 "use client";
 
-import { FeedbackProvider } from "srrr-motion";
+import { SrrrMotionProvider } from "srrr-motion";
 import type { ReactNode } from "react";
 
-export default function Feedback({ children, pulse }: {
+export default function AppFeedback({ children, pulse }: {
   children: ReactNode;
   pulse?: (event: "error") => void;
 }) {
   return (
-    <FeedbackProvider
+    <SrrrMotionProvider
       lang="ko"
       sound={{ volume: 0.25 }}
       haptics={pulse ?? true}
@@ -527,7 +574,7 @@ export default function Feedback({ children, pulse }: {
       themes={{ snackbar: { radius: 28 }, confirm: { successSize: 86 } }}
     >
       {children}
-    </FeedbackProvider>
+    </SrrrMotionProvider>
   );
 }
 ```

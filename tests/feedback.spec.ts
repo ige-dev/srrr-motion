@@ -228,6 +228,13 @@ test("time selection respects hour exclusions, switches AM/PM and commits only o
   expect(errors).toEqual([]);
 });
 
+test("the first wheel input survives StrictMode reconnect exactly once", async ({ page }) => {
+  const errors = await hydrate(page, "firstWheelFixture");
+  await expect(page.locator("[name=at]")).toHaveValue("13:26");
+  expect(await changes(page)).toEqual(["13:25", "13:26"]);
+  expect(errors).toEqual([]);
+});
+
 test("a burst of wheel notches preserves every step and can reverse at the limit", async ({
   page,
 }) => {

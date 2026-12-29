@@ -52,7 +52,7 @@ export default function Page() {
 }
 ```
 
-No stylesheet import or provider is needed. The main package entry resolves layout and theme in Server Components. An internal Client Component handles browser interactions. Pass JSX through `children`, `header` and `footer`. Put state, event callbacks and hooks in a file beginning with `"use client"`.
+Standalone components work without a stylesheet import or a provider. The main package entry resolves layout and theme in Server Components. An internal Client Component handles browser interactions. Pass JSX through `children`, `header` and `footer`. Put state, event callbacks and hooks in a file beginning with `"use client"`.
 
 Closed panels emit only their trigger during server rendering. `defaultOpen` includes the panel markup. The browser displays the native dialog and moves focus during hydration. Avoid choosing initial values from `window`.
 
@@ -447,9 +447,56 @@ export default function Alarm({ save }: { save: (time: string) => void }) {
 }
 ```
 
+### Set up SrrrMotionProvider
+
+Keep `app/layout.tsx` as a Next.js Server Component. Wrap the part of the app that shares notifications and prompts. Spread the same settings into other layouts if needed. Supply function props from a Client Component.
+
+```tsx
+import type { ReactNode } from "react";
+import { SrrrMotionProvider, type SrrrMotionProviderProps } from "srrr-motion";
+
+const settings: Omit<SrrrMotionProviderProps, "children"> = {
+  lang: "en",
+  sound: { volume: 0.28 },
+  haptics: true,
+  theme: { fontFamily: "inherit", buttonRadius: 999, fieldRadius: 20 },
+  themes: {
+    confirm: { accent: "#20784e", radius: 32, successSize: 86 },
+    snackbar: { surface: "#18231f", color: "white", radius: 28 },
+  },
+};
+
+export default function Layout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <SrrrMotionProvider {...settings}>{children}</SrrrMotionProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+| Setting | Default | Example and effect |
+| --- | --- | --- |
+| `children` | Required | Wrap the components that call the hooks. The nearest provider owns their settings and queues. |
+| `lang` | `"en"` | Use `"ko"` for Korean controls and time labels. Supply your own titles and messages. |
+| `theme` | Component defaults | `{ buttonRadius: 16 }` sets the radius of feedback actions. Set the themes of sheets, modals and drawers on those components. |
+| `themes` | Unset | Override `toast`, `snackbar`, `confirm`, `dialog` or `timePicker`. TimeWheel uses the timePicker settings. |
+| `sound` | `true`, volume `0.34` | `{ success: false, volume: 0.2 }` plays only quiet error cues. A per-call sound replaces the full sound object. |
+| `haptics` | `true` | Choose `false` to disable error vibration independently. A native bridge can take a callback that receives `"error"`. |
+| `motion` | `"system"` | Respect reduced motion, or choose `"instant"` to skip transitions. |
+| `spring`, `exitSpring` | Component defaults | Use `spring: { damping: 38 }` on entry and `exitSpring: { stiffness: 520 }` on exit. |
+
+Use `theme` for shared settings and `themes.confirm` or `themes.snackbar` for one component. A request overrides only the theme keys it supplies. With the settings above, `snackbar("Archived", { theme: { radius: 18 } })` keeps the dark surface and white text while changing the corners to 18px.
+
+[Provider defaults](https://srrr-motion.vercel.app/srrr-motion-provider#options) · [Hook results and cancellation](https://srrr-motion.vercel.app/srrr-motion-provider#calls) · [Theme examples](https://srrr-motion.vercel.app/srrr-motion-provider#theme)
+
+`toast` and `snackbar` return handles to update or dismiss the message. `confirm` resolves to `true` for approval or `false` for cancellation. `dialog` returns `FormData` and `pickTime` returns an `HH:mm` string. Both return `null` for cancellation. With hooks, use the return value and omit `trigger`, `open` and `onResult`.
+
 ### Ask from any component
 
-Place `<FeedbackProvider>{children}</FeedbackProvider>` inside your layout’s body. You can keep the layout on the server. In a client child, read all five methods with `useFeedback`, or import only `useToast`, `useSnackbar`, `useConfirm`, `useDialog` or `useTimePicker`. Each hook returns the corresponding function. Set the provider’s `lang` to match your application.
+Place `<SrrrMotionProvider>{children}</SrrrMotionProvider>` inside your layout’s body. You can keep the layout on the server. In a client child, read all five methods with `useFeedback`, or import only `useToast`, `useSnackbar`, `useConfirm`, `useDialog` or `useTimePicker`. Each hook returns the corresponding function. Set the provider’s `lang` to match your application.
 
 ```tsx
 "use client";
@@ -510,22 +557,22 @@ Use a tap or click to start a request. Browser policy, device settings and backg
 ```tsx
 "use client";
 
-import { FeedbackProvider } from "srrr-motion";
+import { SrrrMotionProvider } from "srrr-motion";
 import type { ReactNode } from "react";
 
-export default function Feedback({ children, pulse }: {
+export default function AppFeedback({ children, pulse }: {
   children: ReactNode;
   pulse?: (event: "error") => void;
 }) {
   return (
-    <FeedbackProvider
+    <SrrrMotionProvider
       sound={{ volume: 0.25 }}
       haptics={pulse ?? true}
       theme={{ radius: 32, buttonRadius: 999, fieldRadius: 20 }}
       themes={{ snackbar: { radius: 28 }, confirm: { successSize: 86 } }}
     >
       {children}
-    </FeedbackProvider>
+    </SrrrMotionProvider>
   );
 }
 ```

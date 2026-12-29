@@ -8,7 +8,8 @@ import {
   Snackbar,
   Confirm,
   Dialog,
-  FeedbackProvider,
+  SrrrMotionProvider,
+  useFeedback,
   TimePicker,
   TimeWheel,
   playFeedback,
@@ -78,7 +79,7 @@ test("feedback triggers and wheel values render on the server without access to 
   );
   const html = renderToString(
     createElement(
-      FeedbackProvider,
+      SrrrMotionProvider,
       null,
       ...children,
       createElement(TimeWheel, {
@@ -99,6 +100,35 @@ test("feedback triggers and wheel values render on the server without access to 
   assert.equal(haptics, 0);
   assert.equal(await playFeedbackSound("success"), false);
   assert.equal(await playFeedbackSound("error", false), false);
+});
+
+test("the provider merges shared, component and instance settings during SSR", () => {
+  const html = renderToString(
+    createElement(
+      SrrrMotionProvider,
+      {
+        lang: "ko",
+        theme: { fieldRadius: 20, buttonRadius: 999, selection: "#eee" },
+        themes: { timePicker: { selection: "#e1f3e8", buttonRadius: 24 } },
+      },
+      createElement(TimeWheel, { theme: { buttonRadius: 12 } }),
+    ),
+  );
+  assert.match(html, /aria-label="시"/);
+  assert.match(html, /--sf-field-radius:20px/);
+  assert.match(html, /--sf-selection:#e1f3e8/);
+  assert.match(html, /--sf-button-radius:12px/);
+});
+
+test("a feedback hook outside its provider names the component to mount", () => {
+  function MissingProvider() {
+    useFeedback();
+    return null;
+  }
+  assert.throws(
+    () => renderToString(createElement(MissingProvider)),
+    /Render <SrrrMotionProvider>/,
+  );
 });
 
 test("success and error earcons fade to zero without clipping at device sample rates", () => {

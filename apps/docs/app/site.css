@@ -318,7 +318,8 @@ kbd {
   margin: 0 12px 9px;
 }
 .group a {
-  height: 38px;
+  min-height: 38px;
+  overflow-wrap: anywhere;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -453,6 +454,7 @@ article {
   font-weight: 600;
 }
 h1 {
+  overflow-wrap: anywhere;
   font-size: clamp(40px, 3.35vw, 50px);
   line-height: 1.16;
   letter-spacing: -0.052em;
@@ -751,6 +753,108 @@ pre {
 .example-stack .demo-row {
   gap: 10px;
 }
+
+/* The type and default stay next to the option on wide screens. */
+.options {
+  container-type: inline-size;
+  margin: 18px 0 28px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.option-row {
+  padding: 20px;
+}
+.option-row + .option-row {
+  border-top: 1px solid var(--line);
+}
+.option-row dt {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.option-row dt code {
+  display: block;
+  font-weight: 620;
+  color: var(--text);
+  margin-bottom: 3px;
+  font-size: 15px;
+}
+.option-row dt small {
+  display: inline-block;
+  margin-right: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 540;
+}
+.option-row dd {
+  margin: 10px 0 0;
+  min-width: 0;
+}
+.option-example {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--code);
+  border: 1px solid var(--line);
+  padding: 4px 4px 4px 12px;
+  border-radius: 9px;
+  margin-top: 10px;
+}
+.option-example code {
+  color: var(--accent);
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  padding: 4px 0;
+  min-width: 0;
+  -webkit-user-select: all;
+  user-select: all;
+}
+.option-example .copy {
+  width: 36px;
+  height: 36px;
+  align-self: flex-start;
+}
+.option-example .copy:focus-visible {
+  background: var(--active);
+  color: var(--accent);
+}
+.option-example .copy-note {
+  width: max-content;
+  max-width: min(200px, 56vw);
+  white-space: normal;
+  z-index: 1;
+}
+.option-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 16px 0;
+  font-size: 14px;
+  font-weight: 550;
+}
+@container (min-width: 650px) {
+  .option-row {
+    display: grid;
+    grid-template-columns: minmax(216px, 30%) minmax(0, 1fr);
+    gap: 24px;
+    padding: 22px;
+  }
+  .option-row dd {
+    margin: 0;
+  }
+}
+@container (max-width: 400px) {
+  .option-row {
+    padding: 16px 14px;
+  }
+}
+
 .table-wrap {
   overflow: auto;
   border-radius: 12px;
@@ -904,7 +1008,7 @@ td:first-child {
     font-size: 15.5px;
   }
   h1 {
-    font-size: 36px;
+    font-size: clamp(30px, 9.25vw, 36px);
     margin: 12px 0 10px;
   }
   .prose {

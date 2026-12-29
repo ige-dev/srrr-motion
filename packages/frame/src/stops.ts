@@ -3,10 +3,15 @@ import type { HTMLAttributes, KeyboardEvent } from "react";
 import { validIndex } from "./physics.js";
 
 export type SnapOptions = {
+  /** Ascending ratios for panels, e.g. [0.4, 1]. useSnapMotion takes pixel positions. */
   snapPoints?: readonly number[];
+  /** Starting stop when uncontrolled. Indices start at 0. */
   defaultSnapIndex?: number;
+  /** Controlled stop. Pair with onSnapChange. */
   snapIndex?: number;
+  /** Receive a request to move to another stop. */
   onSnapChange?: (index: number) => void;
+  /** Receive the index after settling at a new stop. */
   onSnapComplete?: (index: number) => void;
 };
 

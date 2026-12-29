@@ -5,6 +5,7 @@ export {
   defaultFeedbackFixture,
   mountFeedbackFixture,
   controlledFeedbackFixture,
+  firstWheelFixture,
   themedFeedbackFixture,
 } from "./feedback-fixture";
 export { navigationFixture } from "./navigation-fixture";

@@ -1,19 +1,19 @@
 import type { Language } from "./language";
 
 export type FeedbackTopic =
-  "feedback-provider" | "toast" | "snackbar" | "confirm" | "dialog" | "time-picker";
+  "srrr-motion-provider" | "toast" | "snackbar" | "confirm" | "dialog" | "time-picker";
 
 export function feedbackSamples(lang: Language) {
   const t = (en: string, ko: string) => (lang === "ko" ? ko : en);
   return {
-    feedbackProvider: `import { FeedbackProvider } from "srrr-motion";
+    srrrMotionProvider: `import { SrrrMotionProvider } from "srrr-motion";
 import type { ReactNode } from "react";
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="${lang}">
       <body>
-        <FeedbackProvider
+        <SrrrMotionProvider
           lang="${lang}"
           sound={{ volume: 0.28 }}
           haptics
@@ -24,7 +24,7 @@ export default function Layout({ children }: { children: ReactNode }) {
           }}
         >
           {children}
-        </FeedbackProvider>
+        </SrrrMotionProvider>
       </body>
     </html>
   );
@@ -287,6 +287,174 @@ export default function Bedtime() {
       <output>{time}</output>
     </>
   );
+}`,
+    feedbackPreferences: `"use client";
+
+import { useState } from "react";
+import { SrrrMotionProvider, useFeedback } from "srrr-motion";
+
+function Preview() {
+  const { toast, snackbar } = useFeedback();
+  return (
+    <>
+      <button onClick={() => toast("${t("Draft ready", "초안을 준비했어요")}")}>
+        ${t("Plain message", "일반 메시지")}
+      </button>
+      <button onClick={() => snackbar("${t("Saved", "저장했어요")}", {
+        status: "success",
+        theme: { radius: 18 },
+      })}>
+        ${t("Report success", "성공 알림")}
+      </button>
+    </>
+  );
+}
+
+export default function Preferences() {
+  const [enabled, setEnabled] = useState(true);
+  return (
+    <SrrrMotionProvider
+      lang="${lang}"
+      sound={enabled ? { volume: 0.28 } : false}
+      themes={{ snackbar: { surface: "#18231f", color: "white", radius: 28 } }}
+    >
+      <label>
+        <input type="checkbox" checked={enabled}
+          onChange={event => setEnabled(event.target.checked)} />
+        ${t("Sound", "효과음")}
+      </label>
+      <Preview />
+    </SrrrMotionProvider>
+  );
+}`,
+    toastOffline: `"use client";
+
+import { useEffect, useRef } from "react";
+import { useToast, type NoticeHandle } from "srrr-motion";
+
+export default function Connection() {
+  const toast = useToast();
+  const pending = useRef<NoticeHandle | null>(null);
+
+  useEffect(() => {
+    function offline() {
+      pending.current = toast("${t("You’re offline", "연결이 끊겼어요")}", {
+        duration: 0, closable: true, sound: false,
+      });
+    }
+    function online() {
+      pending.current?.dismiss();
+      pending.current = null;
+    }
+    if (!navigator.onLine) offline();
+    window.addEventListener("offline", offline);
+    window.addEventListener("online", online);
+    return () => {
+      window.removeEventListener("offline", offline);
+      window.removeEventListener("online", online);
+      online();
+    };
+  }, [toast]);
+
+  return null;
+}`,
+    snackbarNext: `"use client";
+
+import { useSnackbar } from "srrr-motion";
+
+export default function Queue() {
+  const snackbar = useSnackbar();
+
+  function show() {
+    snackbar("${t("Draft saved", "초안을 저장했어요")}", {
+      action: { label: "${t("Skip", "건너뛰기")}", onClick: () => next.dismiss() },
+    });
+    const next = snackbar("${t("Open Drafts to continue editing.", "임시 보관함에서 이어서 편집하세요.")}", {
+      duration: 4000,
+    });
+  }
+
+  return <button onClick={show}>${t("Show tips", "안내 보기")}</button>;
+}`,
+    confirmDelete: `"use client";
+
+import { useState } from "react";
+import { useConfirm } from "srrr-motion";
+
+export default function ClearDraft() {
+  const confirm = useConfirm();
+  const [draft, setDraft] = useState("${t("Weekend plans", "주말 계획")}");
+
+  async function clear() {
+    const accepted = await confirm({
+      placement: "center",
+      title: "${t("Clear this draft?", "초안을 지울까요?")}",
+      description: "${t("You can’t undo this.", "이 작업은 되돌릴 수 없어요.")}",
+      confirmLabel: "${t("Clear", "지우기")}",
+      destructive: true,
+      successDuration: 650,
+      theme: { danger: "#ae2637", onDanger: "white" },
+    });
+    if (accepted) setDraft("");
+  }
+
+  return (
+    <>
+      <textarea aria-label="${t("Draft", "초안")}" value={draft}
+        onChange={event => setDraft(event.target.value)} />
+      <button disabled={!draft} onClick={clear}>${t("Clear draft", "초안 지우기")}</button>
+    </>
+  );
+}`,
+    dialogReminder: `"use client";
+
+import { useState } from "react";
+import { useDialog } from "srrr-motion";
+
+export default function Reminder() {
+  const dialog = useDialog();
+  const [summary, setSummary] = useState("${t("New reminder", "새 알림")}");
+
+  async function edit() {
+    const data = await dialog({
+      title: "${t("Plan a reminder", "알림 설정")}",
+      placement: "bottom",
+      initialFocus: "dialog",
+      keyboardBehavior: "expand",
+      children: <label>${t("Title", "제목")}<input name="title" required maxLength={40} /></label>,
+      time: { name: "alarm", defaultValue: "08:30", step: 15 },
+      validate: form => String(form.get("title") ?? "").trim()
+        ? null : "${t("Enter a title.", "제목을 입력하세요.")}",
+    });
+    if (!data) return;
+    setSummary(String(data.get("title")).trim() + " · " + data.get("alarm"));
+  }
+
+  return <button onClick={edit}>{summary}</button>;
+}`,
+    pickerSlots: `"use client";
+
+import { useState } from "react";
+import { useTimePicker } from "srrr-motion";
+
+export default function Appointment() {
+  const pickTime = useTimePicker();
+  const [time, setTime] = useState("09:30");
+
+  async function choose() {
+    const next = await pickTime({
+      title: "${t("Book a visit", "방문 예약")}",
+      defaultValue: time,
+      min: "09:00",
+      max: "18:00",
+      step: 15,
+      minuteOptions: { 12: [], 13: [10, 40] },
+      hourCycle: 12,
+    });
+    if (next !== null) setTime(next);
+  }
+
+  return <button onClick={choose}>${t("Visit", "방문")} · {time}</button>;
 }`,
     feedbackTheme: `import { Confirm } from "srrr-motion";
 

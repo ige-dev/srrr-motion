@@ -6,6 +6,18 @@
   "outputDirectory": "apps/docs/out",
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/feedback-provider",
+      "destination": "/srrr-motion-provider",
+      "permanent": true
+    },
+    {
+      "source": "/ko/feedback-provider",
+      "destination": "/ko/srrr-motion-provider",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

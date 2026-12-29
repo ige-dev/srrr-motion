@@ -26,18 +26,26 @@ export type ConfirmOptions = RequestOptions<ConfirmProps>;
 export type DialogOptions = RequestOptions<DialogProps>;
 export type TimePickerOptions = Omit<RequestOptions<TimePickerProps>, "name">;
 export type NoticeHandle<T = ToastOptions> = {
+  /** Replace the text and supplied options. Keeps the other settings of this notice. */
   update: (message: string, options?: T) => void;
+  /** Close this notice or remove it from the queue before it appears. */
   dismiss: () => void;
 };
 export type FeedbackApi = {
+  /** Show one message at the top. A new toast replaces the previous one. */
   toast: (message: string, options?: ToastOptions) => NoticeHandle;
+  /** Queue a message with an optional action. Its timer begins when it becomes visible. */
   snackbar: (message: string, options?: SnackbarOptions) => NoticeHandle<SnackbarOptions>;
+  /** Resolve after the exit. Accepting returns true. Canceling returns false. */
   confirm: (options: ConfirmOptions) => Promise<boolean>;
+  /** Read named form fields after submit. Canceling returns null. */
   dialog: (options: DialogOptions) => Promise<FormData | null>;
+  /** Return a 24-hour HH:mm string even with hourCycle 12. Canceling returns null. */
   pickTime: (options?: TimePickerOptions) => Promise<string | null>;
 };
 
-export type FeedbackProviderProps = FeedbackDefaults & { children: ReactNode };
+/** Shared defaults for notices, prompts and time pickers within this subtree. */
+export type SrrrMotionProviderProps = FeedbackDefaults & { children: ReactNode };
 
 type NoticeItem = { id: number; open: boolean; message: string; options: SnackbarOptions };
 type PromptItem = {
@@ -116,7 +124,15 @@ function useMessages(replace: boolean) {
   };
 }
 
-export function FeedbackProvider(props: FeedbackProviderProps) {
+/**
+ * Supplies feedback settings and queues to client hooks and standalone components.
+ * A Next.js layout can stay on the server when its settings are serializable.
+ * @example
+ * <SrrrMotionProvider lang="ko" sound={{ volume: 0.28 }}>
+ *   {children}
+ * </SrrrMotionProvider>
+ */
+export function SrrrMotionProvider(props: SrrrMotionProviderProps) {
   const toast = useMessages(true);
   const snack = useMessages(false);
   const [prompts, setPrompts] = useState<PromptItem[]>([]);
@@ -214,16 +230,22 @@ export function FeedbackProvider(props: FeedbackProviderProps) {
   );
 }
 
+/** Call inside a client child of SrrrMotionProvider to access all five methods. */
 export function useFeedback() {
   const api = useContext(FeedbackContext);
   if (!api)
     throw new Error(
-      "Wrap this component in <FeedbackProvider> before calling a feedback hook.",
+      "Render <SrrrMotionProvider> above the component that calls a feedback hook.",
     );
   return api;
 }
+/** Get the toast function from the nearest SrrrMotionProvider. */
 export const useToast = () => useFeedback().toast;
+/** Get the snackbar function from the nearest SrrrMotionProvider. */
 export const useSnackbar = () => useFeedback().snackbar;
+/** Ask a question or report an outcome. Await a boolean result. */
 export const useConfirm = () => useFeedback().confirm;
+/** Request a form. Await FormData or null if the form was canceled. */
 export const useDialog = () => useFeedback().dialog;
+/** Ask for a local time. Await an HH:mm string or null on cancellation. */
 export const useTimePicker = () => useFeedback().pickTime;

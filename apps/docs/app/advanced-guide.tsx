@@ -1,3 +1,4 @@
+import { Options } from "./options";
 import Link from "./doc-link";
 import { MapPin, MapPinned } from "lucide-react";
 import { BottomSheet, FrameClose, motionPresets } from "srrr-motion";
@@ -97,7 +98,13 @@ export function AdvancedGuide({ lang, topic }: Props) {
         </p>
         <Code name="InboxItem.tsx" source={samples.reveal} />
         <h2>{t("Choose the stops", "멈출 위치 선택하기")}</h2>
-        <Table
+        <p>
+          {t(
+            "Copy fields into the object passed to useSnapMotion. Set a starting index with defaultSnapIndex: 1 or control it with snapIndex.",
+            "useSnapMotion에 전달할 객체에 아래 설정을 넣으세요. 처음만 지정하려면 defaultSnapIndex에 1을 넣고, 계속 제어하려면 snapIndex를 쓰세요.",
+          )}
+        </p>
+        <Options
           head={head}
           rows={[
             [
@@ -106,6 +113,7 @@ export function AdvancedGuide({ lang, topic }: Props) {
                 "At least two finite pixels in increasing order. Negative numbers and 0 work. Sheets use fractions.",
                 "작은 값부터 순서대로 두 개 이상의 픽셀 값을 지정합니다. 음수와 0도 가능합니다. 시트에서는 비율을 사용합니다.",
               ),
+              "snapPoints: [-96, 0, 96]",
             ],
             [
               "axis · reverse",
@@ -113,6 +121,7 @@ export function AdvancedGuide({ lang, topic }: Props) {
                 "Drag right to increase x, down to increase y. Set reverse to true for left or up. The default is x.",
                 "기본 축은 x입니다. 오른쪽이나 아래로 끌면 값이 커집니다. reverse를 켜면 왼쪽이나 위로 끌 때 커집니다.",
               ),
+              'axis: "y", reverse: true',
             ],
             [
               "rubberBand",
@@ -120,6 +129,7 @@ export function AdvancedGuide({ lang, topic }: Props) {
                 "Maximum stretch in pixels during a pull. 0 clamps the value. Reduced motion removes this stretch.",
                 "끝을 넘겨 끌 때 늘어나는 거리의 상한입니다. 기본값은 0px이며 동작 줄이기 설정에서도 늘어나지 않습니다.",
               ),
+              "rubberBand: 24",
             ],
             [
               "gesture",
@@ -127,6 +137,7 @@ export function AdvancedGuide({ lang, topic }: Props) {
                 "Adjust projection in seconds or limit each release to one adjacent stop with snapMode.",
                 "projection으로 속도를 반영할 시간(초)을 정하거나 snapMode로 한 번에 이동할 단계를 제한합니다.",
               ),
+              'gesture: { projection: 0.12, snapMode: "adjacent" }',
             ],
             [
               "spring · motion",
@@ -134,6 +145,7 @@ export function AdvancedGuide({ lang, topic }: Props) {
                 "Use a spring for releases, or set motion to instant to snap immediately.",
                 "손을 떼면 스프링으로 이동합니다. motion을 instant로 정하면 즉시 이동합니다.",
               ),
+              'spring: { stiffness: 460, damping: 36 }, motion: "system"',
             ],
             [
               "snapIndex · defaultSnapIndex",
@@ -141,6 +153,7 @@ export function AdvancedGuide({ lang, topic }: Props) {
                 "Control the index from a parent or choose a starting point. The first stop is index 0.",
                 "부모가 위치를 제어하거나 처음 위치만 정하세요. 첫 위치는 0번입니다.",
               ),
+              "snapIndex: index, onSnapChange: setIndex",
             ],
             [
               "disabled",
@@ -148,10 +161,75 @@ export function AdvancedGuide({ lang, topic }: Props) {
                 "Stops gesture, keyboard and snapTo requests. A controlled prop can still change the value.",
                 "드래그와 키보드, snapTo 요청을 막습니다. 부모의 제어 값은 계속 반영됩니다.",
               ),
+              "disabled: isSaving",
+            ],
+            [
+              "onSnapChange",
+              t(
+                "Receive the requested zero-based index. When using snapIndex, update it here.",
+                "이동을 요청한 위치를 0부터 시작하는 번호로 받습니다. snapIndex를 직접 제어한다면 여기서 상태를 바꾸세요.",
+              ),
+              "onSnapChange: (index) => setIndex(index)",
+            ],
+            [
+              "onSnapComplete",
+              t(
+                "Use the index after settling to announce the new position.",
+                "해당 위치에 정착한 뒤 인덱스를 받습니다. 새 위치를 안내할 때 유용합니다.",
+              ),
+              "onSnapComplete: (index) => console.log(index)",
+            ],
+            [
+              "onUpdate",
+              t(
+                "Read each change in pixels. Store it in a ref for live previews.",
+                "움직일 때마다 픽셀 값을 받습니다. 실시간 미리보기에는 ref에 기록하세요.",
+              ),
+              "onUpdate: (px) => { latest.current = px }",
             ],
           ]}
         />
         <h2>{t("Connect your own UI", "직접 만든 UI에 연결하기")}</h2>
+        <Options
+          head={["SnapMotionControls", t("Usage", "사용법")]}
+          rows={[
+            [
+              "value",
+              t("Read the live position in pixels.", "움직이는 동안 픽셀 위치를 읽습니다."),
+              "value.get()",
+            ],
+            [
+              "snapIndex",
+              t(
+                "The selected stop index, starting at zero.",
+                "현재 선택한 위치의 번호입니다. 0부터 시작합니다.",
+              ),
+              "<output>{snapIndex + 1}</output>",
+            ],
+            [
+              "snapTo(index)",
+              t(
+                "Move to the second stop from a button.",
+                "버튼으로 두 번째 위치에 이동합니다.",
+              ),
+              t(
+                "<button onClick={() => snapTo(1)}>Next</button>",
+                "<button onClick={() => snapTo(1)}>다음</button>",
+              ),
+            ],
+            [
+              "dragProps · sliderProps",
+              t(
+                "Connect drag input and keyboard commands on a single slider.",
+                "한 슬라이더에서 드래그와 키보드 입력을 함께 받습니다.",
+              ),
+              t(
+                '<div {...dragProps} {...sliderProps} aria-label="Volume" />',
+                '<div {...dragProps} {...sliderProps} aria-label="음량" />',
+              ),
+            ],
+          ]}
+        />
         <p>
           {t(
             "Spread dragProps onto the drag surface. Preserve its touchAction when adding styles. Buttons, links and form fields keep their own taps. A horizontal control still lets the page scroll vertically.",
@@ -198,7 +276,7 @@ export function AdvancedGuide({ lang, topic }: Props) {
         </p>
         <Code name="Transfer.tsx" source={samples.sequence} />
         <h2>{t("Plan an interruptible sequence", "중간에 끊을 수 있는 동작 설계하기")}</h2>
-        <Table
+        <Options
           head={head}
           rows={[
             [
@@ -207,6 +285,7 @@ export function AdvancedGuide({ lang, topic }: Props) {
                 "Run a non-empty list of MotionStep objects. Only the final target fires onRest and the completion callback.",
                 "하나 이상의 MotionStep을 순서대로 실행합니다. 마지막 위치에 도착해야 onRest와 완료 콜백이 실행됩니다.",
               ),
+              "sequence([{ to: 1 }, { to: 0 }], () => setDone(true))",
             ],
             [
               "to · velocity",
@@ -214,6 +293,7 @@ export function AdvancedGuide({ lang, topic }: Props) {
                 "Target value and optional starting velocity in units per second. Each step starts at rest by default.",
                 "목푯값과 선택적인 초당 시작 속도입니다. 각 단계의 기본 시작 속도는 0입니다.",
               ),
+              "{ to: 160, velocity: 240 }",
             ],
             [
               "delay · spring",
@@ -221,6 +301,7 @@ export function AdvancedGuide({ lang, topic }: Props) {
                 "Pause before the step, including the first. A per-step spring overrides the matching settings on the hook.",
                 "첫 단계를 포함해 실행 전에 기다리는 시간과 스프링입니다. 단계별 설정이 훅의 같은 속성보다 우선합니다.",
               ),
+              "{ to: 0, delay: 0.2, spring: { damping: 34 } }",
             ],
             [
               "stop() · jump(value)",
@@ -228,6 +309,7 @@ export function AdvancedGuide({ lang, topic }: Props) {
                 "Cancel pending steps and timers. Stop holds the current position. Jump sets a new one immediately.",
                 "대기 중인 단계와 타이머를 취소합니다. stop은 현재 위치를 유지하고 jump는 지정한 값으로 바로 이동합니다.",
               ),
+              "stop()\njump(0)",
             ],
             [
               "start(to) · sequence(…)",
@@ -235,6 +317,7 @@ export function AdvancedGuide({ lang, topic }: Props) {
                 "A new command replaces the previous plan. A canceled plan never runs its completion callback.",
                 "새 명령이 기존 계획을 대체합니다. 취소된 계획의 완료 콜백은 실행되지 않습니다.",
               ),
+              "start(120)",
             ],
           ]}
         />
@@ -316,7 +399,7 @@ export function AdvancedGuide({ lang, topic }: Props) {
         )}
       </p>
       <Code source={samples.pass} name="app/page.tsx" />
-      <Table
+      <Options
         head={head}
         rows={[
           [
@@ -325,6 +408,7 @@ export function AdvancedGuide({ lang, topic }: Props) {
               "Intermediate poses along the path. Values of at must increase strictly between 0 and 1. Missing properties follow the straight line between from and to.",
               "이동 중 통과할 자세입니다. at은 0과 1 사이에서 순서대로 커져야 합니다. 빠진 속성은 from과 to를 직선으로 이은 값으로 채웁니다.",
             ),
+            "via={[{ at: 0.45, y: -12, scale: 1.04 }]}",
           ],
           [
             "snapPoints",
@@ -332,6 +416,7 @@ export function AdvancedGuide({ lang, topic }: Props) {
               "Places to stop. The largest fraction maps to progress 1, so [0.4, 0.8] stops at 0.5 and 1. A via point alone does not pause the motion.",
               "실제로 멈추는 위치입니다. 가장 큰 비율이 진행률 1이므로 [0.4, 0.8]에서는 0.5와 1에 멈춥니다. via만 지정하면 그 지점을 지나갑니다.",
             ),
+            "snapPoints={[0.4, 0.8]}",
           ],
           [
             "spring · snapSpring · exitSpring",
@@ -339,6 +424,7 @@ export function AdvancedGuide({ lang, topic }: Props) {
               "Set the opening spring first. Override only the values you want to change for snapping or closing.",
               "열 때 사용할 스프링을 지정하고, 위치를 바꾸거나 닫을 때 달라지는 속성만 따로 지정하세요.",
             ),
+            "spring={{ stiffness: 390, damping: 34 }}\nsnapSpring={{ damping: 38 }} exitSpring={{ damping: 42 }}",
           ],
           [
             "gesture.projection",
@@ -346,6 +432,7 @@ export function AdvancedGuide({ lang, topic }: Props) {
               "How far to project release velocity, in seconds from 0 to 0.5. Zero selects by distance alone.",
               "손을 뗄 때 속도를 반영하는 시간입니다. 0~0.5초 범위에서 지정하며 0이면 거리만 사용합니다.",
             ),
+            "gesture={{ projection: 0.14 }}",
           ],
           [
             "gesture.dismissThreshold",
@@ -353,6 +440,7 @@ export function AdvancedGuide({ lang, topic }: Props) {
               "Fraction of the smallest open stop to pull toward closed, including projected velocity. Range 0–1.",
               "가장 낮은 열린 위치에서 닫히는 쪽으로 끌어야 하는 비율입니다. 예측 이동을 포함하며 0~1 사이입니다.",
             ),
+            "gesture={{ dismissThreshold: 0.55 }}",
           ],
           [
             "gesture.snapMode",
@@ -360,6 +448,7 @@ export function AdvancedGuide({ lang, topic }: Props) {
               "projected allows skipping. adjacent limits each gesture to one step, including dismissal. Buttons can still jump directly.",
               "projected는 여러 단계를 건너뜁니다. adjacent는 닫기를 포함해 한 단계씩 이동합니다. 버튼으로는 단계를 건너뛸 수 있습니다.",
             ),
+            'gesture={{ snapMode: "adjacent" }}',
           ],
         ]}
       />

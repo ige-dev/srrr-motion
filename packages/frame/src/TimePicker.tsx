@@ -91,17 +91,25 @@ function WheelColumn({
     },
   });
 
-  const latest = useRef({ index, snapTo });
+  const latest = useRef({ index, snapTo, count: values.length });
   const pending = useRef<number | null>(null);
+  const frame = useRef<number | undefined>(undefined);
+
+  function cancelWheel() {
+    if (frame.current !== undefined) cancelAnimationFrame(frame.current);
+    frame.current = undefined;
+    pending.current = null;
+  }
+
   useBrowserLayout(() => {
-    latest.current = { index, snapTo };
+    if (locked || latest.current.count !== values.length) cancelWheel();
+    latest.current = { index, snapTo, count: values.length };
   });
   useBrowserLayout(() => {
     if (locked) return;
     const node = host.current!;
     let distance = 0;
     let lastEvent = -Infinity;
-    let frame: number | undefined;
     const onWheel = (event: WheelEvent) => {
       if (event.ctrlKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY))
         return;
@@ -119,9 +127,9 @@ function WheelColumn({
       const current = pending.current ?? latest.current.index;
       pending.current = clamp(current + Math.sign(distance), 0, values.length - 1);
       distance = 0;
-      if (frame !== undefined) return;
-      frame = requestAnimationFrame(() => {
-        frame = undefined;
+      if (frame.current !== undefined) return;
+      frame.current = requestAnimationFrame(() => {
+        frame.current = undefined;
         const next = pending.current;
         if (next === null) return;
         pending.current = null;
@@ -132,9 +140,14 @@ function WheelColumn({
     };
     node.addEventListener("wheel", onWheel, { passive: false });
     return () => {
-      pending.current = null;
-      if (frame !== undefined) cancelAnimationFrame(frame);
       node.removeEventListener("wheel", onWheel);
+      // StrictMode reconnects the same column in this task. Keep the queued
+      // step for that node, but cancel it if the column was actually removed.
+      if (frame.current !== undefined) {
+        queueMicrotask(() => {
+          if (host.current !== node) cancelWheel();
+        });
+      }
     };
   }, [locked, values.length]);
 
@@ -152,7 +165,7 @@ function WheelColumn({
     };
     if (!Object.hasOwn(choices, event.key)) return;
     event.preventDefault();
-    pending.current = null;
+    cancelWheel();
     snapTo(clamp(choices[event.key], 0, values.length - 1));
   }
 

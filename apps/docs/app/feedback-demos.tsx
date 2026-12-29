@@ -20,7 +20,7 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
-import { FeedbackProvider, useFeedback, TimeWheel, type FeedbackTheme } from "srrr-motion";
+import { SrrrMotionProvider, useFeedback, TimeWheel, type FeedbackTheme } from "srrr-motion";
 import { translate, type Language } from "./language";
 import type { FeedbackTopic } from "./feedback-samples";
 
@@ -136,7 +136,7 @@ export function FeedbackDemo({ lang, topic }: Props) {
           } as CSSProperties
         }
       >
-        <FeedbackProvider
+        <SrrrMotionProvider
           theme={{ fontFamily: "inherit" }}
           lang={lang}
           sound={withSound && !muted ? { volume: 0.28 } : false}
@@ -150,7 +150,7 @@ export function FeedbackDemo({ lang, topic }: Props) {
           }}
         >
           <Example topic={topic} lang={lang} theme={theme} muted={muted} />
-        </FeedbackProvider>
+        </SrrrMotionProvider>
       </div>
     </section>
   );
@@ -278,7 +278,7 @@ function Example({
     });
   }
   const timeDemo = topic === "time-picker";
-  const alarm = timeDemo || topic === "feedback-provider";
+  const alarm = timeDemo || topic === "srrr-motion-provider";
   const Icon = alarm
     ? AlarmClock
     : topic === "snackbar"

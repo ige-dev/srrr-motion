@@ -1,9 +1,13 @@
 import { springOptions, type GestureSettings, type Spring } from "./physics.js";
 
 export type MotionProfile = {
+  /** Base spring. A typical frame uses stiffness 380, damping 36 and mass 1. */
   spring?: Spring;
+  /** Change the spring when moving between stops, e.g. { damping: 40 }. */
   snapSpring?: Spring;
+  /** Tune the closing transition separately from entry. */
   exitSpring?: Spring;
+  /** Control release prediction, the dismissal threshold and the number of stops a swipe can cross. */
   gesture?: GestureSettings;
 };
 

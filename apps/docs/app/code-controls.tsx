@@ -5,14 +5,18 @@ import { usePathname } from "next/navigation";
 import { translate } from "./language";
 import { Check, Copy, TriangleAlert, Terminal } from "lucide-react";
 
-export function CopyButton({ value }: { value: string }) {
+type CopyProps = { value: string; option?: never } | { option: string; value?: never };
+
+export function CopyButton({ value, option }: CopyProps) {
   const [state, setState] = useState<"copy" | "ok" | "selected" | "error">("copy");
   async function copy(event: MouseEvent<HTMLButtonElement>) {
     const code = event.currentTarget
-      .closest(".code-block, .command")
-      ?.querySelector("pre code");
+      .closest(".code-block, .command, .option-example")
+      ?.querySelector("code");
     try {
-      await navigator.clipboard.writeText(value);
+      const text = value ?? code?.textContent;
+      if (!text) return setState("error");
+      await navigator.clipboard.writeText(text);
       setState("ok");
     } catch {
       // A phone on the HTTP preview may have no clipboard API. Let the user
@@ -32,7 +36,9 @@ export function CopyButton({ value }: { value: string }) {
   }
   const t = translate(usePathname().split("/")[1] === "ko" ? "ko" : "en");
   const label = {
-    copy: t("Copy code", "코드 복사"),
+    copy: option
+      ? t(`Copy example for ${option}`, `${option} 예제 복사`)
+      : t("Copy code", "코드 복사"),
     ok: t("Copied", "복사 완료"),
     selected: t("Code selected. Use Copy.", "코드를 선택했습니다. 복사를 눌러 주세요."),
     error: t(
@@ -41,7 +47,13 @@ export function CopyButton({ value }: { value: string }) {
     ),
   }[state];
   return (
-    <button className="icon copy" title={label} aria-label={label} onClick={copy}>
+    <button
+      type="button"
+      className="icon copy"
+      title={label}
+      aria-label={label}
+      onClick={copy}
+    >
       {state === "ok" ? (
         <Check size={16} />
       ) : state === "error" || state === "selected" ? (

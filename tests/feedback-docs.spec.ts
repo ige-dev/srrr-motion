@@ -7,7 +7,7 @@ const open = async (page: Page, route: string) => {
   await page.waitForLoadState("networkidle");
 };
 const examples = [
-  "feedback-provider",
+  "srrr-motion-provider",
   "toast",
   "snackbar",
   "confirm",
@@ -41,7 +41,7 @@ test("feedback guides stay inside narrow phones, landscape and tablet viewports"
         overflow: Math.max(0, document.documentElement.scrollWidth - innerWidth),
         clipped: [
           ...document.querySelectorAll<HTMLElement>(
-            ".fb-lab button,.fb-row, .fb-card,.fb-lab select",
+            ".fb-lab button,.fb-row, .fb-card,.fb-lab select,.option-row,.option-row dt,.option-example code",
           ),
         ]
           .filter((el) => el.scrollWidth > el.clientWidth + 1)
@@ -55,11 +55,70 @@ test("feedback guides stay inside narrow phones, landscape and tablet viewports"
   expect(errors).toEqual([]);
 });
 
+test("saved provider links open the localized guide with copyable JSX and hook examples", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: async (value: string) => {
+          document.documentElement.dataset.copied = value;
+        },
+      },
+    });
+  });
+  for (const locale of ["", "/ko"]) {
+    await open(page, locale + "/feedback-provider#options");
+    await expect(page).toHaveURL(new RegExp(locale + "/srrr-motion-provider#options$"));
+    await expect(page.locator("h1")).toHaveText("SrrrMotionProvider");
+    await expect(page.locator(".code-block").first()).toContainText(
+      'import { SrrrMotionProvider } from "srrr-motion"',
+    );
+    const setting = page
+      .locator(".option-row")
+      .filter({ has: page.locator("dt code", { hasText: /^sound$/ }) });
+    await expect(setting.locator(".option-example code")).toHaveText(
+      "sound={{ volume: 0.28 }}",
+    );
+    await setting.getByRole("button").click();
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-copied",
+      "sound={{ volume: 0.28 }}",
+    );
+    await expect(setting.getByRole("status")).toHaveText(locale ? "복사 완료" : "Copied");
+    await page.locator('a[href="#calls"]').click();
+    await expect(page.locator("#calls")).toBeInViewport();
+    const result = page.locator(".option-row").filter({ hasText: "confirm(options)" });
+    await expect(result.locator("dt")).toContainText("Promise<boolean>");
+    await expect(result.locator("dd code")).toContainText("await feedback.confirm(");
+    await expect(
+      page.locator("#theme ~ .options dt code").filter({ hasText: /^successSize$/ }),
+    ).toHaveCount(1);
+  }
+});
+
+test("a phone without clipboard access selects only the option example", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: undefined });
+  });
+  await page.setViewportSize({ width: 320, height: 640 });
+  await open(page, "/ko/srrr-motion-provider#options");
+  const option = page
+    .locator(".option-example")
+    .filter({ hasText: "sound={{ volume: 0.28 }}" });
+  await option.getByRole("button").tap();
+  await expect(option.getByRole("status")).toContainText("코드를 선택했습니다");
+  expect(await page.evaluate(() => window.getSelection()?.toString())).toBe(
+    "sound={{ volume: 0.28 }}",
+  );
+});
+
 test("feedback demo completes a picker, confirmation and undo without a page jump", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 710 });
-  await open(page, "/ko/feedback-provider");
+  await open(page, "/ko/srrr-motion-provider");
   const alarm = page.locator(".fb-card time");
   const initial = await page.evaluate(() => scrollY);
   await page.locator(".fb-main").tap();

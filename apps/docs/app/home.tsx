@@ -155,7 +155,7 @@ export default function Home({ lang }: { lang: Language }) {
               )}
             </span>
           </Link>
-          <Link href={href(lang, "feedback-provider")}>
+          <Link href={href(lang, "srrr-motion-provider")}>
             <BellRing size={22} />
             <strong>{t("Feedback", "피드백")}</strong>
             <span>

@@ -143,10 +143,10 @@ export function getPages(lang: Language) {
     },
     {
       group: feedback,
-      slug: "feedback-provider",
-      title: "FeedbackProvider",
+      slug: "srrr-motion-provider",
+      title: "SrrrMotionProvider",
       icon: AppWindow,
-      tags: "useFeedback toast snackbar dialog confirm time picker trigger queue provider haptics sound 진동 소리 테마 프로바이더 큐 순서 알림 요청",
+      tags: "SrrrMotionProvider SrrrMotionProviderProps srrr motion provider feedback provider lang themes successSize buttonRadius fieldRadius useFeedback toast snackbar dialog confirm time picker trigger queue provider haptics sound 진동 소리 테마 프로바이더 큐 순서 알림 요청",
     },
     {
       group: feedback,
@@ -167,7 +167,7 @@ export function getPages(lang: Language) {
       slug: "confirm",
       title: "Confirm",
       icon: CircleCheck,
-      tags: "useConfirm confirm floating playFeedback playFeedbackSound haptics vibration 진동 success fail error retry onConfirm 확인창 성공 실패 소리 효과음 재시도",
+      tags: "useConfirm confirm floating successDuration successMessage errorMessage playFeedback playFeedbackSound sound haptics vibration 진동 success fail error retry onConfirm 확인창 성공 실패 소리 효과음 재시도",
     },
     {
       group: feedback,

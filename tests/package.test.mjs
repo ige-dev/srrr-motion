@@ -28,6 +28,22 @@ test("only the library workspace is publishable and its public entry points exis
   }
 });
 
+test("provider entry points and legacy documentation links agree", () => {
+  for (const extension of ["js", "d.ts"]) {
+    const entry = read("packages/frame/dist/index." + extension);
+    assert.match(entry, /SrrrMotionProvider/);
+    assert.ok(existsSync("packages/frame/dist/SrrrMotionProvider." + extension));
+  }
+  const types = read("packages/frame/dist/index.d.ts");
+  assert.match(types, /SrrrMotionProviderProps/);
+  const { redirects } = JSON.parse(read("vercel.json"));
+  for (const prefix of ["", "/ko"]) {
+    const route = redirects.find((item) => item.source === prefix + "/feedback-provider");
+    assert.equal(route?.destination, prefix + "/srrr-motion-provider");
+    assert.equal(route.permanent, true);
+  }
+});
+
 test("discovery metadata describes mobile interactions on the web", () => {
   assert.equal(new Set(pkg.keywords).size, pkg.keywords.length);
   const preview = execFileSync(process.execPath, ["scripts/github-preview.mjs"], {
@@ -81,7 +97,9 @@ test("GitHub and npm READMEs link to live documentation in the reader's language
         "keyboard#device",
         "hero",
         "fade-zoom",
-        "feedback-provider",
+        "srrr-motion-provider#options",
+        "srrr-motion-provider#calls",
+        "srrr-motion-provider#theme",
         "toast",
         "snackbar",
         "confirm",

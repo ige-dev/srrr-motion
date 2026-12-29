@@ -1,3 +1,4 @@
+import { Options } from "./options";
 import Link from "./doc-link";
 import { pageMeta } from "./site-meta";
 import { Download } from "lucide-react";
@@ -27,7 +28,7 @@ import "./widgets.css";
 import "./transitions.css";
 
 const descriptions = {
-  "feedback-provider": [
+  "srrr-motion-provider": [
     "Show a message, ask a question or collect a time from a button anywhere in your app. One provider manages the order, language and theme.",
     "어느 화면에서든 버튼을 눌러 알림을 띄우고, 필요한 답이나 시간을 받아 보세요. 하나의 프로바이더가 표시 순서와 언어, 테마를 관리합니다.",
   ],
@@ -588,7 +589,7 @@ function Content({ topic, lang }: { topic: Topic; lang: Language }) {
           </p>
           <Code name="Details.tsx" source={samples.frame} />
           <h2>{t("Choose a scope", "렌더링 범위")}</h2>
-          <Table
+          <Options
             head={["scope", t("Behavior", "동작")]}
             rows={[
               [
@@ -597,6 +598,7 @@ function Content({ topic, lang }: { topic: Topic; lang: Language }) {
                   "The default. A modal dialog keeps focus inside and locks page scrolling.",
                   "기본값입니다. 모달 대화상자로 열어 페이지의 포커스와 스크롤을 차단합니다.",
                 ),
+                'scope="viewport"',
               ],
               [
                 "container",
@@ -604,6 +606,7 @@ function Content({ topic, lang }: { topic: Topic; lang: Language }) {
                   "A non-modal region inside a positioned parent with a height. Outside content stays interactive.",
                   "position: relative와 높이가 있는 부모 안에 비모달 영역으로 그립니다. 바깥 포커스와 스크롤을 유지합니다.",
                 ),
+                'scope="container" backdrop={false}',
               ],
             ]}
           />
@@ -660,7 +663,7 @@ function Content({ topic, lang }: { topic: Topic; lang: Language }) {
           <Code name="Details.tsx" source={samples.hook} />
         </>
       );
-    case "feedback-provider":
+    case "srrr-motion-provider":
     case "toast":
     case "snackbar":
     case "confirm":

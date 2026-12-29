@@ -1,3 +1,4 @@
+import { Options } from "./options";
 import Link from "./doc-link";
 import { MapDemo } from "./map-demo";
 import { Table } from "./api-table";
@@ -42,7 +43,7 @@ export function Guide({ topic, lang }: { topic: GuideTopic; lang: Language }) {
           <h2 id="handle">
             {t("Show, hide or replace the handle", "손잡이와 드래그 영역 바꾸기")}
           </h2>
-          <Table
+          <Options
             head={["handle", behavior]}
             rows={[
               [
@@ -51,6 +52,7 @@ export function Guide({ topic, lang }: { topic: GuideTopic; lang: Language }) {
                   "Remove the button and its space. The header can still start a drag.",
                   "버튼과 자리까지 없앱니다. 헤더에서는 여전히 끌 수 있습니다.",
                 ),
+                "handle={false}",
               ],
               [
                 "true",
@@ -58,6 +60,7 @@ export function Guide({ topic, lang }: { topic: GuideTopic; lang: Language }) {
                   "Show the standard grip, including in Actions.",
                   "액션형을 포함해 기본 손잡이를 표시합니다.",
                 ),
+                "handle={true}",
               ],
               [
                 "{ size: 44 }",
@@ -65,6 +68,7 @@ export function Guide({ topic, lang }: { topic: GuideTopic; lang: Language }) {
                   "Reserve a 44px hit area. The visible bar stays the same size.",
                   "44px의 터치 영역을 확보합니다. 막대 굵기는 그대로입니다.",
                 ),
+                "handle={{ size: 44 }}",
               ],
               [
                 '{ placement: "overlay" }',
@@ -72,6 +76,7 @@ export function Guide({ topic, lang }: { topic: GuideTopic; lang: Language }) {
                   "Float over the content. Leave enough space above buttons and text.",
                   "본문에 겹쳐 놓습니다. 버튼과 글자가 가려지지 않게 윗여백을 주세요.",
                 ),
+                'handle={{ placement: "overlay" }}',
               ],
               [
                 "{ indicator: false }",
@@ -79,6 +84,7 @@ export function Guide({ topic, lang }: { topic: GuideTopic; lang: Language }) {
                   "Keep the drag area and keyboard control without drawing a bar.",
                   "막대만 숨기고 드래그 영역과 키보드 조작을 유지합니다.",
                 ),
+                "handle={{ indicator: false }}",
               ],
               [
                 "{ indicator: <span>•••</span> }",
@@ -86,6 +92,7 @@ export function Guide({ topic, lang }: { topic: GuideTopic; lang: Language }) {
                   "Replace the bar with a decorative node. Keep controls outside it.",
                   "막대 대신 장식 요소를 넣습니다. 다른 버튼은 손잡이 바깥에 두세요.",
                 ),
+                'handle={{ indicator: <span aria-hidden="true">•••</span> }}',
               ],
             ]}
           />
@@ -98,30 +105,49 @@ export function Guide({ topic, lang }: { topic: GuideTopic; lang: Language }) {
           <h2 id="theme">{t("Theme options", "테마 옵션")}</h2>
           <p>
             {t(
+              "These examples apply to frames. For button colors, success size and the time wheel see ",
+              "프레임용 테마 설정입니다. 버튼 글자색, 성공 카드 크기와 시간 휠은 ",
+            )}
+            <Link href={href(lang, "srrr-motion-provider") + "#theme"}>
+              {t("feedback themes", "피드백 테마")}
+            </Link>
+            {t(".", "에서 확인하세요.")}
+          </p>
+          <p>
+            {t(
               "Numbers are CSS pixels for lengths. Strings accept CSS units. For lineHeight a number is a multiple of the font size. Omit a property to keep the default.",
               "길이를 숫자로 쓰면 px로 처리하고 문자열에는 rem이나 % 같은 단위를 쓸 수 있습니다. lineHeight의 숫자는 글자 크기에 대한 배수입니다. 생략한 항목은 기본값을 유지합니다.",
             )}
           </p>
-          <Table
+          <Options
             head={["theme", t("Example", "예시"), t("Controls", "적용 대상")]}
             rows={[
               [
                 "surface · color",
                 '"#1b1930" · "white"',
-                t("Surface and text", "표면과 글자색"),
+                t(
+                  "Set a background and readable text color together.",
+                  "패널 배경과 글자색을 함께 지정해 대비를 유지합니다.",
+                ),
+                'theme={{ surface: "#1b1930", color: "white" }}',
               ],
               [
                 "width · radius",
                 "360 · 16",
                 t(
-                  "Width capped to the available space and corner radius",
-                  "화면에 맞춰 줄어드는 너비와 모서리 반경",
+                  "Set a preferred width and corner radius. Narrow screens limit the width.",
+                  "원하는 너비와 모서리 반경입니다. 좁은 화면에서는 너비가 줄어듭니다.",
                 ),
+                "theme={{ width: 360, radius: 16 }}",
               ],
               [
                 "border · shadow",
                 '"1px solid #ccc" · "none"',
-                t("Outline and shadow", "테두리와 그림자"),
+                t(
+                  "Use a CSS border to separate a flat card from the page. Set shadow to none to remove its shadow.",
+                  "경계선으로 배경과 카드를 구분합니다. shadow에 none을 넣으면 그림자가 사라집니다.",
+                ),
+                'theme={{ border: "1px solid #ccc", shadow: "none" }}',
               ],
               [
                 "accent",
@@ -130,6 +156,7 @@ export function Guide({ topic, lang }: { topic: GuideTopic; lang: Language }) {
                   "Form controls and focus. Also available as var(--vf-accent).",
                   "폼 요소와 포커스 색입니다. 자식 요소에서는 var(--vf-accent)로 참조합니다.",
                 ),
+                'theme={{ accent: "#288858" }}',
               ],
               [
                 "backdrop",
@@ -138,6 +165,7 @@ export function Guide({ topic, lang }: { topic: GuideTopic; lang: Language }) {
                   "Shade behind the dialog. Custom dialogs keep the browser default unless set.",
                   "패널 뒤의 배경입니다. MotionFrame은 지정할 때만 기본 배경을 바꿉니다.",
                 ),
+                'theme={{ backdrop: "rgb(0 0 0 / 40%)" }}',
               ],
               [
                 "scrollbarColor",
@@ -146,16 +174,22 @@ export function Guide({ topic, lang }: { topic: GuideTopic; lang: Language }) {
                   "SimpleBar thumb. Defaults to the system foreground.",
                   "SimpleBar 막대 색입니다. 기본값은 시스템 전경색입니다.",
                 ),
+                'theme={{ scrollbarColor: "#878790" }}',
               ],
               [
                 "padding · lineHeight",
                 "20 · 1.6",
-                t("Default spacing and line height", "기본 안쪽 여백과 줄 간격"),
+                t(
+                  "Numeric padding uses CSS pixels. A numeric lineHeight multiplies the font size.",
+                  "padding에 숫자를 넣으면 px입니다. lineHeight의 숫자는 글자 크기에 곱할 배율입니다.",
+                ),
+                "theme={{ padding: 20, lineHeight: 1.6 }}",
               ],
               [
                 "headerPadding · bodyPadding · footerPadding",
                 '"12px 20px"',
                 t("Replace padding in one section only", "지정한 영역의 안쪽 여백만 교체"),
+                'theme={{ headerPadding: "12px 20px", bodyPadding: 20, footerPadding: "8px 20px" }}',
               ],
               [
                 "handleColor · handleRadius",
@@ -164,6 +198,7 @@ export function Guide({ topic, lang }: { topic: GuideTopic; lang: Language }) {
                   "Bar color and rounding. The bottom sheet handle defaults to #ccc.",
                   "손잡이 막대의 색과 둥글기입니다. 바텀시트의 기본 손잡이 색은 #ccc입니다.",
                 ),
+                'theme={{ handleColor: "#b8aaff", handleRadius: 4 }}',
               ],
               [
                 "handleLength · handleThickness",
@@ -172,6 +207,7 @@ export function Guide({ topic, lang }: { topic: GuideTopic; lang: Language }) {
                   "Visible bar only. A drawer rotates its long axis. Use handle.size for the hit area.",
                   "막대의 길이와 두께입니다. 드로어에서는 긴 쪽이 세로입니다. 터치 영역은 handle.size로 조절합니다.",
                 ),
+                "theme={{ handleLength: 52, handleThickness: 5 }}",
               ],
               [
                 "safeBottom",
@@ -180,6 +216,7 @@ export function Guide({ topic, lang }: { topic: GuideTopic; lang: Language }) {
                   "Minimum bottom gap in the viewport. Device safe areas take priority.",
                   "화면 하단 최소 여백입니다. 기기 안전 영역이 더 크면 그 값을 사용합니다.",
                 ),
+                "theme={{ safeBottom: 8 }}",
               ],
               [
                 "actionGap · divider",
@@ -188,6 +225,7 @@ export function Guide({ topic, lang }: { topic: GuideTopic; lang: Language }) {
                   "Cancel group gap and line color between action buttons",
                   "액션 시트의 취소 그룹 간격과 버튼 사이 구분선 색",
                 ),
+                'theme={{ actionGap: 12, divider: "#ffffff36" }}',
               ],
             ]}
           />
@@ -280,7 +318,7 @@ export function Guide({ topic, lang }: { topic: GuideTopic; lang: Language }) {
           </p>
           <Code name="MapPanel.tsx" source={samples.map} />
           <h2>{t("Where can I drag?", "어디서 끌 수 있나요?")}</h2>
-          <Table
+          <Options
             head={[t("Area", "영역"), behavior]}
             rows={[
               [
@@ -289,12 +327,17 @@ export function Guide({ topic, lang }: { topic: GuideTopic; lang: Language }) {
                   "Drag with touch, pen or mouse. A click cycles through stops or closes a single-stop panel.",
                   "터치, 펜, 마우스로 끕니다. 누르면 높이가 순환하거나 한 단계 패널이 닫힙니다.",
                 ),
+                "handle={{ size: 44 }}",
               ],
               [
                 t("Header", "헤더"),
                 t(
                   "Drag empty space or text. Links, buttons, inputs and data-vf-no-drag regions stay interactive.",
                   "빈 곳이나 글자를 끌 수 있습니다. 링크, 버튼, 입력창, data-vf-no-drag 영역은 제외됩니다.",
+                ),
+                t(
+                  'header={<div data-vf-no-drag="">Fixed area</div>}',
+                  'header={<div data-vf-no-drag="">드래그 제외 영역</div>}',
                 ),
               ],
               [
@@ -303,6 +346,7 @@ export function Guide({ topic, lang }: { topic: GuideTopic; lang: Language }) {
                   "A downward pull moves the sheet only when both the body and the list under your finger are scrolled to the top.",
                   "손가락 아래의 목록과 시트 본문이 모두 맨 위에 있을 때만 아래로 당겨 시트를 움직일 수 있습니다.",
                 ),
+                'scrollBehavior="content-first"',
               ],
               [
                 t("Drawer", "드로어"),
@@ -310,6 +354,7 @@ export function Guide({ topic, lang }: { topic: GuideTopic; lang: Language }) {
                   "Drag the side grip or header outward to dismiss. Body scrolling stays vertical.",
                   "측면 손잡이나 헤더를 바깥으로 밀어 닫습니다. 본문은 세로로 스크롤합니다.",
                 ),
+                'side="right" draggable',
               ],
             ]}
           />
@@ -344,7 +389,7 @@ export function Guide({ topic, lang }: { topic: GuideTopic; lang: Language }) {
       return (
         <>
           <h2>{t("Three spring settings", "세 가지 물리 속성")}</h2>
-          <Table
+          <Options
             head={[
               t("Setting", "속성"),
               t("Default", "기본값"),
@@ -358,16 +403,19 @@ export function Guide({ topic, lang }: { topic: GuideTopic; lang: Language }) {
                   "Pull toward the target more strongly.",
                   "목표 위치로 당기는 힘이 강해집니다.",
                 ),
+                "spring={{ stiffness: 440 }}",
               ],
               [
                 "damping",
                 "36",
                 t("Reduce bounce and oscillation.", "반동과 흔들림이 줄어듭니다."),
+                "spring={{ damping: 40 }}",
               ],
               [
                 "mass",
                 "1",
                 t("Add inertia for a heavier feel.", "관성이 커져 더 묵직하게 움직입니다."),
+                "spring={{ mass: 1.2 }}",
               ],
             ]}
           />
@@ -481,17 +529,28 @@ export function Guide({ topic, lang }: { topic: GuideTopic; lang: Language }) {
           <h2>{t("Return values", "반환 값")}</h2>
           <p>
             {t(
+              "Inside the frame, read the controls at the top of a Client Component.",
+              "프레임 안의 클라이언트 컴포넌트 최상단에서 아래와 같이 꺼내 쓰세요.",
+            )}
+          </p>
+          <Code
+            name="useFrame"
+            source="const { close, closeThen, snapTo, snapIndex, progress } = useFrame()"
+          />
+          <p>
+            {t(
               "Call useFrame inside a Client Component rendered in the panel. It reads the nearest frame. Calling it outside a frame throws an error.",
               "패널 안에 렌더링하는 클라이언트 컴포넌트에서 useFrame을 호출하세요. 가장 가까운 프레임을 사용하며 프레임 밖에서 호출하면 오류가 발생합니다.",
             )}
           </p>
-          <Table
+          <Options
             head={[t("Field", "이름"), t("Type", "타입"), behavior]}
             rows={[
               [
                 "close",
                 "() => void",
                 t("Request an explicit close.", "명시적으로 닫기를 요청합니다."),
+                "close()",
               ],
               [
                 "closeThen",
@@ -500,6 +559,7 @@ export function Guide({ topic, lang }: { topic: GuideTopic; lang: Language }) {
                   "Close, restore focus and scroll, then run the callback once. Reopening cancels it.",
                   "닫기와 포커스, 스크롤 복원이 끝난 뒤 한 번 실행합니다. 다시 열면 취소됩니다.",
                 ),
+                'closeThen(() => router.push("/library"))',
               ],
               [
                 "snapTo",
@@ -508,11 +568,13 @@ export function Guide({ topic, lang }: { topic: GuideTopic; lang: Language }) {
                   "Request a stop by its zero-based index.",
                   "0부터 시작하는 인덱스로 높이를 요청합니다.",
                 ),
+                "snapTo(1)",
               ],
               [
                 "snapIndex",
                 "number",
                 t("Index of the current target.", "현재 목표 높이의 인덱스입니다."),
+                "const isFirst = snapIndex === 0",
               ],
               [
                 "progress",
@@ -521,6 +583,7 @@ export function Guide({ topic, lang }: { topic: GuideTopic; lang: Language }) {
                   "Closed is 0. The highest stop is 1. Read the value without setting it.",
                   "닫힘은 0이고 최대 높이는 1입니다. 읽기 전용으로 사용하세요.",
                 ),
+                "const current = progress.get()",
               ],
             ]}
           />
@@ -553,7 +616,7 @@ export function Guide({ topic, lang }: { topic: GuideTopic; lang: Language }) {
               "시트와 드로어를 닫으면 첫 움직임부터 배경이 함께 옅어집니다. 기본 닫기 시간이 줄어 페이지를 더 일찍 조작할 수 있고 다음 스낵바도 더 빨리 표시됩니다. 시간 휠은 연속 스크롤과 양 끝에서 방향을 바꾸는 동작을 반영합니다.",
             )}
           </p>
-          <Link href={href(lang, "feedback-provider")}>
+          <Link href={href(lang, "srrr-motion-provider")}>
             {t("Try the feedback controls →", "피드백 기능 체험하기 →")}
           </Link>
           <h2>{t("v0.6.1 · npm README", "v0.6.1 · npm 사용 안내")}</h2>

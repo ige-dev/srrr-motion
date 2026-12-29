@@ -1,3 +1,4 @@
+import { Options } from "./options";
 import Link from "./doc-link";
 import { Table } from "./api-table";
 import { Code } from "./code";
@@ -24,6 +25,7 @@ export function WidgetGuide({ topic, lang }: { topic: Widget; lang: Language }) 
         "System follows reduced motion. Instant skips transitions.",
         "system은 기기의 동작 줄이기 설정을 따릅니다. instant는 전환을 생략합니다.",
       ),
+      'motion="instant"',
     ],
     [
       "className · style",
@@ -32,7 +34,17 @@ export function WidgetGuide({ topic, lang }: { topic: Widget; lang: Language }) 
         "Style the outer element. Put the widget inside a container wide enough for the controls.",
         "최상위 요소를 꾸밉니다. 버튼이 들어갈 만큼 충분히 넓은 영역을 확보하세요.",
       ),
+      'className="compact" style={{ maxWidth: 420 }}',
     ],
+  ];
+  const surface = [
+    "theme",
+    "SurfaceTheme",
+    t(
+      "Set the surface, text, padding and radius directly. Numeric lengths are pixels.",
+      "배경, 글자색, 여백, 모서리를 지정하세요. 숫자 길이는 px입니다.",
+    ),
+    'theme={{ surface: "#f4f7f5", color: "#18231f", radius: 20, padding: 12 }}',
   ];
   const client = t(
     'Put this example in a file with "use client" at the top. Import that file from your server page.',
@@ -68,40 +80,53 @@ export function WidgetGuide({ topic, lang }: { topic: Widget; lang: Language }) 
         </p>
         <Code name="Notes.tsx" source={samples.standalone} />
         <h2>{details}</h2>
-        <Table
+        <Options
           head={head}
           rows={[
             [
               "scrollbar",
-              "auto",
+              '"auto" | "always" | "native"',
               t(
                 "Show the thumb during scrolling or pointer hover, then fade it out.",
                 "스크롤하거나 막대 위에 포인터를 올리면 나타났다가 사라집니다.",
               ),
+              'scrollbar="auto"',
             ],
             [
-              'scrollbar="always"',
+              t("Keep visible", "항상 표시"),
               "always",
               t(
                 "Keep the thumb visible while there is overflow.",
                 "내용이 넘칠 때만 막대를 계속 표시합니다.",
               ),
+              'scrollbar="always"',
             ],
             [
-              'scrollbar="native"',
+              t("Browser style", "브라우저 스타일"),
               "native",
               t(
                 "Keep the browser scrollbar and skip SimpleBar. Forced colors also use the native path.",
                 "브라우저 스크롤바를 사용하고 SimpleBar를 불러오지 않습니다. 강제 색상 모드에서도 기본 스크롤바를 씁니다.",
               ),
+              'scrollbar="native"',
             ],
             [
-              "label · children",
-              "string · ReactNode",
+              "label",
+              "string",
               t(
-                "Name the standalone scroll region and place your content inside it.",
-                "독립 영역의 이름과 스크롤할 내용입니다.",
+                "Name the region so users can distinguish it from other scroll areas.",
+                "다른 스크롤 영역과 구분할 이름을 지정하세요.",
               ),
+              t('label="Trip notes"', 'label="여행 메모"'),
+            ],
+            [
+              "children",
+              "ReactNode",
+              t(
+                "Place the overflowing content inside. Use style.height or a constrained parent to make scrolling possible.",
+                "스크롤할 본문입니다. style.height 또는 부모 높이를 지정해야 내용이 넘칠 때 스크롤됩니다.",
+              ),
+              "<ul>{notes.map(note => <li key={note.id}>{note.text}</li>)}</ul>",
             ],
             [
               "viewportRef",
@@ -110,6 +135,7 @@ export function WidgetGuide({ topic, lang }: { topic: Widget; lang: Language }) 
                 "Pass a div ref from a client to read scrollTop or call scrollTo on the native viewport.",
                 "클라이언트에서 div 참조를 넘기면 실제 영역의 scrollTop을 읽거나 scrollTo를 호출할 수 있습니다.",
               ),
+              "viewportRef={viewport}",
             ],
             [
               "theme.scrollbarColor",
@@ -118,7 +144,9 @@ export function WidgetGuide({ topic, lang }: { topic: Widget; lang: Language }) 
                 "Uses the system foreground at 38% opacity. Pass theme.scrollbarColor to a panel, ScrollArea, PullToRefresh or MotionFrame. Optional CSS can adjust --vf-scrollbar-opacity.",
                 "기본 막대는 불투명도 38%의 시스템 전경색입니다. 패널, ScrollArea, PullToRefresh, MotionFrame에서는 theme.scrollbarColor로 바꾸세요. 필요하면 CSS에서 --vf-scrollbar-opacity를 조절할 수 있습니다.",
               ),
+              'theme={{ scrollbarColor: "#747474" }}',
             ],
+            surface,
             common[1],
           ]}
         />
@@ -201,16 +229,35 @@ export function WidgetGuide({ topic, lang }: { topic: Widget; lang: Language }) 
         </p>
         <Code name="Stops.tsx" source={samples.headless} />
         <h2>{details}</h2>
-        <Table
+        <Options
           head={head}
           rows={[
             [
-              "items · getKey · getLabel",
-              "readonly T[] · functions",
+              "items",
+              "readonly T[]",
               t(
-                "Give each row a unique string or number and a readable name. An index changes as the item moves.",
-                "항목마다 고유한 문자열 또는 숫자와 읽을 수 있는 이름을 제공합니다. 순서가 바뀌면 인덱스도 바뀌므로 키에는 ID를 쓰세요.",
+                "Pass the current order. Use a state array to keep each change.",
+                "현재 순서로 정렬한 배열입니다. 이동한 순서를 유지하려면 상태에 저장하세요.",
               ),
+              "items={items}",
+            ],
+            [
+              "getKey",
+              "(item) => string | number",
+              t(
+                "Return a stable ID. Indices change when the user moves an item.",
+                "순서를 바꿔도 유지되는 ID를 반환합니다. 이동하면 달라지는 인덱스는 피하세요.",
+              ),
+              "getKey={item => item.id}",
+            ],
+            [
+              "getLabel",
+              "(item) => string",
+              t(
+                "Return short readable text for the handle and screen reader announcements.",
+                "손잡이 이름과 이동 안내로 읽을 짧은 문구를 반환하세요.",
+              ),
+              "getLabel={item => item.name}",
             ],
             [
               "onReorder",
@@ -219,6 +266,7 @@ export function WidgetGuide({ topic, lang }: { topic: Widget; lang: Language }) 
                 "Runs once after a changed drop. Save next in state. The change includes item, from and to with zero-based indices.",
                 "위치가 달라졌을 때 놓는 순간 한 번 호출합니다. next를 상태에 저장하세요. change에는 item, 0부터 시작하는 from과 to가 들어 있습니다.",
               ),
+              "onReorder={(next, { from, to }) => {\n  setItems(next)\n  console.log(from, to)\n}}",
             ],
             [
               "axis",
@@ -227,14 +275,25 @@ export function WidgetGuide({ topic, lang }: { topic: Widget; lang: Language }) 
                 "One vertical column or one horizontal row. Each item may have a different size.",
                 "한 열의 세로 목록이나 한 줄의 가로 목록에 사용합니다. 항목마다 크기가 달라도 됩니다.",
               ),
+              'axis="x"',
             ],
             [
-              "disabled · isDisabled",
-              "false · (item) => boolean",
+              "disabled",
+              "false",
               t(
-                "Prevent lifting all items or one item. Other items can still move past it.",
-                "전체 또는 특정 항목을 잡지 못하게 합니다. 다른 행이 그 항목을 지나 이동할 수는 있습니다.",
+                "Lock all handles while saving a new order.",
+                "새 순서를 저장하는 동안 전체 손잡이를 잠급니다.",
               ),
+              "disabled={isSaving}",
+            ],
+            [
+              "isDisabled",
+              "(item) => boolean",
+              t(
+                "Stop this item being picked up. Other items can still move past it.",
+                "특정 항목을 잡지 못하게 합니다. 다른 항목이 그 자리를 지나갈 수는 있습니다.",
+              ),
+              "isDisabled={item => item.locked}",
             ],
             [
               "locale",
@@ -243,14 +302,34 @@ export function WidgetGuide({ topic, lang }: { topic: Widget; lang: Language }) 
                 "Localize the handle, instructions and live announcements.",
                 "손잡이 이름, 사용 안내와 위치 알림 언어입니다.",
               ),
+              'locale="ko"',
             ],
             [
-              "label · handle · children",
-              "ReorderList",
+              "label",
+              "string",
               t(
-                "Name the list. Optionally replace the grip icon or render a custom body with (item, index).",
-                "목록 이름을 지정합니다. 손잡이 아이콘을 바꾸거나 (item, index) 함수로 내용을 그릴 수 있습니다.",
+                "Name the ReorderList for screen reader users.",
+                "화면 읽기 프로그램에서 정렬할 목록을 구분하는 이름입니다.",
               ),
+              t('label="Play queue"', 'label="재생 순서"'),
+            ],
+            [
+              "handle",
+              "ReactNode",
+              t(
+                "Replace the grip inside the existing button. Keep it non-interactive.",
+                "기존 버튼 안의 손잡이 아이콘입니다. 버튼을 중첩하지 마세요.",
+              ),
+              'handle={<span aria-hidden="true">☰</span>}',
+            ],
+            [
+              "children",
+              "(item, index) => ReactNode",
+              t(
+                "Render custom row content. Without a renderer, the list uses getLabel.",
+                "행을 직접 그립니다. 생략하면 getLabel이 반환한 이름을 표시합니다.",
+              ),
+              "children={(item, i) => <span>{i + 1}. {item.name}</span>}",
             ],
             [
               "activeIndex · cancel()",
@@ -259,7 +338,39 @@ export function WidgetGuide({ topic, lang }: { topic: Widget; lang: Language }) 
                 "The original index of the lifted row, or null. Cancel restores the previous order.",
                 "집어 든 항목의 원래 위치입니다. 평소에는 null입니다. cancel()은 기존 순서로 되돌립니다.",
               ),
+              "if (sort.activeIndex !== null) sort.cancel()",
             ],
+            [
+              "getItemProps(index)",
+              "useReorder",
+              t(
+                "For a custom list, spread the returned props onto the row with the matching index.",
+                "직접 만든 목록에서 해당 인덱스의 행에 펼쳐 넣으세요.",
+              ),
+              "<li {...sort.getItemProps(i)}>{item.name}</li>",
+            ],
+            [
+              "getHandleProps(index)",
+              "useReorder",
+              t(
+                "Attach the drag and keyboard handlers to a button inside that row.",
+                "해당 행 안의 버튼에 드래그와 키보드 동작을 연결합니다.",
+              ),
+              t(
+                "<button {...sort.getHandleProps(i)}>Move</button>",
+                "<button {...sort.getHandleProps(i)}>이동</button>",
+              ),
+            ],
+            [
+              "accessibility",
+              "useReorder",
+              t(
+                "Render once outside the list so a screen reader announces instructions and position updates.",
+                "사용 안내와 바뀐 위치를 읽을 수 있도록 목록 바깥에 한 번 렌더링합니다.",
+              ),
+              "{sort.accessibility}",
+            ],
+            surface,
             ...common,
           ]}
         />
@@ -287,24 +398,56 @@ export function WidgetGuide({ topic, lang }: { topic: Widget; lang: Language }) 
         </p>
         <Code name="Message.tsx" source={samples.swipe} />
         <h2>{details}</h2>
-        <Table
+        <Options
           head={head}
           rows={[
             [
-              "label · actions · children",
-              "string · ReactNode",
+              "label",
+              "string",
               t(
-                "Name the trigger, supply the revealed controls and render your content.",
-                "열기 버튼의 이름, 펼칠 컨트롤과 행 내용을 지정합니다.",
+                "Name the reveal button. Mention which row the button acts on.",
+                "작업을 펼치는 버튼의 이름입니다. 어떤 행을 위한 동작인지 포함하세요.",
+              ),
+              t('label="Actions for this message"', 'label="이 메시지의 작업"'),
+            ],
+            [
+              "actions",
+              "ReactNode",
+              t(
+                "Place interactive buttons behind the row. Buttons close the reveal after a click by default.",
+                "행 뒤에 나타낼 버튼을 넣습니다. 기본적으로 작업을 누르면 행이 닫힙니다.",
+              ),
+              t(
+                "actions={<button onClick={archive}>Archive</button>}",
+                "actions={<button onClick={archive}>보관</button>}",
               ),
             ],
             [
-              "width · side",
-              "104 px · right",
+              "children",
+              "ReactNode",
               t(
-                "Total width of all actions and the side they appear on. Choose left or right. Allow room for the 44 px trigger.",
-                "모든 버튼의 합산 너비와 표시 위치입니다. left 또는 right를 선택하고 열기 버튼에 44px을 남겨 두세요.",
+                "The visible row that moves under your finger.",
+                "손끝을 따라 움직이는 기본 행 내용입니다.",
               ),
+              t("<span>Trip details</span>", "<span>여행 정보</span>"),
+            ],
+            [
+              "width",
+              "104 px",
+              t(
+                "Reserve the combined width of the actions in pixels. Keep 44px free for the reveal button.",
+                "펼칠 버튼들의 너비를 합한 px 값입니다. 열기 버튼을 위한 여유 공간 44px도 남겨 두세요.",
+              ),
+              "width={112}",
+            ],
+            [
+              "side",
+              '"left" | "right"',
+              t(
+                "Place the actions on the right by default. Choose left to reveal them with a swipe to the right.",
+                "기본 위치는 오른쪽입니다. left는 행을 오른쪽으로 밀 때 왼쪽 작업이 드러납니다.",
+              ),
+              'side="left"',
             ],
             [
               "trigger",
@@ -313,14 +456,25 @@ export function WidgetGuide({ topic, lang }: { topic: Widget; lang: Language }) 
                 "Replace the dots with a non-interactive icon. The button keeps aria-expanded and aria-controls.",
                 "점 세 개를 원하는 아이콘으로 바꾸세요. 버튼의 aria-expanded와 aria-controls는 유지됩니다.",
               ),
+              'trigger={<span aria-hidden="true">•••</span>}',
             ],
             [
-              "defaultOpen · open",
-              "false · boolean",
+              "open",
+              "boolean",
               t(
                 "Use open and onOpenChange to let only one row expand at a time.",
                 "open과 onOpenChange로 한 번에 한 행만 열리도록 제어할 수 있습니다.",
               ),
+              "open={activeId === id}",
+            ],
+            [
+              "defaultOpen",
+              "false",
+              t(
+                "Use this alone to start with actions visible.",
+                "열림 상태를 직접 관리하지 않고 처음부터 동작 버튼을 표시합니다.",
+              ),
+              "defaultOpen",
             ],
             [
               "onOpenChange",
@@ -329,6 +483,7 @@ export function WidgetGuide({ topic, lang }: { topic: Widget; lang: Language }) 
                 "An action click closes the row unless the event was prevented. Escape returns focus to the trigger.",
                 "작업을 누르면 닫힙니다. preventDefault()로 유지할 수 있습니다. Esc는 포커스를 열기 버튼으로 되돌립니다.",
               ),
+              "onOpenChange={next => setActiveId(next ? id : null)}",
             ],
             [
               "disabled · spring",
@@ -337,7 +492,9 @@ export function WidgetGuide({ topic, lang }: { topic: Widget; lang: Language }) 
                 "Disable the reveal or change the settling spring.",
                 "펼치기를 끄거나 멈출 때의 스프링을 바꿉니다.",
               ),
+              "disabled={isSaving} spring={{ stiffness: 460, damping: 38 }}",
             ],
+            surface,
             ...common,
           ]}
         />
@@ -374,7 +531,7 @@ export function WidgetGuide({ topic, lang }: { topic: Widget; lang: Language }) 
         </p>
         <Code name="Updates.tsx" source={samples.customRefresh} />
         <h2>{details}</h2>
-        <Table
+        <Options
           head={head}
           rows={[
             [
@@ -384,6 +541,7 @@ export function WidgetGuide({ topic, lang }: { topic: Widget; lang: Language }) 
                 "One request at a time. The signal aborts on cancellation, disable or unmount.",
                 "동시에 하나의 요청만 실행합니다. 취소, 비활성화, 화면 제거 시 취소 신호를 보냅니다.",
               ),
+              'onRefresh={async (signal) => {\n  const response = await fetch("/api/feed", { signal })\n  if (!response.ok) throw new Error("Refresh failed")\n  setItems(await response.json())\n}}',
             ],
             [
               "onError",
@@ -392,6 +550,16 @@ export function WidgetGuide({ topic, lang }: { topic: Widget; lang: Language }) 
                 "A rejected request enters the retry state. Aborted requests skip this callback.",
                 "실패하면 재시도 상태가 됩니다. 취소한 요청은 오류 콜백을 실행하지 않습니다.",
               ),
+              "onError={(error) => console.error(error)}",
+            ],
+            [
+              "haptics",
+              "FeedbackHaptics",
+              t(
+                "Request vibration on failure by default where supported. A refresh is always silent.",
+                "새로고침에 실패하면 기본적으로 지원 기기에 진동을 요청합니다. 새로고침은 항상 무음입니다.",
+              ),
+              "haptics={false}",
             ],
             [
               "threshold · disabled",
@@ -400,6 +568,7 @@ export function WidgetGuide({ topic, lang }: { topic: Widget; lang: Language }) 
                 "Release after this downward distance at scrollTop 0. Disable to suspend refresh.",
                 "맨 위에서 이 거리 이상 당긴 뒤 놓으면 갱신합니다. disabled로 중지합니다.",
               ),
+              "threshold={96} disabled={isOffline}",
             ],
             [
               "onUpdate · spring",
@@ -408,6 +577,7 @@ export function WidgetGuide({ topic, lang }: { topic: Widget; lang: Language }) 
                 "Progress reaches 1 at the threshold. Small extra pulls are resisted. Style your own indicator with onUpdate.",
                 "기준 거리에서 진행률은 1입니다. 더 당길 때는 저항이 생깁니다. onUpdate로 직접 만든 표시를 움직이세요.",
               ),
+              "onUpdate={progress => { latest.current = progress }} spring={{ damping: 32 }}",
             ],
             [
               "label · locale · scrollbar",
@@ -416,6 +586,19 @@ export function WidgetGuide({ topic, lang }: { topic: Widget; lang: Language }) 
                 "Name the scrollable region, choose en or ko, and set the scroll thumb mode.",
                 "스크롤 영역 이름, en 또는 ko 언어와 스크롤바 방식을 지정합니다.",
               ),
+              t(
+                'label="Activity" locale="en" scrollbar="auto"',
+                'label="활동" locale="ko" scrollbar="auto"',
+              ),
+            ],
+            [
+              "children",
+              "ReactNode",
+              t(
+                "Keep content inside a height-constrained viewport to allow pulling from its top.",
+                "높이가 지정된 영역에 본문을 넣어 최상단에서 아래로 당길 수 있게 합니다.",
+              ),
+              "<ul>{items.map(item => <li key={item.id}>{item.title}</li>)}</ul>",
             ],
             [
               "usePullToRefresh",
@@ -424,7 +607,39 @@ export function WidgetGuide({ topic, lang }: { topic: Widget; lang: Language }) 
                 "Attach viewportRef to the native scroll node. Read progress and state. Call refresh() or cancel().",
                 "실제 스크롤 요소에 viewportRef를 연결합니다. progress와 state를 읽고 refresh()나 cancel()을 호출하세요.",
               ),
+              "const feed = usePullToRefresh({ onRefresh: loadFeed })",
             ],
+            [
+              "viewportRef",
+              "usePullToRefresh",
+              t(
+                "Attach the ref to the scrollable div or pass it to ScrollArea.",
+                "스크롤할 div에 ref를 연결하거나 ScrollArea의 viewportRef로 전달합니다.",
+              ),
+              '<div ref={feed.viewportRef} style={{ overflowY: "auto", height: 240 }} />',
+            ],
+            [
+              "progress · state",
+              "usePullToRefresh",
+              t(
+                "Read the live progress with get(). Use idle, pulling, ready, refreshing or error for your button label.",
+                "get()으로 진행률을 읽습니다. 버튼 문구에는 idle, pulling, ready, refreshing, error 중 현재 상태를 사용하세요.",
+              ),
+              "<output>{feed.state}</output>",
+            ],
+            [
+              "refresh() · cancel()",
+              "usePullToRefresh",
+              t(
+                "Start without dragging or cancel a pending request. Give keyboard users a button too.",
+                "직접 당기지 않고 새로고침을 시작하거나 진행 중인 요청을 취소합니다. 키보드 사용자에게도 버튼을 제공하세요.",
+              ),
+              t(
+                '<button onClick={() => feed.state === "refreshing" ? feed.cancel() : feed.refresh()}>\n  {feed.state === "refreshing" ? "Cancel" : "Refresh"}\n</button>',
+                '<button onClick={() => feed.state === "refreshing" ? feed.cancel() : feed.refresh()}>\n  {feed.state === "refreshing" ? "취소" : "새로고침"}\n</button>',
+              ),
+            ],
+            surface,
             ...common,
           ]}
         />
@@ -452,24 +667,44 @@ export function WidgetGuide({ topic, lang }: { topic: Widget; lang: Language }) 
       </p>
       <Code name="Period.tsx" source={samples.segments} />
       <h2>{details}</h2>
-      <Table
+      <Options
         head={head}
         rows={[
           [
-            "label · items",
-            "string · Segment[]",
+            "label",
+            "string",
+            t("Name the choices as a group.", "선택지 전체를 설명하는 이름입니다."),
+            t('label="Period"', 'label="기간"'),
+          ],
+          [
+            "items",
+            "readonly Segment[]",
             t(
-              "Give each option a unique string value, a label and an optional disabled flag.",
-              "그룹 이름과 항목 목록을 넣습니다. 각 항목에는 고유한 문자열 value, label과 선택적인 disabled가 있습니다.",
+              "Use a unique string value and a label for each option. Mark an unavailable option disabled.",
+              "각 항목에 고유한 문자열 value와 화면에 보여 줄 label을 넣습니다. 사용할 수 없는 항목에는 disabled를 설정하세요.",
+            ),
+            t(
+              'items={[\n  { value: "day", label: "Day" },\n  { value: "week", label: "Week" },\n  { value: "month", label: "Month", disabled: true },\n]}',
+              'items={[\n  { value: "day", label: "일" },\n  { value: "week", label: "주" },\n  { value: "month", label: "월", disabled: true },\n]}',
             ),
           ],
           [
-            "defaultValue · value",
+            "defaultValue",
             "string",
             t(
               "Select the first enabled choice by default. Use value to control the selection.",
               "초기값은 선택 가능한 첫 항목입니다. 선택을 직접 제어하려면 value를 사용하세요.",
             ),
+            'defaultValue="week"',
+          ],
+          [
+            "value",
+            "string",
+            t(
+              "Connect React state when another part of the screen also changes the selection.",
+              "다른 영역에서도 선택을 바꾼다면 상태와 연결합니다.",
+            ),
+            "value={period} onValueChange={setPeriod}",
           ],
           [
             "onValueChange",
@@ -478,6 +713,7 @@ export function WidgetGuide({ topic, lang }: { topic: Widget; lang: Language }) 
               "Respond to a changed selection. Arrow keys wrap around and skip disabled options.",
               "선택이 바뀔 때 실행합니다. 방향키로 순환하고 비활성 항목은 건너뜁니다.",
             ),
+            "onValueChange={setPeriod}",
           ],
           [
             "dir · disabled",
@@ -486,6 +722,7 @@ export function WidgetGuide({ topic, lang }: { topic: Widget; lang: Language }) 
               "Use rtl to reverse horizontal navigation. Home and End jump to the first and last available choice.",
               "rtl은 좌우 이동 방향을 뒤집습니다. Home과 End로 처음과 끝의 선택 가능한 항목으로 이동합니다.",
             ),
+            'dir="rtl" disabled={isSaving}',
           ],
           [
             "indicatorStyle · spring",
@@ -494,7 +731,18 @@ export function WidgetGuide({ topic, lang }: { topic: Widget; lang: Language }) 
               "Adjust the fill, radius and shadow of the moving highlight or tune the spring.",
               "강조 표시의 배경, 모서리, 그림자나 이동 스프링을 바꾸세요.",
             ),
+            "indicatorStyle={{ borderRadius: 12 }} spring={{ stiffness: 500, damping: 38 }}",
           ],
+          [
+            "theme.selectedColor",
+            "CSS color",
+            t(
+              "Set the selected text color. Choose a contrasting fill with theme.accent.",
+              "선택한 항목의 글자색입니다. 배경색인 theme.accent와 대비되도록 정하세요.",
+            ),
+            'theme={{ accent: "#20784e", selectedColor: "white" }}',
+          ],
+          surface,
           ...common,
         ]}
       />

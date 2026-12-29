@@ -76,20 +76,31 @@ export type ChangeReason = "trigger" | "close" | "backdrop" | "escape" | "drag";
 
 export type FrameProps = MotionProfile &
   SnapOptions & {
+    /** Name the panel for assistive technology. Use header for a visible title. */
     label: string;
+    /** Scrollable content between the fixed header and footer. */
     children: ReactNode;
+    /** Frame defaults to center. Choose bottom for a sheet or left/right for a drawer. */
     placement?: Placement;
+    /** Use container to keep the panel within its positioned parent. */
     scope?: "viewport" | "container";
     /** Fit the visible window and keep editing controls in reach. Defaults to auto. */
     keyboardBehavior?: KeyboardBehavior;
     /** Keep the keyboard closed on entry unless the first editor is explicitly requested. */
     initialFocus?: InitialFocus;
+    /** Contents of the built-in button, e.g. "Edit". */
     trigger?: ReactNode;
+    /** Pass attributes such as disabled or aria-label to the built-in button. */
     triggerProps?: Omit<ComponentPropsWithoutRef<"button">, "children">;
+    /** Controlled visibility. Update the state in onOpenChange. */
     open?: boolean;
+    /** Initial visibility when open is omitted. Defaults to false. */
     defaultOpen?: boolean;
+    /** Receive a request to open or close and its reason. */
     onOpenChange?: (open: boolean, reason: ChangeReason) => void;
+    /** Runs once the opening motion completes. */
     onAfterOpen?: () => void;
+    /** Runs after exit and cleanup. Keep the component mounted until then. */
     onAfterClose?: () => void;
     header?: ReactNode;
     footer?: ReactNode;
@@ -99,20 +110,23 @@ export type FrameProps = MotionProfile &
     closeOnBackdrop?: boolean;
     /** Finish the exit before following an ordinary same-tab HTTP(S) link. */
     closeOnNavigate?: boolean;
-    /** Remove the backdrop. Container scope also lets pointer input reach the page. */
+    /** Set false to remove the backdrop. Container scope also lets pointer input reach the page. */
     backdrop?: boolean;
     draggable?: boolean;
     /** @deprecated Pass handle={false} to remove the grip and its space. */
     showHandle?: boolean;
+    /** Pass false to remove the grip, or { indicator: false } to keep an invisible drag area. */
     handle?: boolean | HandleOptions;
     handleLabel?: string;
     scrollbar?: Scrollbar;
     /** Let an upward pull expand a partially open sheet before its body scrolls. */
     scrollBehavior?: "content-first" | "expand-first";
+    /** Follow reduced motion by default. Choose "instant" to skip transitions. */
     motion?: "system" | "instant";
     /** Leave a gap around the surface, in CSS pixels. */
     inset?: number;
     variant?: "attached" | "floating" | "actions";
+    /** Start here for styling, e.g. { surface: "#18231f", color: "white", radius: 24 }. */
     theme?: FrameTheme;
     styles?: FrameStyles;
     classNames?: FrameClassNames;
@@ -159,6 +173,7 @@ export type MotionFrameProps = MotionProfile &
     theme?: MotionFrameTheme;
     from?: MotionPose;
     to?: MotionPose;
+    /** Intermediate poses in strictly increasing order, e.g. [{ at: 0.6, scale: 1.04 }]. */
     via?: readonly MotionKeyframe[];
     drag?: { handle: ReactNode; label?: string; axis?: "x" | "y"; distance?: number };
     classNames?: Pick<FrameClassNames, CustomPart>;

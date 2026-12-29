@@ -17,7 +17,7 @@ const entries = [
   ["Dialog", "{Dialog}", "index"],
   ["TimeWheel", "{TimeWheel}", "index"],
   ["TimePicker", "{TimePicker}", "index"],
-  ["FeedbackProvider + useFeedback", "{FeedbackProvider,useFeedback}", "index"],
+  ["SrrrMotionProvider + useFeedback", "{SrrrMotionProvider,useFeedback}", "index"],
   ["playFeedback", "{playFeedback}", "index"],
   ["playFeedbackSound", "{playFeedbackSound}", "index"],
   ["createTimeSlots + nearestTime", "{createTimeSlots,nearestTime}", "core"],

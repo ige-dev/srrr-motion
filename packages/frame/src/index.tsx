@@ -115,14 +115,14 @@ export {
 export type { FeedbackOutcome } from "./cue.js";
 export type { FeedbackTheme, FeedbackLanguage } from "./feedback-theme.js";
 export {
-  FeedbackProvider,
+  SrrrMotionProvider,
   useFeedback,
   useToast,
   useSnackbar,
   useConfirm,
   useDialog,
   useTimePicker,
-  type FeedbackProviderProps,
+  type SrrrMotionProviderProps,
   type FeedbackApi,
   type NoticeHandle,
   type ToastOptions,
@@ -130,7 +130,7 @@ export {
   type ConfirmOptions,
   type DialogOptions,
   type TimePickerOptions,
-} from "./FeedbackProvider.js";
+} from "./SrrrMotionProvider.js";
 export { createTimeSlots, nearestTime, type TimeSlot, type TimeConstraints } from "./time.js";
 
 export function BottomSheet(props: BottomSheetProps) {

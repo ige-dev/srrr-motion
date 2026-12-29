@@ -5,7 +5,7 @@ import {
   Dialog,
   TimePicker,
   TimeWheel,
-  FeedbackProvider,
+  SrrrMotionProvider,
   Snackbar,
   Toast,
   useFeedback,
@@ -175,14 +175,14 @@ declare global {
 
 export const feedbackFixture = (
   <StrictMode>
-    <FeedbackProvider
+    <SrrrMotionProvider
       theme={{ buttonRadius: 8 }}
       themes={{ snackbar: { radius: 12 }, confirm: { width: 340 } }}
     >
       <div style={{ paddingBlock: 105 }}>
         <Controls />
       </div>
-    </FeedbackProvider>
+    </SrrrMotionProvider>
   </StrictMode>
 );
 
@@ -207,9 +207,9 @@ function MountFeedback() {
 
 export const mountFeedbackFixture = (
   <StrictMode>
-    <FeedbackProvider sound={false} motion="instant">
+    <SrrrMotionProvider sound={false} motion="instant">
       <MountFeedback />
-    </FeedbackProvider>
+    </SrrrMotionProvider>
   </StrictMode>
 );
 
@@ -312,9 +312,40 @@ export const controlledFeedbackFixture = (
   </StrictMode>
 );
 
+// Dispatch once after the child binds its listeners, before StrictMode
+// disconnects and reconnects layout effects in development.
+function FirstWheelInput() {
+  const started = useRef(false);
+  const root = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    for (const column of root.current!.querySelectorAll("[data-sf-column]")) {
+      column.dispatchEvent(new WheelEvent("wheel", { deltaY: 100, cancelable: true }));
+    }
+  }, []);
+  return (
+    <div ref={root}>
+      <TimeWheel
+        name="at"
+        defaultValue="12:25"
+        onValueChange={(value) => window.changes.push(value)}
+      />
+    </div>
+  );
+}
+
+export const firstWheelFixture = (
+  <StrictMode>
+    <SrrrMotionProvider motion="instant">
+      <FirstWheelInput />
+    </SrrrMotionProvider>
+  </StrictMode>
+);
+
 export const themedFeedbackFixture = (
   <StrictMode>
-    <FeedbackProvider
+    <SrrrMotionProvider
       lang="ko"
       sound={false}
       motion="instant"
@@ -335,7 +366,7 @@ export const themedFeedbackFixture = (
       />
       <TimeWheel name="at" defaultValue="12:25" theme={{ radius: 20 }} />
       <Controls />
-    </FeedbackProvider>
+    </SrrrMotionProvider>
   </StrictMode>
 );
 
@@ -460,8 +491,8 @@ function DefaultFeedback() {
 }
 export const defaultFeedbackFixture = (
   <StrictMode>
-    <FeedbackProvider>
+    <SrrrMotionProvider>
       <DefaultFeedback />
-    </FeedbackProvider>
+    </SrrrMotionProvider>
   </StrictMode>
 );

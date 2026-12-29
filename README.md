@@ -21,7 +21,7 @@ Explore the [official documentation](https://srrr-motion.vercel.app/) for step-b
 npm i srrr-motion
 ```
 
-Use matching versions of React and React DOM (18.3.1 or 19.x). npm installs the Motion peer by default. If automatic peers are disabled, add `motion` (≥12.23 and <16). Styles are automatic. No provider or CSS import is required.
+Use matching versions of React and React DOM (18.3.1 or 19.x). npm installs the Motion peer by default. If automatic peers are disabled, add `motion` (≥12.23 and <16). Styles are automatic. Standalone components work without a provider or a CSS import.
 
 **Testing a local build?** Place `srrr-motion.tgz` next to your app’s `package.json` and run `npm i ./srrr-motion.tgz`. Both installations use the same imports.
 
@@ -77,7 +77,7 @@ In the Next.js App Router, this page stays a Server Component. srrr handles gest
 
 ## Feedback and time selection
 
-**New in 0.7.0.** Set `trigger` to a button label to use a component directly from a server page. To call the hooks from different screens, wrap their shared layout in [`FeedbackProvider`](https://srrr-motion.vercel.app/feedback-provider) once. Select a component below for its live demo and code.
+**Requires 0.7.0 or later.** If your installed version is older, try the [local archive](https://srrr-motion.vercel.app/installation#local). Set `trigger` to a button label to use a component directly from a server page. To call the hooks from different screens, wrap their shared layout in [`SrrrMotionProvider`](https://srrr-motion.vercel.app/srrr-motion-provider) once. Select a component below for its live demo and code.
 
 | Interaction | Component | Hook |
 | --- | --- | --- |
@@ -87,25 +87,39 @@ In the Next.js App Router, this page stays a Server Component. srrr handles gest
 | Validate text and time fields | [`Dialog`](https://srrr-motion.vercel.app/dialog) | `useDialog` |
 | Choose a time in a sheet or inline | [`TimePicker`](https://srrr-motion.vercel.app/time-picker) · `TimeWheel` | `useTimePicker` |
 
-This example saves a time in this browser after you confirm. Cancelling keeps the previous value. It does not schedule a device alarm or send data to a server.
+This example saves a time in this browser after you confirm. Cancel to keep the previous time or choose Undo to restore it. The example uses browser storage only.
 
 ```tsx
 "use client";
 
-import { FeedbackProvider, useFeedback } from "srrr-motion";
+import { SrrrMotionProvider, useFeedback } from "srrr-motion";
 
 function Reminder() {
-  const { pickTime, confirm } = useFeedback();
+  const { pickTime, confirm, snackbar } = useFeedback();
 
   async function edit() {
     const time = await pickTime({ defaultValue: "08:30" });
     if (!time) return;
 
-    await confirm({
+    const previous = localStorage.getItem("reminder");
+    const saved = await confirm({
       title: "Save this time?",
       description: time,
       onConfirm: () => localStorage.setItem("reminder", time),
       successMessage: "Time saved",
+    });
+    if (!saved) return;
+
+    snackbar("Reminder time saved", {
+      duration: 6000,
+      action: {
+        label: "Undo",
+        onClick() {
+          if (localStorage.getItem("reminder") !== time) return;
+          if (previous === null) localStorage.removeItem("reminder");
+          else localStorage.setItem("reminder", previous);
+        },
+      },
     });
   }
 
@@ -114,9 +128,18 @@ function Reminder() {
 
 export default function App() {
   return (
-    <FeedbackProvider lang="en" theme={{ fontFamily: "inherit" }}>
+    <SrrrMotionProvider
+      lang="en"
+      sound={{ volume: 0.28 }}
+      haptics
+      theme={{ fontFamily: "inherit", buttonRadius: 999, fieldRadius: 20 }}
+      themes={{
+        confirm: { accent: "#20784e", radius: 32, successSize: 86 },
+        snackbar: { surface: "#18231f", color: "white", radius: 28 },
+      }}
+    >
       <Reminder />
-    </FeedbackProvider>
+    </SrrrMotionProvider>
   );
 }
 ```
@@ -127,9 +150,11 @@ The time wheel offers every minute from `00:00` to `23:59`. Pass `hourCycle={12}
 
 `Confirm` floats above the bottom edge by default. Tap the check to save. Return `false` or throw from `onConfirm` to offer a retry. Use `placement="center"` or `placement="bottom"` to block interaction with the page.
 
-Set shared options on `FeedbackProvider` and override individual components as needed. Use `theme={{ radius: 32, buttonRadius: 999, fieldRadius: 20 }}` to style the card, actions and fields. A Toast has no built-in status icon. A Snackbar has a 28 px radius and room for an action.
+Use `theme` for shared settings and `themes.confirm` or `themes.snackbar` for one component. A request overrides only the theme keys it supplies. With the settings above, `snackbar("Reminder time saved", { theme: { radius: 18 } })` keeps the dark surface and white text while changing the corners to 18px.
 
-Only `Toast`, `Snackbar` and `Confirm` play a sound when you explicitly set `status="success"` or `status="error"`. Messages without a status, `info`, `loading`, confirmation questions, forms and refreshes stay silent. Use `sound={false}` to mute result sounds and `haptics={false}` to disable error vibration separately. Safari on iOS has no web vibration API. See the [feedback guide](./packages/frame/GUIDE.md) for queues, form values, clock limits and themes.
+[Provider defaults](https://srrr-motion.vercel.app/srrr-motion-provider#options) · [Hook results and cancellation](https://srrr-motion.vercel.app/srrr-motion-provider#calls) · [Theme examples](https://srrr-motion.vercel.app/srrr-motion-provider#theme)
+
+Only `Toast`, `Snackbar` and `Confirm` play a sound when you explicitly set `status="success"` or `status="error"`. A toast has no default icon. Messages without a status, `info`, `loading`, confirmation questions, forms and refreshes stay silent. Use `sound={false}` to mute result sounds and `haptics={false}` to disable error vibration separately. Safari on iOS has no web vibration API. See the [feedback guide](./packages/frame/GUIDE.md) for queues, form values, clock limits and themes.
 
 ## Tune the look and feel
 

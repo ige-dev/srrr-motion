@@ -1,3 +1,4 @@
+import { Options } from "./options";
 import Link from "./doc-link";
 import { Drawer, Modal, MotionFrame, FrameClose, ScrollArea } from "srrr-motion";
 import { href, translate, type Language } from "./language";
@@ -115,7 +116,7 @@ export function TransitionGuide({
             "처음에는 auto를 사용하세요. none을 제외한 모든 모드가 보이는 영역에 맞춰 입력칸을 노출합니다. 입력 중 임시로 바뀐 높이는 스냅 변경을 요청하지 않습니다.",
           )}
         </p>
-        <Table
+        <Options
           head={[
             "keyboardBehavior",
             t("Use for", "추천 상황"),
@@ -129,6 +130,7 @@ export function TransitionGuide({
                 "Keep the sheet’s resting height where it fits. Cap tall panels at the top of the available window.",
                 "기존 시트 높이를 최대한 유지해 위로 올립니다. 큰 패널은 남은 화면 높이까지만 표시합니다.",
               ),
+              'keyboardBehavior="auto"',
             ],
             [
               "expand",
@@ -137,6 +139,7 @@ export function TransitionGuide({
                 "Fill the available height of a bottom sheet while typing. The selected stop stays unchanged.",
                 "입력하는 동안 바텀시트가 남은 공간을 채웁니다. 선택한 스냅 위치는 그대로입니다.",
               ),
+              'keyboardBehavior="expand"',
             ],
             [
               "resize",
@@ -145,6 +148,7 @@ export function TransitionGuide({
                 "Recalculate snap heights as fractions of the remaining screen. Keep room for the editor and fixed slots.",
                 "남은 화면을 기준으로 스냅 비율을 다시 계산합니다. 입력칸과 고정 영역에 필요한 최소 높이는 확보합니다.",
               ),
+              'keyboardBehavior="resize"',
             ],
             [
               "none",
@@ -153,6 +157,7 @@ export function TransitionGuide({
                 "Skip viewport fitting and automatic field scrolling. The browser still controls its own viewport.",
                 "가용 높이 계산과 입력칸 자동 스크롤을 끕니다. 브라우저 자체의 화면 크기 조절은 유지됩니다.",
               ),
+              'keyboardBehavior="none"',
             ],
           ]}
         />
@@ -331,7 +336,7 @@ export function TransitionGuide({
         <>
           <EffectsDemo lang={lang} />
           <h2>{t("Pick the right effect", "효과 선택하기")}</h2>
-          <Table
+          <Options
             head={[t("Hook", "훅"), t("Default", "기본 설정"), t("Use for", "사용 예")]}
             rows={[
               [
@@ -341,6 +346,7 @@ export function TransitionGuide({
                   "Hints and captions. Only opacity changes.",
                   "도움말과 사진 설명에 어울립니다. 투명도만 바뀝니다.",
                 ),
+                "const note = useFade(visible, { fromOpacity: 0.2 })",
               ],
               [
                 "useFadeUp",
@@ -349,6 +355,7 @@ export function TransitionGuide({
                   "Move up from 20 CSS pixels below. A negative value starts above the destination.",
                   "아래에서 20px 올라옵니다. 음수이면 위에서 출발합니다.",
                 ),
+                "const note = useFadeUp(visible, { distance: 28 })",
               ],
               [
                 "useZoomUpDown",
@@ -357,6 +364,16 @@ export function TransitionGuide({
                   "Scale to 1. Use a positive value above 1 to shrink into place.",
                   "크기 1로 돌아옵니다. 시작 크기가 1보다 크면 줄어들면서 나타납니다.",
                 ),
+                "const note = useZoomUpDown(visible, { fromScale: 0.86 })",
+              ],
+              [
+                "useZoom",
+                "fromScale = 0.92",
+                t(
+                  "An alias of useZoomUpDown. Start larger than 1 to shrink into view.",
+                  "useZoomUpDown과 같은 훅입니다. 1보다 크게 시작하면 크기가 줄어들며 나타납니다.",
+                ),
+                "const note = useZoom(visible, { fromScale: 1.08 })",
               ],
             ]}
           />
@@ -368,6 +385,59 @@ export function TransitionGuide({
           </p>
         </>
       )}
+      <h2>{t("Connect the returned values", "반환값 연결하기")}</h2>
+      <Options
+        head={[t("Control", "반환값"), t("Usage", "사용법")]}
+        rows={[
+          ...(hero
+            ? [
+                [
+                  "sourceRef",
+                  t(
+                    "Attach to a thumbnail that stays mounted during the return.",
+                    "돌아오는 동안 화면에 남아 있는 썸네일에 연결합니다.",
+                  ),
+                  '<img ref={hero.sourceRef} src="/cover.jpg" alt="" />',
+                ],
+                [
+                  "targetRef",
+                  t(
+                    "Attach to the destination element. Keep it mounted until present becomes false.",
+                    "도착 요소에 연결하고 present가 false가 될 때까지 유지하세요.",
+                  ),
+                  '<img ref={hero.targetRef} src="/cover.jpg" alt="" />',
+                ],
+              ]
+            : [
+                [
+                  "ref",
+                  t(
+                    "Connect the animated element. Put other transforms on a wrapper.",
+                    "움직일 요소에 연결하세요. 추가 변환은 바깥 요소에 지정합니다.",
+                  ),
+                  "<div ref={note.ref}>{message}</div>",
+                ],
+              ]),
+          [
+            "present",
+            t(
+              "Render while entering, visible or exiting. Using the original boolean here can cut off the closing frames.",
+              "진입, 표시, 퇴장 중에는 요소를 유지합니다. 이 위치에 열림 상태를 직접 사용하면 닫기 효과가 끊길 수 있습니다.",
+            ),
+            hero
+              ? "{hero.present && <div ref={hero.targetRef}>{details}</div>}"
+              : "{note.present && <div ref={note.ref}>{message}</div>}",
+          ],
+          [
+            "progress",
+            t(
+              "Read the MotionValue to drive another effect without re-rendering React on every frame.",
+              "매 프레임 React를 다시 렌더링하지 않고 다른 효과에 연결할 진행률을 읽습니다.",
+            ),
+            hero ? "hero.progress.get()" : "note.progress.get()",
+          ],
+        ]}
+      />
       <h2>{t("Options and lifecycle", "옵션과 동작 순서")}</h2>
       <p>
         {t(
@@ -375,7 +445,7 @@ export function TransitionGuide({
           "클라이언트 컴포넌트 최상단에서 훅을 호출하세요. 첫 인자로 보일지 여부를, 두 번째 인자로 설정을 넘깁니다. progress는 MotionValue이며 present로 조건부 렌더링해야 퇴장 효과를 끝까지 볼 수 있습니다.",
         )}
       </p>
-      <Table
+      <Options
         head={head}
         rows={[
           ...(hero
@@ -387,9 +457,38 @@ export function TransitionGuide({
                     "Hide the thumbnail under the expanded view and blend it back near the end of the return. Attach this ref to the image inside the button.",
                     "이미지가 펼쳐지면 썸네일을 숨기고, 돌아오는 마지막 구간에 두 이미지를 부드럽게 겹칩니다. 버튼 안쪽 그림에 ref를 연결하세요.",
                   ),
+                  "hideSource: false",
                 ],
               ]
-            : []),
+            : [
+                [
+                  "fromOpacity",
+                  "0",
+                  t(
+                    "Start with any opacity from 0 to 1 on entry. The exit still ends at zero.",
+                    "등장 시 처음 불투명도를 0~1로 지정합니다. 퇴장 시에는 0까지 사라집니다.",
+                  ),
+                  "fromOpacity: 0.15",
+                ],
+                [
+                  "distance",
+                  "20 px",
+                  t(
+                    "Only for useFadeUp. Use a negative distance to enter from above.",
+                    "useFadeUp 전용입니다. 음수는 위쪽에서 출발합니다.",
+                  ),
+                  "distance: -16",
+                ],
+                [
+                  "fromScale",
+                  "0.92",
+                  t(
+                    "Only for useZoom and useZoomUpDown. Use a positive scale. 0.8 starts at 80% of the final size.",
+                    "useZoom과 useZoomUpDown 전용입니다. 양수를 넣으세요. 0.8은 최종 크기의 80%에서 시작합니다.",
+                  ),
+                  "fromScale: 0.8",
+                ],
+              ]),
           [
             "initial",
             "true",
@@ -397,6 +496,7 @@ export function TransitionGuide({
               "Set false to display content already visible on the server without replaying entry during hydration.",
               "처음부터 서버에 보이는 콘텐츠는 false로 지정하면 하이드레이션 시 등장 효과를 재생하지 않습니다.",
             ),
+            "initial: false",
           ],
           [
             "spring · exitSpring",
@@ -405,6 +505,7 @@ export function TransitionGuide({
               "Stiffness, damping and mass. The exit inherits spring unless overridden. Toggle during motion to reverse it.",
               "강성, 감쇠, 질량입니다. 퇴장은 기본적으로 spring을 따릅니다. 도중에 상태를 바꾸면 움직임이 반전됩니다.",
             ),
+            "spring: { stiffness: 420, damping: 38 },\nexitSpring: { stiffness: 540, damping: 44 }",
           ],
           [
             "motion",
@@ -413,6 +514,7 @@ export function TransitionGuide({
               "Respects reduced motion. Use instant for an immediate transition regardless of preference.",
               "시스템의 동작 줄이기를 따릅니다. instant로 설정하면 항상 즉시 전환합니다.",
             ),
+            'motion: "instant"',
           ],
           [
             "onUpdate · onRest",
@@ -421,6 +523,7 @@ export function TransitionGuide({
               "Receive the progress as a number. A replaced spring does not report a stale completion.",
               "진행률을 숫자로 받습니다. 도중에 교체된 스프링은 완료를 알리지 않습니다.",
             ),
+            "onUpdate: (n) => { latest.current = n },\nonRest: (n) => setVisibleAmount(n)",
           ],
         ]}
       />

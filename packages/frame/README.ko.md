@@ -16,7 +16,7 @@
 npm i srrr-motion
 ```
 
-React와 React DOM은 18.3.1 또는 19.x의 같은 버전으로 맞추세요. 기본 npm 설정에서는 Motion도 함께 설치됩니다. 피어 의존성 자동 설치를 껐다면 `motion`을 별도로 설치하세요. 지원 범위는 12.23 이상 16 미만입니다. 별도 CSS import나 Provider 설정은 필요 없습니다.
+React와 React DOM은 18.3.1 또는 19.x의 같은 버전으로 맞추세요. 기본 npm 설정에서는 Motion도 함께 설치됩니다. 피어 의존성 자동 설치를 껐다면 `motion`을 별도로 설치하세요. 지원 범위는 12.23 이상 16 미만입니다. 단독 컴포넌트는 별도 CSS import나 프로바이더 설정 없이 동작합니다.
 
 **로컬 빌드를 시험할 때는** 앱의 `package.json` 옆에 `srrr-motion.tgz`를 놓고 `npm i ./srrr-motion.tgz`를 실행하세요. 두 방식 모두 import 경로는 같습니다.
 
@@ -72,7 +72,7 @@ Next.js App Router에서는 이 페이지를 서버 컴포넌트로 유지할 �
 
 ## 피드백과 시간 선택
 
-**0.7.0부터** 아래 컴포넌트를 사용할 수 있습니다. 서버 컴포넌트에서는 `trigger`에 버튼 문구를 지정하세요. 여러 화면에서 훅으로 호출할 때는 공통 레이아웃에 [`FeedbackProvider`](https://srrr-motion.vercel.app/ko/feedback-provider)를 한 번 배치하세요. 컴포넌트 이름을 누르면 동작과 코드를 확인할 수 있습니다.
+**아래 기능은 0.7.0부터 사용할 수 있습니다.** 이전 버전을 사용 중이라면 [로컬 패키지 설치 방법](https://srrr-motion.vercel.app/ko/installation#local)을 확인하세요. 서버 컴포넌트에서는 `trigger`에 버튼 문구를 지정하세요. 여러 화면에서 훅으로 호출할 때는 공통 레이아웃에 [`SrrrMotionProvider`](https://srrr-motion.vercel.app/ko/srrr-motion-provider)를 한 번 배치하세요. 컴포넌트 이름을 누르면 동작과 코드를 확인할 수 있습니다.
 
 | 원하는 동작 | 컴포넌트 | 훅 |
 | --- | --- | --- |
@@ -82,25 +82,39 @@ Next.js App Router에서는 이 페이지를 서버 컴포넌트로 유지할 �
 | 입력값과 시간 선택, 폼 검증 | [`Dialog`](https://srrr-motion.vercel.app/ko/dialog) | `useDialog` |
 | 시트 또는 본문에서 시간 선택 | [`TimePicker`](https://srrr-motion.vercel.app/ko/time-picker) · `TimeWheel` | `useTimePicker` |
 
-아래 예제는 시간을 선택한 뒤 확인을 누르면 이 브라우저에 저장합니다. 취소하면 이전 값을 유지합니다. 기기 알람을 등록하거나 서버로 전송하지 않습니다.
+아래 예제는 시간을 선택한 뒤 확인을 누르면 이 브라우저에 저장합니다. 취소하면 기존 시각이 유지됩니다. 저장 후에는 되돌리기로 복원할 수 있습니다. 기기 알람을 등록하거나 서버로 전송하지 않습니다.
 
 ```tsx
 "use client";
 
-import { FeedbackProvider, useFeedback } from "srrr-motion";
+import { SrrrMotionProvider, useFeedback } from "srrr-motion";
 
 function Reminder() {
-  const { pickTime, confirm } = useFeedback();
+  const { pickTime, confirm, snackbar } = useFeedback();
 
   async function edit() {
     const time = await pickTime({ defaultValue: "08:30" });
     if (!time) return;
 
-    await confirm({
+    const previous = localStorage.getItem("reminder");
+    const saved = await confirm({
       title: "이 시간을 저장할까요?",
       description: time,
       onConfirm: () => localStorage.setItem("reminder", time),
       successMessage: "저장했어요",
+    });
+    if (!saved) return;
+
+    snackbar("알림 시각을 저장했어요", {
+      duration: 6000,
+      action: {
+        label: "되돌리기",
+        onClick() {
+          if (localStorage.getItem("reminder") !== time) return;
+          if (previous === null) localStorage.removeItem("reminder");
+          else localStorage.setItem("reminder", previous);
+        },
+      },
     });
   }
 
@@ -109,9 +123,18 @@ function Reminder() {
 
 export default function App() {
   return (
-    <FeedbackProvider lang="ko" theme={{ fontFamily: "inherit" }}>
+    <SrrrMotionProvider
+      lang="ko"
+      sound={{ volume: 0.28 }}
+      haptics
+      theme={{ fontFamily: "inherit", buttonRadius: 999, fieldRadius: 20 }}
+      themes={{
+        confirm: { accent: "#20784e", radius: 32, successSize: 86 },
+        snackbar: { surface: "#18231f", color: "white", radius: 28 },
+      }}
+    >
       <Reminder />
-    </FeedbackProvider>
+    </SrrrMotionProvider>
   );
 }
 ```
@@ -122,9 +145,11 @@ export default function App() {
 
 `Confirm`은 기본으로 하단에 떠 있는 카드입니다. 체크를 누르면 저장을 시작하고, `onConfirm`이 `false`를 반환하거나 오류가 발생하면 다시 시도할 수 있습니다. 배경 조작을 막으려면 `placement="center"` 또는 `placement="bottom"`을 지정하세요.
 
-`FeedbackProvider`에서 공통값을 정하고 개별 컴포넌트에서 바꿀 수 있습니다. `theme={{ radius: 32, buttonRadius: 999, fieldRadius: 20 }}`으로 카드와 버튼, 입력창의 모서리를 조절하세요. Toast는 상태 아이콘 없이 문구만 표시하고, Snackbar의 기본 반경은 28px입니다.
+공통 설정은 `theme`, 한 종류에만 적용할 값은 `themes.confirm`이나 `themes.snackbar`에 넣으세요. 개별 호출에 `theme`를 넣으면 지정한 키만 다시 바뀝니다. 예를 들어 위 설정에서 `snackbar("알림 시각을 저장했어요", { theme: { radius: 18 } })`을 호출하면 진한 배경과 흰 글씨를 유지하고 모서리만 18px로 바뀝니다.
 
-`Toast`, `Snackbar`, `Confirm`에 `status="success"` 또는 `status="error"`를 지정할 때만 효과음이 납니다. 상태를 생략하거나 `info`, `loading`을 쓰면 조용히 표시됩니다. 확인 질문, 폼 제출, 새로고침도 무음입니다. `sound={false}`로 효과음을, `haptics={false}`로 오류 진동을 따로 끌 수 있습니다. iOS Safari는 웹 진동 API를 지원하지 않습니다. 표시 순서, 폼 반환값, 시간 제한과 테마 설정은 [피드백 가이드](https://github.com/ige-dev/srrr-motion/blob/main/packages/frame/GUIDE.ko.md)를 참고하세요.
+[프로바이더 설정과 기본값](https://srrr-motion.vercel.app/ko/srrr-motion-provider#options) · [훅 결과와 취소 처리](https://srrr-motion.vercel.app/ko/srrr-motion-provider#calls) · [테마 속성별 예제](https://srrr-motion.vercel.app/ko/srrr-motion-provider#theme)
+
+`Toast`, `Snackbar`, `Confirm`에 `status="success"` 또는 `status="error"`를 지정할 때만 효과음이 납니다. 토스트는 기본 아이콘 없이 표시됩니다. 상태를 생략하거나 `info`, `loading`을 쓰면 조용히 표시됩니다. 확인 질문, 폼 제출, 새로고침도 무음입니다. `sound={false}`로 효과음을, `haptics={false}`로 오류 진동을 따로 끌 수 있습니다. iOS Safari는 웹 진동 API를 지원하지 않습니다. 표시 순서, 폼 반환값, 시간 제한과 테마 설정은 [피드백 가이드](https://github.com/ige-dev/srrr-motion/blob/main/packages/frame/GUIDE.ko.md)를 참고하세요.
 
 ## 모양과 움직임 바꾸기
 
