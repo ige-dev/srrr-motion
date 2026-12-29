@@ -109,17 +109,11 @@
   position: relative;
   height: 360px;
   cursor: grab;
-  outline-offset: -3px;
   overflow: clip;
 }
 .lab-track:active,
 .flight-grip:active {
   cursor: grabbing !important;
-}
-.lab-track:focus-visible,
-.mail-slide:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -3px;
 }
 .flight-card {
   grid-area: 1/1;
@@ -281,13 +275,6 @@
   place-items: center;
   height: 44px;
   margin: 0 -22px;
-}
-.flight-grip:focus-visible {
-  outline: none;
-}
-html:not([data-pointer]) .flight-grip:focus-visible span {
-  outline: 2px solid #288858;
-  outline-offset: 4px;
 }
 .flight-grip span {
   display: block;
@@ -565,10 +552,6 @@ html:not([data-pointer]) .flight-grip:focus-visible span {
   justify-content: center;
   background: #22794d;
   color: white;
-}
-.mail-action:focus-visible {
-  outline-offset: -5px;
-  outline-color: #fff;
 }
 .sequence-stage {
   display: grid;

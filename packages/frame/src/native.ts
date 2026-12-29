@@ -10,7 +10,12 @@ import {
   type ComponentPropsWithRef,
 } from "react";
 import type { MotionValue } from "motion";
-import { hideDialogBackdrop, mountDialog, useBrowserLayout } from "./browser.js";
+import {
+  hideDialogBackdrop,
+  mountDialog,
+  refreshNotices,
+  useBrowserLayout,
+} from "./browser.js";
 import { useSpringController, type NativeMotionOptions } from "./controller.js";
 import { finite, gestureSettings, snapStops } from "./physics.js";
 import { useDragSurface, type DragProps } from "./pointer.js";
@@ -112,6 +117,7 @@ export function useMotionFrame(options: MotionFrameOptions): MotionFrameControls
       entered.current = true;
       options.onAfterOpen?.();
     }
+    refreshNotices();
     snap.complete();
   }, []);
 

@@ -3,7 +3,7 @@ import { motionValue, type MotionValue } from "motion";
 import { useBrowserLayout, useMotionPreference } from "./browser.js";
 import { animateValue } from "./spring.js";
 import type { Trajectory } from "./trajectory.js";
-import { clamp, finite, springOptions, type Spring } from "./physics.js";
+import { DEFAULT_EXIT_SPRING, clamp, finite, springOptions, type Spring } from "./physics.js";
 
 export type NativeMotionOptions = {
   spring?: Spring;
@@ -77,7 +77,11 @@ export function useSpringController(
       // across a change in the user's motion preference.
       if (latest.current.instant && config.advance) return config.advance(true);
       const exiting = latest.current.open === false && target === 0;
-      const spring = springOptions({ ...latest.current.options.spring, ...config.spring });
+      const base = latest.current.options.spring;
+      const spring =
+        exiting && !base && !config.spring
+          ? DEFAULT_EXIT_SPRING
+          : springOptions({ ...base, ...config.spring });
       const velocity = finite(config.velocity ?? (active.current ? value.getVelocity() : 0));
       stop();
       const complete = () => {

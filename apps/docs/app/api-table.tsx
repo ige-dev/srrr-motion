@@ -189,10 +189,10 @@ export function Reference({ lang }: { lang: Language }) {
           [
             "exitSpring",
             "Spring",
-            "spring",
+            "620 / 44 / 1",
             t(
-              "Override spring properties on dismissal.",
-              "닫을 때 스프링 속성을 덮어씁니다.",
+              "With no spring props, panels close faster than they open. An explicit spring applies both ways. Partial exitSpring values override the base spring.",
+              "기본 패널은 열릴 때보다 빠르게 닫힙니다. spring을 지정하면 양쪽에 적용됩니다. exitSpring은 기본 스프링에서 지정한 속성만 바꿉니다.",
             ),
           ],
           [
@@ -506,6 +506,38 @@ export function Reference({ lang }: { lang: Language }) {
         <li>
           <Link href={href(lang, "core-api")}>srrr-motion/core</Link> ·{" "}
           {t("Functions, units and TypeScript types", "함수와 단위, TypeScript 타입")}
+        </li>
+      </ul>
+      <h2>{t("Feedback and time selection", "피드백과 시간 선택")}</h2>
+      <p>
+        {t(
+          "Import these components and hooks from srrr-motion. The provider is optional when you use components directly.",
+          "컴포넌트와 훅은 srrr-motion에서 가져오세요. 컴포넌트만 사용한다면 프로바이더를 생략할 수 있습니다.",
+        )}
+      </p>
+      <ul>
+        <li>
+          <Link href={href(lang, "feedback-provider")}>FeedbackProvider · useFeedback</Link>
+        </li>
+        <li>
+          <Link href={href(lang, "toast")}>Toast · useToast</Link> ·{" "}
+          {t("Brief updates", "상단 알림")}
+        </li>
+        <li>
+          <Link href={href(lang, "snackbar")}>Snackbar · useSnackbar</Link> ·{" "}
+          {t("Actions and undo", "동작 버튼과 실행 취소")}
+        </li>
+        <li>
+          <Link href={href(lang, "confirm")}>
+            Confirm · useConfirm · playFeedback · playFeedbackSound
+          </Link>
+        </li>
+        <li>
+          <Link href={href(lang, "dialog")}>Dialog · useDialog</Link> ·{" "}
+          {t("Time fields and validation", "시간 선택과 폼 검증")}
+        </li>
+        <li>
+          <Link href={href(lang, "time-picker")}>TimePicker · TimeWheel · useTimePicker</Link>
         </li>
       </ul>
       <h2>{t("Events and controls", "이벤트와 내부 컨트롤")}</h2>

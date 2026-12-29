@@ -1,4 +1,6 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useContext, useRef, useState } from "react";
+import { FeedbackSettings } from "./feedback-theme.js";
+import { vibrateOnError, type FeedbackHaptics } from "./haptics.js";
 import { useBrowserLayout } from "./browser.js";
 import { useNativeMotion } from "./controller.js";
 import { atScrollStart } from "./drag.js";
@@ -7,6 +9,7 @@ import { resistedPosition, type Spring } from "./physics.js";
 
 export type RefreshState = "idle" | "pulling" | "ready" | "refreshing" | "error";
 export type RefreshOptions = {
+  haptics?: FeedbackHaptics;
   onRefresh: (signal: AbortSignal) => void | Promise<void>;
   onError?: (error: unknown) => void;
   /** Distance to arm in CSS pixels. */
@@ -18,6 +21,8 @@ export type RefreshOptions = {
 };
 
 export function usePullToRefresh(options: RefreshOptions) {
+  const defaults = useContext(FeedbackSettings);
+  const haptics = options.haptics ?? defaults?.haptics;
   const { threshold = 80, disabled = false, spring, motion, onUpdate } = options;
   if (!Number.isFinite(threshold) || threshold <= 0)
     throw new RangeError("Use a positive finite refresh threshold.");
@@ -26,9 +31,9 @@ export function usePullToRefresh(options: RefreshOptions) {
   const [state, setState] = useState<RefreshState>("idle");
   const phase = useRef<RefreshState>("idle");
   const request = useRef<AbortController | null>(null);
-  const latest = useRef(options);
+  const latest = useRef({ ...options, haptics });
   useBrowserLayout(() => {
-    latest.current = options;
+    latest.current = { ...options, haptics };
   });
   const { value: progress, start, jump } = useNativeMotion(0, { motion, spring, onUpdate });
 
@@ -47,10 +52,12 @@ export function usePullToRefresh(options: RefreshOptions) {
     start(1);
     try {
       await latest.current.onRefresh(controller.signal);
-      if (!controller.signal.aborted) transition("idle");
+      if (controller.signal.aborted) return;
+      transition("idle");
     } catch (error) {
       if (!controller.signal.aborted) {
         transition("error");
+        vibrateOnError(latest.current.haptics);
         latest.current.onError?.(error);
       }
     } finally {

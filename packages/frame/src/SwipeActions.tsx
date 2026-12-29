@@ -1,6 +1,6 @@
 "use client";
 
-import { surfaceStyle } from "./appearance.js";
+import { controlStyle, surfaceStyle } from "./appearance.js";
 import type { SurfaceTheme } from "./types.js";
 
 import { useId, useRef, useState, type ReactNode } from "react";
@@ -141,7 +141,7 @@ export function SwipeActions({
             flex: "none",
             order: right ? 1 : -1,
             cursor: disabled ? "default" : "pointer",
-            outlineOffset: -3,
+            ...controlStyle,
           }}
         >
           {trigger ?? <span aria-hidden="true">•••</span>}

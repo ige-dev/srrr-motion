@@ -1,0 +1,220 @@
+[data-sf-prompt] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  font-size: 1rem;
+}
+[data-sf-title] {
+  margin: 0;
+  font: inherit;
+  font-size: 1.25em;
+  font-weight: 680;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+[data-sf-description] {
+  color: var(--sf-muted, inherit);
+  font-size: 0.9375em;
+  white-space: pre-line;
+}
+[data-sf-icon] {
+  display: grid;
+  place-items: center;
+  margin: 4px auto 6px;
+}
+[data-sf-icon] [data-sf-mark] {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--sf-subtle, rgb(125 125 135 / 12%));
+  background: color-mix(in srgb, currentColor 11%, transparent);
+  animation: var(--sf-animation, sf-appear 0.32s cubic-bezier(0.2, 0.9, 0.25, 1.25));
+}
+[data-sf-icon] svg {
+  width: 30px;
+  height: 30px;
+}
+[data-sf-fields] {
+  margin: 4px 0 0;
+  text-align: start;
+}
+[data-sf-fields] fieldset {
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+[data-sf-fields] label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 550;
+}
+[data-sf-fields]
+  :where(
+    input:not(
+      [type="checkbox"],
+      [type="radio"],
+      [type="range"],
+      [type="hidden"],
+      [type="color"],
+      [type="submit"],
+      [type="reset"],
+      [type="button"]
+    ),
+    textarea,
+    select
+  ) {
+  box-sizing: border-box;
+  font: inherit;
+  font-size: max(16px, 1rem);
+  font-weight: 400;
+  color: inherit;
+  background: var(--sf-subtle, rgb(125 125 135 / 10%));
+  border: 1px solid var(--vf-divider, rgb(125 125 135 / 24%));
+  border-radius: var(--sf-field-radius, 20px);
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 12px;
+}
+[data-sf-prompt="success"] [data-sf-title],
+[data-sf-error] {
+  animation: var(--sf-animation, sf-reveal 0.18s ease-out);
+}
+[data-sf-error] {
+  color: var(--sf-danger, #bc343f);
+  font-size: 0.9em;
+  text-wrap: pretty;
+}
+[data-sf-actions] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vf-action-gap, 10px);
+}
+[data-sf-actions] button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  border-radius: var(--sf-button-radius, 999px);
+  flex: 1 1 7em;
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 12px;
+  font: inherit;
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.3;
+  text-align: center;
+  overflow-wrap: anywhere;
+  background: var(--sf-subtle, rgb(125 125 135 / 12%));
+  color: inherit;
+}
+[data-sf-actions] [data-sf-primary] {
+  background: var(--sf-accent, #20784e);
+  color: var(--sf-on-accent, white);
+}
+[data-sf-actions] [data-sf-primary="danger"] {
+  background: var(--sf-danger, #bc343f);
+  color: var(--sf-on-danger, white);
+}
+[data-sf-actions] button:disabled {
+  opacity: 0.64;
+  cursor: default;
+}
+
+/* A landscape keyboard may leave only one line of editing space. Use the
+   actual panel dimensions, including on iOS where media queries may still
+   describe the full screen. Older engines retain Frame's scrollable stack. */
+@supports (container-type: size) {
+  [data-vf-compact]
+    > [data-vf-panel]:has(
+      > [data-vf-stack] > [data-vf-body] > [data-sf-prompt] > [data-sf-fields]
+    ) {
+    container: sf-editor / size;
+    height: 100%;
+  }
+}
+@container sf-editor (min-width: 320px) and (max-height: 176px) {
+  [data-vf-stack]:has(> [data-vf-body] > [data-sf-prompt] > [data-sf-fields]) {
+    flex: 1 1 auto;
+    flex-direction: row;
+    overflow: clip;
+  }
+  [data-vf-stack] > [data-vf-handle] {
+    position: absolute;
+    visibility: hidden;
+  }
+  [data-vf-stack] > [data-vf-body] {
+    min-width: 0;
+    flex: 1;
+    max-height: none;
+    padding: 8px 14px;
+  }
+  [data-sf-prompt] > :is([data-sf-icon], [data-sf-title]) {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  [data-sf-fields] {
+    margin: 0;
+  }
+  [data-vf-stack] > [data-vf-footer] {
+    --sf-footer-padding: 4px 12px 4px 0;
+    box-sizing: border-box;
+    width: min(32%, 134px);
+    display: flex;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  [data-sf-actions] {
+    gap: 5px;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    width: 100%;
+    margin-block: auto;
+  }
+  [data-sf-actions] button {
+    flex: none;
+    min-height: 44px;
+    padding: 5px 8px;
+  }
+}
+[data-sf-announcement] {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+@keyframes sf-appear {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+@keyframes sf-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-sf-icon] [data-sf-mark],
+  [data-sf-prompt="success"] [data-sf-title],
+  [data-sf-error] {
+    animation: none;
+  }
+}

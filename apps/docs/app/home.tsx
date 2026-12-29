@@ -10,6 +10,9 @@ import {
   ListOrdered,
   ChartSpline,
   PanelsTopLeft,
+  BellRing,
+  CircleCheck,
+  AlarmClock,
 } from "lucide-react";
 import { BottomSheet, FrameClose } from "srrr-motion";
 import { Intro, Pager } from "./intro";
@@ -149,6 +152,36 @@ export default function Home({ lang }: { lang: Language }) {
               {t(
                 "Try row actions, pull to refresh and spring-driven selection.",
                 "행 밀기, 당겨서 새로고침, 선택 표시를 체험하세요.",
+              )}
+            </span>
+          </Link>
+          <Link href={href(lang, "feedback-provider")}>
+            <BellRing size={22} />
+            <strong>{t("Feedback", "피드백")}</strong>
+            <span>
+              {t(
+                "Chain a question, a time and an Undo action in one example.",
+                "한 예제에서 시간 선택과 확인, 실행 취소를 이어 봅니다.",
+              )}
+            </span>
+          </Link>
+          <Link href={href(lang, "confirm")}>
+            <CircleCheck size={22} />
+            <strong>Confirm</strong>
+            <span>
+              {t(
+                "Listen to success and error cues and retry a failed save.",
+                "성공음과 실패음을 듣고 저장 실패 후 다시 시도해 보세요.",
+              )}
+            </span>
+          </Link>
+          <Link href={href(lang, "time-picker")}>
+            <AlarmClock size={22} />
+            <strong>TimePicker</strong>
+            <span>
+              {t(
+                "Spin the hour and minute wheels or change the interval.",
+                "시와 분을 움직이고 휠의 시간 간격을 바꿔 보세요.",
               )}
             </span>
           </Link>

@@ -1,0 +1,70 @@
+[data-sf-mark] {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  color: var(--sf-accent, #20784e);
+}
+[data-sf-mark="success"] {
+  color: var(--sf-success, #20784e);
+}
+[data-sf-mark="error"],
+[data-sf-mark="danger"] {
+  color: var(--sf-danger, #bc343f);
+}
+[data-sf-mark="loading"] {
+  color: inherit;
+}
+[data-sf-mark="loading"] svg {
+  animation: var(--sf-animation, sf-spin 0.85s linear infinite);
+  width: 1.25em;
+  height: 1.25em;
+}
+[data-sf-mark] :is(path, circle)[pathLength] {
+  stroke-dasharray: 1;
+  animation: var(--sf-animation, sf-stroke 0.3s ease-out both);
+}
+[data-sf-notice] button,
+[data-sf-actions] button {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: var(--sf-animation, transform 0.15s ease, opacity 0.15s ease);
+}
+:is([data-sf-actions], [data-sf-notice]) button:active:enabled {
+  transform: scale(0.97);
+  opacity: 0.82;
+}
+@media not (forced-colors: active) {
+  :is([data-sf-actions], [data-sf-notice]) button:focus {
+    outline: none;
+  }
+}
+@keyframes sf-stroke {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes sf-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-sf-mark] :is(svg, path, circle) {
+    animation: none;
+  }
+  :is([data-sf-actions], [data-sf-notice]) button {
+    transition: none;
+  }
+  :is([data-sf-actions], [data-sf-notice]) button:active:enabled {
+    transform: none;
+  }
+}
+@media (forced-colors: active) {
+  :is([data-sf-actions], [data-sf-notice]) button {
+    border: 1px solid ButtonText;
+  }
+}

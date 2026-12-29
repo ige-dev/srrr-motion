@@ -17,7 +17,11 @@ test("a tap reorder keeps focus without leaving a ring after the drop", async ({
   await page.keyboard.press("Shift+Tab");
   await expect(first).toBeFocused();
   await page.keyboard.press("Space");
-  await expect(first).toHaveCSS("outline-style", "solid");
+  await expect(first).toHaveCSS("outline-style", "none");
+  await first.press("ArrowDown");
+  await expect(first).toBeFocused();
+  await expect(first).toHaveCSS("outline-style", "none");
+  await first.press("Escape");
   expect(errors).toEqual([]);
 });
 const lift = (page: Page, n: number) =>

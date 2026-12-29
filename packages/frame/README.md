@@ -1,4 +1,4 @@
-# [<img src="https://raw.githubusercontent.com/ige-dev/srrr-motion/main/packages/frame/brand/srrr.svg" width="180" height="48" alt="srrr-motion">](https://srrr-motion.vercel.app/)
+# [<img src="https://cdn.jsdelivr.net/npm/srrr-motion@0.7.0/brand/srrr-npm.svg" width="200" height="60" alt="srrr-motion">](https://srrr-motion.vercel.app/)
 
 [Documentation](https://srrr-motion.vercel.app/) · [Playground](https://srrr-motion.vercel.app/playground) · [API reference](https://srrr-motion.vercel.app/api) · [한국어](https://github.com/ige-dev/srrr-motion/blob/main/README.ko.md) · [Issues](https://github.com/ige-dev/srrr-motion/issues)
 
@@ -70,6 +70,62 @@ In the Next.js App Router, this page stays a Server Component. srrr handles gest
 | A draggable carousel or a surface with momentum | `useSnapMotion` or `usePanMotion`                   |
 | A custom renderer or a server-side calculation  | `createSpring`, `createInertia` and `releaseTarget` |
 
+## Feedback and time selection
+
+**New in 0.7.0.** Set `trigger` to a button label to use a component directly from a server page. To call the hooks from different screens, wrap their shared layout in [`FeedbackProvider`](https://srrr-motion.vercel.app/feedback-provider) once. Select a component below for its live demo and code.
+
+| Interaction | Component | Hook |
+| --- | --- | --- |
+| Text-only message at the top | [`Toast`](https://srrr-motion.vercel.app/toast) | `useToast` |
+| Bottom message with an Undo button | [`Snackbar`](https://srrr-motion.vercel.app/snackbar) | `useSnackbar` |
+| Floating question, retry or success check | [`Confirm`](https://srrr-motion.vercel.app/confirm) | `useConfirm` |
+| Validate text and time fields | [`Dialog`](https://srrr-motion.vercel.app/dialog) | `useDialog` |
+| Choose a time in a sheet or inline | [`TimePicker`](https://srrr-motion.vercel.app/time-picker) · `TimeWheel` | `useTimePicker` |
+
+This example saves a time in this browser after you confirm. Cancelling keeps the previous value. It does not schedule a device alarm or send data to a server.
+
+```tsx
+"use client";
+
+import { FeedbackProvider, useFeedback } from "srrr-motion";
+
+function Reminder() {
+  const { pickTime, confirm } = useFeedback();
+
+  async function edit() {
+    const time = await pickTime({ defaultValue: "08:30" });
+    if (!time) return;
+
+    await confirm({
+      title: "Save this time?",
+      description: time,
+      onConfirm: () => localStorage.setItem("reminder", time),
+      successMessage: "Time saved",
+    });
+  }
+
+  return <button onClick={edit}>Set a reminder</button>;
+}
+
+export default function App() {
+  return (
+    <FeedbackProvider lang="en" theme={{ fontFamily: "inherit" }}>
+      <Reminder />
+    </FeedbackProvider>
+  );
+}
+```
+
+The time wheel offers every minute from `00:00` to `23:59`. Pass `hourCycle={12}` for AM/PM. Add `time` to a `Dialog` to include the same wheel. Read the submitted value with `form?.get("time")`. Both displays return `HH:mm`. Use `theme.selection` to change the selected row from its default `#eee`.
+
+`pickTime()` returns an `HH:mm` string on Done and `null` on cancel. An inline `TimeWheel` applies the new value as you scroll.
+
+`Confirm` floats above the bottom edge by default. Tap the check to save. Return `false` or throw from `onConfirm` to offer a retry. Use `placement="center"` or `placement="bottom"` to block interaction with the page.
+
+Set shared options on `FeedbackProvider` and override individual components as needed. Use `theme={{ radius: 32, buttonRadius: 999, fieldRadius: 20 }}` to style the card, actions and fields. A Toast has no built-in status icon. A Snackbar has a 28 px radius and room for an action.
+
+Only `Toast`, `Snackbar` and `Confirm` play a sound when you explicitly set `status="success"` or `status="error"`. Messages without a status, `info`, `loading`, confirmation questions, forms and refreshes stay silent. Use `sound={false}` to mute result sounds and `haptics={false}` to disable error vibration separately. Safari on iOS has no web vibration API. See the [feedback guide](https://github.com/ige-dev/srrr-motion/blob/main/packages/frame/GUIDE.md) for queues, form values, clock limits and themes.
+
 ## Tune the look and feel
 
 Start with `theme`. Set `headerPadding`, `bodyPadding` and `footerPadding` separately. The bottom sheet handle defaults to `#ccc`. Change it with `theme.handleColor` and adjust its size with `handleLength` and `handleThickness`. Use `styles` or `classNames` only for additional overrides.
@@ -101,6 +157,8 @@ export default function Places() {
 - Click or tap the backdrop to close a `Modal`, `BottomSheet` or `Drawer` by default. Set `closeOnBackdrop={false}` to keep it open and still allow Escape.
 - Scrollbars use a neutral system color. Preset panels use a black overlay at 40% opacity. Change them independently with `theme.scrollbarColor` and `theme.backdrop`. `MotionFrame` keeps the native backdrop unless you set `theme.backdrop`.
 - SimpleBar loads when content overflows. Use `scrollbar="native"` to keep the browser scrollbar. Keyboard controls and the system’s reduced-motion setting are supported.
+
+When you dismiss a sheet or drawer, the backdrop starts fading with the panel. Use `exitSpring={{ stiffness: 480, damping: 40 }}` to tune just the exit. Let the panel finish closing before replacing the page.
 
 ## Close before following a link
 
@@ -165,7 +223,7 @@ Forms wait for a tap or Tab by default. Use `initialFocus="input"` for a search 
 
 The panels follow the visible viewport and any keyboard rectangle the browser reports. Keep the browser’s keyboard policy and avoid a second bottom offset. In a custom renderer, pass `screenWidth: window.screen.width` to `resolveKeyboardViewport` along with the keyboard rectangle to account for a screen cutout in landscape.
 
-On a phone, open the [keyboard demo](https://srrr-motion.vercel.app/keyboard#device) and tap a reply or address field. Close the panel to check peak shift, panel dip and minimum gap. Expand **Keyboard movement details** to compare the measured article and header coordinates with the estimated on-screen movement. A short flash may fall between frames. Check a screen recording as well. Closing by touch leaves the trigger ready for Tab navigation with a visible keyboard focus indicator.
+On a phone, open the [keyboard demo](https://srrr-motion.vercel.app/keyboard#device) and tap a reply or address field. Close the panel to check peak shift, panel dip and minimum gap. Expand **Keyboard movement details** to compare the measured article and header coordinates with the estimated on-screen movement. A short flash may fall between frames. Check a screen recording as well. Closing restores focus to the trigger. Tab and arrow keys work without a default focus outline.
 
 For the full implementation, see the [keyboard guide](https://srrr-motion.vercel.app/keyboard).
 

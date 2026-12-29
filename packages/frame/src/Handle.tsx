@@ -1,5 +1,6 @@
 import { sliderProps } from "./stops.js";
 import { useFrame } from "./context.js";
+import { controlStyle } from "./appearance.js";
 
 import type { FrameStyles, FrameClassNames, HandleOptions } from "./types.js";
 
@@ -27,7 +28,7 @@ export function Handle({
       type="button"
       data-vf-grip=""
       data-vf-handle={overlay ? "overlay" : "inline"}
-      style={styles.handle}
+      style={{ ...controlStyle, ...styles.handle }}
       className={classNames.handle}
       aria-label={label ?? (multiple ? "Resize sheet" : "Close")}
       {...(multiple && sliderProps("y", points.length, index, snapTo))}

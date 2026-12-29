@@ -1,5 +1,11 @@
 import type { FrameProps, FrameStyle, ScrollTheme } from "./types.js";
 
+// Standalone controls can render before any panel stylesheet is mounted.
+export const controlStyle = {
+  outline: "none",
+  WebkitTapHighlightColor: "transparent",
+} as const;
+
 const length = (value: string | number | undefined) =>
   typeof value === "number" ? pixels(value) : value;
 

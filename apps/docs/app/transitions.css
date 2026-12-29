@@ -17,11 +17,6 @@
   width: 100%;
   font-size: 16px;
 }
-.transition-select select:focus-visible,
-.delivery-form :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
 .kb-demo .widget-stage,
 .effect-example .widget-stage {
   padding: 30px clamp(14px, 3vw, 32px);
@@ -181,10 +176,6 @@
 .reply-compose input::placeholder {
   color: var(--muted);
   opacity: 1;
-}
-.reply-compose input:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: -1px;
 }
 .reply-compose button {
   display: grid;

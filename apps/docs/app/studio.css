@@ -20,11 +20,6 @@
   opacity: 0;
   cursor: pointer;
 }
-.language:focus-within {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-  border-radius: 5px;
-}
 .language:hover,
 .studio-link:hover {
   color: var(--accent);
@@ -178,10 +173,17 @@
   height: 24px;
   border: 1px solid #8080903d;
   border-radius: 50%;
-  outline-offset: 3px;
 }
-.theme-options button[aria-pressed="true"] {
-  outline: 2px solid var(--accent);
+.theme-options button[aria-pressed="true"]::after {
+  content: "";
+  display: block;
+  width: 9px;
+  height: 5px;
+  margin: -2px auto 0;
+  border: solid white;
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg);
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 70%));
 }
 .color-options {
   gap: 6px;

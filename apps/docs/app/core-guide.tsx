@@ -377,6 +377,28 @@ const reordered = moveItem(["A", "B", "C"], 0, 2);`}
           ],
         ]}
       />
+      <h2>{t("Local times", "시간 선택")}</h2>
+      <Table
+        head={["API", t("Returns", "반환값"), t("How it works", "사용법")]}
+        rows={[
+          [
+            "createTimeSlots(options?)",
+            "TimeSlot[]",
+            t(
+              "Build selectable hours and minutes from inclusive min and max, step and minuteOptions. Empty schedules throw RangeError.",
+              "min, max 경계와 step, minuteOptions로 가능한 시와 분을 만듭니다. 결과가 비면 RangeError가 발생합니다.",
+            ),
+          ],
+          [
+            "nearestTime(value, slots)",
+            "string",
+            t(
+              "Find the closest valid HH:mm on a 24-hour clock. A tie chooses the earlier value.",
+              "24시간제 HH:mm에서 가장 가까운 값을 찾습니다. 거리가 같으면 더 이른 시각을 선택합니다.",
+            ),
+          ],
+        ]}
+      />
       <h2>TypeScript</h2>
       <p>
         {t(
@@ -390,7 +412,7 @@ const reordered = moveItem(["A", "B", "C"], 0, 2);`}
   Gesture, GestureSettings, InertiaOptions, ItemBounds,
   HeroBox, FadeEffect, FadeUpEffect, ZoomEffect, KeyboardViewport,
   MotionKeyframe, MotionPath, MotionPose, MotionProfile,
-  MotionSample, PosePoint, Spring, SpringOptions, Trajectory
+  MotionSample, PosePoint, Spring, SpringOptions, TimeConstraints, TimeSlot, Trajectory
 } from "srrr-motion/core";`}
       />
     </>

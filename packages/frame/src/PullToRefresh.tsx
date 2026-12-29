@@ -1,6 +1,6 @@
 "use client";
 
-import { surfaceStyle } from "./appearance.js";
+import { controlStyle, surfaceStyle } from "./appearance.js";
 import { useRef } from "react";
 import { useBrowserLayout, useMotionPreference } from "./browser.js";
 import { usePullToRefresh, type RefreshOptions } from "./refresh.js";
@@ -102,7 +102,7 @@ export function PullToRefresh({
           color: theme?.accent ?? "inherit",
           font: "inherit",
           cursor: busy ? "progress" : "pointer",
-          outlineOffset: -3,
+          ...controlStyle,
         }}
       >
         <svg

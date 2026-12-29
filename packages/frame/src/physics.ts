@@ -11,6 +11,10 @@ export function finite(value: number) {
 }
 
 export const DEFAULT_SPRING = { stiffness: 380, damping: 36, mass: 1 } as const;
+// Dismissals hand control back to the page or the next queued notice.
+// Cross zero sooner without cutting the spring off at a visible position.
+export const DEFAULT_EXIT_SPRING = { stiffness: 620, damping: 44, mass: 1 } as const;
+
 export function clamp(value: number, min: number, max: number) {
   if (finite(min) > finite(max))
     throw new RangeError("The minimum cannot exceed the maximum.");

@@ -3,9 +3,7 @@ import { hydrate } from "./hydrate";
 
 test.use({ hasTouch: true });
 
-test("a pointer return keeps the trigger focused, including with app-supplied focus styles", async ({
-  page,
-}) => {
+test("triggers keep focus without outlines after touch, Tab or Escape", async ({ page }) => {
   const errors = await hydrate(page, "keyboardFixture");
   await page.addStyleTag({ content: "button:focus-visible{outline:3px solid green}" });
   for (const kind of ["Default", "Drawer", "Modal", "Custom"]) {
@@ -22,8 +20,8 @@ test("a pointer return keeps the trigger focused, including with app-supplied fo
       await page.keyboard.press("Tab");
       await page.keyboard.press("Shift+Tab");
       await expect(trigger).toBeFocused();
-      await expect(trigger).toHaveCSS("outline-style", "solid");
-      expect(await trigger.evaluate((el) => el.style.outlineStyle)).toBe("");
+      await expect(trigger).toHaveCSS("outline-style", "none");
+      await expect(trigger).toHaveAttribute("aria-expanded", "false");
     }
     if (kind === "Drawer") {
       await trigger.tap();
@@ -32,10 +30,28 @@ test("a pointer return keeps the trigger focused, including with app-supplied fo
       await expect(trigger).toHaveCSS("outline-style", "none");
     }
     await trigger.press("Enter");
+    const dialog = page.getByRole("dialog");
+    if (kind === "Default") {
+      const slider = dialog.getByRole("slider");
+      await slider.press("ArrowUp");
+      await expect(slider).toBeFocused();
+      await expect(slider).toHaveCSS("outline-style", "none");
+    }
+    const close = dialog.getByText("Close", { exact: true });
+    await close.focus();
+    await expect(close).toBeFocused();
+    await expect(close).toHaveCSS("outline-style", "none");
     await page.keyboard.press("Escape");
     await expect(trigger).toBeFocused();
-    await expect(trigger).toHaveCSS("outline-style", "solid");
+    await expect(trigger).toHaveCSS("outline-style", "none");
   }
+  // The defaults belong to the components, never every button in the host app.
+  const external = await page.evaluateHandle(() =>
+    document.body.appendChild(document.createElement("button")),
+  );
+  await external.focus();
+  await page.keyboard.press("ArrowRight");
+  expect(await external.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("solid");
   expect(errors).toEqual([]);
 });
 
@@ -229,10 +245,13 @@ async function measureTextKeyboard(page: Page, bottomInset = 0) {
       el.style.setProperty("--vf-bottom-safe", px + "px");
     }, bottomInset);
   const resize = (height: number) =>
-    page.evaluate(async (value) => {
+    layer.evaluate(async (el, value) => {
       Object.defineProperty(visualViewport!, "height", { value, configurable: true });
       visualViewport!.dispatchEvent(new Event("resize"));
       await new Promise(requestAnimationFrame);
+      // Read in this frame. A second browser round trip can outlive the
+      // short grace period for the system navigation bar.
+      return el.clientHeight;
     }, height);
   // No keyboard size is assumed until the browser reports an actual resize.
   await field.tap();
@@ -323,8 +342,7 @@ test("separate keyboard and navigation bar reports keep a raised field steady", 
   await field.tap();
   await expect(layer).toHaveCSS("height", "460px");
   // Android may include the old navigation space in its first report.
-  await resize(484);
-  expect(await layer.evaluate((el) => el.clientHeight)).toBe(460);
+  expect(await resize(484)).toBe(460);
   await resize(460);
   await expect(layer).toHaveCSS("height", "460px");
   expect(await layer.evaluate((el) => getComputedStyle(el, "::after").top)).toBe("460px");

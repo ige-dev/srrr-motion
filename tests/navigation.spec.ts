@@ -30,28 +30,43 @@ for (const kind of ["Drawer", "BottomSheet", "Modal", "MotionFrame", "Raw"]) {
       const dialog = await open(page, kind);
       const link = dialog.getByRole("link", { name: "Profile" });
       await link.focus();
-      await link.press("Enter");
-      if (kind !== "Raw") {
-        const moving = await page.evaluate(async () => {
-          const dialog = document.querySelector("dialog[open]")!;
-          const panel = dialog.querySelector("[data-vf-panel],[data-vf-surface]")!;
-          const poses = new Set<string>();
-          while (dialog.isConnected && poses.size < 3) {
+      // Observe inside the page from the click onward. A driver round trip
+      // can outlive a short exit, especially on a busy mobile browser.
+      const frames = await link.evaluateHandle((link) => {
+        const dialog = link.closest("dialog")!;
+        const panel = dialog.querySelector("[data-vf-panel],[data-vf-surface]");
+        const samples: {
+          pose: string;
+          state: string | null;
+          hash: string;
+          overflow: string;
+        }[] = [];
+        if (panel) {
+          const sample = () => {
+            if (!dialog.isConnected) return;
             const style = getComputedStyle(panel);
-            poses.add(style.opacity + style.transform);
-            await new Promise(requestAnimationFrame);
-          }
-          return [
-            poses.size,
-            dialog.getAttribute("data-state"),
-            location.hash,
-            document.documentElement.style.overflow,
-          ];
-        });
-        expect(moving).toEqual([3, "closing", "", "hidden"]);
-      }
+            samples.push({
+              pose: style.opacity + style.transform,
+              state: dialog.getAttribute("data-state"),
+              hash: location.hash,
+              overflow: document.documentElement.style.overflow,
+            });
+            requestAnimationFrame(sample);
+          };
+          link.addEventListener("click", () => requestAnimationFrame(sample), { once: true });
+        }
+        return samples;
+      });
+      await link.press("Enter");
       await expect(page).toHaveURL(/#arrived$/);
       await expect(dialog).toHaveCount(0);
+      if (kind !== "Raw") {
+        const samples = await frames.jsonValue();
+        expect(new Set(samples.map(({ pose }) => pose)).size).toBeGreaterThanOrEqual(3);
+        for (const { state, hash, overflow } of samples)
+          expect([state, hash, overflow]).toEqual(["closing", "", "hidden"]);
+      }
+      await frames.dispose();
       await expect
         .poll(() => changes(page))
         .toEqual(
@@ -61,6 +76,77 @@ for (const kind of ["Drawer", "BottomSheet", "Modal", "MotionFrame", "Raw"]) {
     },
   );
 }
+
+for (const kind of ["Drawer", "BottomSheet"]) {
+  test(
+    kind + " fades its backdrop with the panel from the first moving frame",
+    async ({ page }) => {
+      const errors = await setup(page);
+      const dialog = await open(page, kind);
+      const samples = await dialog.evaluate(async (node) => {
+        const backdrop = node.querySelector<HTMLElement>("[data-vf-backdrop]")!;
+        const panel = node.querySelector<HTMLElement>("[data-vf-panel]")!;
+        const frames = [];
+        const start = panel.getBoundingClientRect();
+        const close = Array.from(node.querySelectorAll("button")).find(
+          (button) => button.textContent === "Close",
+        );
+        close!.click();
+        while (node.isConnected && frames.length < 120) {
+          const rect = panel.getBoundingClientRect();
+          const travel = Math.max(
+            Math.abs(rect.left - start.left) / start.width,
+            Math.abs(rect.top - start.top) / start.height,
+          );
+          frames.push({ travel, opacity: Number(backdrop.style.opacity) });
+          await new Promise(requestAnimationFrame);
+        }
+        return frames;
+      });
+      const moving = samples.filter(({ travel }) => travel > 0.001 && travel < 0.999);
+      expect(moving.length).toBeGreaterThan(1);
+      for (const { travel, opacity } of moving) {
+        expect(opacity).toBeLessThan(1);
+        expect(Math.abs(1 - travel - opacity)).toBeLessThan(0.015);
+      }
+      await expect(dialog).toHaveCount(0);
+      expect(errors).toEqual([]);
+    },
+  );
+}
+
+test("a delayed first paint still shows the exit, while a suspended tab can finish", async ({
+  page,
+}) => {
+  const time = new Date("2026-01-01T12:00:00Z");
+  await page.clock.install({ time });
+  const errors = await setup(page);
+  const dialog = await open(page, "Modal");
+  await page.clock.pauseAt(new Date(time.getTime() + 30000));
+  await dialog
+    .getByRole("link", { name: "Profile" })
+    .evaluate((link: HTMLElement) => link.click());
+  await expect(dialog).toHaveAttribute("data-state", "closing");
+  // Only a single animation frame runs across this simulated main-thread stall.
+  await page.clock.fastForward(300);
+  const opacity = await page.evaluate(() => {
+    const panel = document.querySelector("dialog[open] [data-vf-panel]");
+    return panel ? Number(getComputedStyle(panel).opacity) : 0;
+  });
+  expect(opacity).toBeGreaterThan(0.5);
+  expect(opacity).toBeLessThan(1);
+  expect(new URL(page.url()).hash).toBe("");
+  await page.clock.runFor(112);
+  await expect(page).toHaveURL(/#arrived$/);
+  await expect(dialog).toHaveCount(0);
+  await trigger(page, "Drawer").evaluate((button: HTMLElement) => button.click());
+  await page.clock.runFor(1000);
+  const drawer = page.getByRole("dialog", { name: "Drawer" });
+  await drawer.getByText("Close").evaluate((button: HTMLElement) => button.click());
+  await page.clock.fastForward(5000);
+  await expect(drawer).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
 
 test("a document navigation runs after unlocking, with the full destination", async ({
   page,

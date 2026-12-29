@@ -8,7 +8,9 @@ const output = execFileSync(
   [process.env.npm_execpath, "pack", "-w", manifest.name, "--json"],
   { encoding: "utf8" },
 );
-const [pack] = JSON.parse(output);
+const reports = JSON.parse(output);
+// npm 12 keys the report by workspace name. Earlier versions return a list.
+const pack = reports[manifest.name] ?? reports[0] ?? reports;
 const files = new Set(pack.files.map(({ path }) => path));
 const required = [
   "package.json",
@@ -17,6 +19,7 @@ const required = [
   "GUIDE.md",
   "GUIDE.ko.md",
   "brand/srrr.svg",
+  "brand/srrr-npm.svg",
   ...Object.values(manifest.exports).flatMap((entry) =>
     Object.values(entry).map((path) => path.slice(2)),
   ),

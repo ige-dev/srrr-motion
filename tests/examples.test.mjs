@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import ts from "typescript";
 import { advancedSamples, labSample } from "../apps/docs/app/motion-samples.ts";
 import { widgetSamples } from "../apps/docs/app/widget-samples.ts";
+import { feedbackSamples } from "../apps/docs/app/feedback-samples.ts";
 import {
   transitionSamples,
   replySample,
@@ -33,6 +34,7 @@ test("all TSX examples compile against the local package exports", () => {
     for (const [name, source] of Object.entries({
       ...getSamples(lang),
       ...widgetSamples(lang),
+      ...feedbackSamples(lang),
       ...transitionSamples(lang),
       ...advancedSamples(lang),
     })) {

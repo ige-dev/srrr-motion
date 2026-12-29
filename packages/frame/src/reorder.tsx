@@ -1,6 +1,6 @@
 "use client";
 
-import { surfaceStyle } from "./appearance.js";
+import { controlStyle, surfaceStyle } from "./appearance.js";
 import type { SurfaceTheme } from "./types.js";
 
 import {
@@ -235,6 +235,7 @@ export function useReorder<T>({
       "aria-pressed": activeIndex === index,
       disabled: blocked[index],
       style: {
+        ...controlStyle,
         touchAction: axis === "y" ? "pan-x pinch-zoom" : "pan-y pinch-zoom",
         userSelect: "none",
         cursor: blocked[index] ? "default" : activeIndex === index ? "grabbing" : "grab",

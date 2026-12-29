@@ -102,22 +102,25 @@
     border: var(--vf-border, none);
     line-height: var(--vf-line-height, inherit);
     background: var(--vf-bg, white);
-    border-radius: var(--vf-radius, 22px);
+    border-radius: var(--vf-radius, 32px);
     box-shadow: var(--vf-shadow, 0 12px 56px rgb(0 0 0 / 14%));
     overflow: clip;
     text-align: start;
     outline: none;
     accent-color: var(--vf-accent, auto);
   }
-  [data-vf-panel] :focus-visible {
-    outline-color: var(--vf-accent, revert);
+  @media not (forced-colors: active) {
+    [data-vf-layer]:focus,
+    [data-vf-layer] :focus {
+      outline: none;
+    }
   }
   /* Hide inline content until hydration positions the first frame. */
   :where([data-placement="bottom"]) > [data-vf-panel] {
     align-self: flex-end;
     width: min(100%, var(--vf-width, 640px));
     max-height: 100%;
-    border-radius: var(--vf-radius, 24px) var(--vf-radius, 24px) 0 0;
+    border-radius: var(--vf-radius, 32px) var(--vf-radius, 32px) 0 0;
     transform: translateY(calc(100% + var(--vf-inset, 0px)));
   }
   :where([data-placement="center"]) > [data-vf-panel] {
@@ -139,10 +142,13 @@
     width: min(92%, var(--vf-width, 400px));
     height: 100%;
     max-height: 100%;
-    border-radius: var(--vf-radius, 0);
+    border-radius: var(--vf-radius, 32px 0 0 32px);
+  }
+  :where([data-placement="left"]) > [data-vf-panel] {
+    border-radius: var(--vf-radius, 0 32px 32px 0);
   }
   :where([data-variant="floating"]) > [data-vf-panel] {
-    border-radius: var(--vf-radius, 24px);
+    border-radius: var(--vf-radius, 32px);
   }
   :where(
       [data-vf-layer="viewport"][data-placement="left"],
@@ -229,7 +235,6 @@
     width: 100%;
     height: var(--vf-grip-size, 28px);
     border: none;
-    outline-offset: -4px;
     padding: 0;
     background: transparent;
     color: inherit;
@@ -306,7 +311,7 @@
   :where([data-variant="actions"]) > [data-vf-panel] {
     background: transparent;
     box-shadow: var(--vf-shadow, none);
-    border-radius: var(--vf-radius, 18px);
+    border-radius: var(--vf-radius, 32px);
     color: var(--vf-color, var(--vf-accent, #1769d4));
   }
   :where([data-variant="actions"])
@@ -317,11 +322,11 @@
     padding: var(--vf-padding, 0);
   }
   :where([data-variant="actions"]) > [data-vf-panel] > [data-vf-stack] > [data-vf-body] {
-    border-radius: 0 0 var(--vf-radius, 18px) var(--vf-radius, 18px);
+    border-radius: 0 0 var(--vf-radius, 32px) var(--vf-radius, 32px);
   }
   :where([data-variant="actions"]) > [data-vf-panel] > [data-vf-stack] > [data-vf-footer] {
     margin-top: var(--vf-action-gap, 8px);
-    border-radius: var(--vf-radius, 18px);
+    border-radius: var(--vf-radius, 32px);
     font-weight: 600;
   }
   :where([data-variant="actions"])

@@ -1,6 +1,6 @@
 "use client";
 
-import { surfaceStyle } from "./appearance.js";
+import { controlStyle, surfaceStyle } from "./appearance.js";
 import type { SurfaceTheme } from "./types.js";
 
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
@@ -112,7 +112,7 @@ export function SegmentedControl<T extends string>({
       style={{
         ...surfaceStyle(theme),
         padding: theme?.padding ?? 3,
-        borderRadius: theme?.radius ?? 13,
+        borderRadius: theme?.radius ?? 999,
         background: theme?.surface ?? "rgb(127 127 127 / 15%)",
         ...style,
       }}
@@ -134,7 +134,7 @@ export function SegmentedControl<T extends string>({
             insetBlock: 0,
             insetInlineStart: 0,
             width: 100 / Math.max(1, items.length) + "%",
-            borderRadius: 10,
+            borderRadius: theme?.radius ?? 999,
             pointerEvents: "none",
             background: theme?.accent ?? "var(--vf-bg, Canvas)",
             boxShadow: "0 1px 4px rgb(0 0 0 / 14%)",
@@ -158,7 +158,7 @@ export function SegmentedControl<T extends string>({
             style={{
               background: "transparent",
               border: 0,
-              borderRadius: 10,
+              borderRadius: theme?.radius ?? 999,
               font: "inherit",
               opacity: disabled || item.disabled ? 0.5 : 1,
               color: index === i ? (theme?.selectedColor ?? "inherit") : "inherit",
@@ -166,7 +166,7 @@ export function SegmentedControl<T extends string>({
               minHeight: 38,
               position: "relative",
               cursor: disabled || item.disabled ? "default" : "pointer",
-              outlineOffset: -2,
+              ...controlStyle,
             }}
           >
             {item.label}

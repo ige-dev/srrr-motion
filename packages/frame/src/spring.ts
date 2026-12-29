@@ -40,8 +40,15 @@ export function animateValue(
   // Transitions started in the same commit share Motion’s timestamp, even if
   // measuring a hero between two springs takes a few milliseconds.
   const startTime = time.now();
+  let elapsed = 0;
   const tick = ({ timestamp }: { timestamp: number }) => {
-    const step = trajectory.sample(Math.max(0, timestamp - startTime));
+    const wallTime = Math.max(0, timestamp - startTime);
+    // A short main-thread stall can skip the entire exit. Catch up in at
+    // most 50 ms of spring travel per paint. Resume long suspensions in
+    // real time so returning to a tab never replays a dismissed panel.
+    const gap = wallTime - elapsed;
+    elapsed = exiting && gap > 50 && gap < 500 ? elapsed + 50 : wallTime;
+    const step = trajectory.sample(elapsed);
     if (step.done || closed(step.value)) {
       cancelFrame(tick);
       finish();

@@ -75,19 +75,10 @@ input[type="range"],
 a {
   -webkit-tap-highlight-color: transparent;
 }
-button:focus-visible,
-summary:focus-visible,
-input:focus-visible,
-a:focus-visible,
-pre:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-/* Restoring focus after a touch may still match :focus-visible in WebKit. */
-html[data-pointer]
-  :is(button, a, summary, select, [role="button"], [role="slider"]):focus-visible,
-html[data-pointer] .language:focus-within {
-  outline-style: none;
+@media not (forced-colors: active) {
+  :focus {
+    outline: none;
+  }
 }
 svg {
   flex-shrink: 0;
@@ -372,9 +363,6 @@ kbd {
   flex: none;
   border-bottom: 1px solid var(--line);
 }
-.search-input:focus-within {
-  border-color: var(--accent);
-}
 .search-input button {
   display: grid;
   place-items: center;
@@ -388,7 +376,6 @@ kbd {
 .search-input input {
   flex: 1;
   min-width: 0;
-  outline: none;
   border: none;
   background: none;
   font-size: 16px;

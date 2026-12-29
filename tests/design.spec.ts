@@ -30,6 +30,23 @@ test("the English default and the Korean version preserve the active topic and d
   await expect(page.locator("h1")).toHaveText("Style studio");
 });
 
+test("studio links switch the active preview on the same page and on back", async ({
+  page,
+}) => {
+  await open(page, "/styling#Drawer");
+  await expect(button(page, "Drawer")).toHaveAttribute("aria-pressed", "true");
+  await page.evaluate(() => {
+    location.hash = "Modal";
+  });
+  await expect(button(page, "Modal")).toHaveAttribute("aria-pressed", "true");
+  await page.goBack();
+  await expect(button(page, "Drawer")).toHaveAttribute("aria-pressed", "true");
+  await page.evaluate(() => {
+    location.hash = "BottomSheet";
+  });
+  await expect(button(page, "Bottom Sheet")).toHaveAttribute("aria-pressed", "true");
+});
+
 test("style studio changes hit area, custom indicator, actions and theme on every layout", async ({
   page,
 }) => {

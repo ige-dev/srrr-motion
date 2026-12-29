@@ -215,8 +215,8 @@ export function Guide({ topic, lang }: { topic: GuideTopic; lang: Language }) {
           </p>
           <p>
             {t(
-              "The animation controls the panel transform and backdrop opacity. Put additional transforms on a child and keep focus rings visible.",
-              "패널의 transform과 배경의 opacity는 애니메이션이 관리합니다. 추가 변환은 자식에 적용하고 키보드 포커스 표시를 유지하세요.",
+              "The animation controls the panel transform and backdrop opacity. Apply additional transforms to a child. Tab and arrow keys work without a focus outline.",
+              "패널의 transform과 배경의 opacity는 애니메이션이 관리합니다. 추가 변환은 자식에 적용하세요. 포커스 테두리 없이도 Tab과 방향키로 조작할 수 있습니다.",
             )}
           </p>
         </>
@@ -381,8 +381,8 @@ export function Guide({ topic, lang }: { topic: GuideTopic; lang: Language }) {
           <h3>{t("Tune by phase", "단계별 스프링 설정")}</h3>
           <p>
             {t(
-              "Use spring as a base. Set snapSpring to change just the movement between stops, and exitSpring to change the close. springFromResponse(0.45, 0.9) converts a period in seconds and damping ratio to stiffness, damping and mass.",
-              "spring을 기준으로 위치 이동에는 snapSpring을, 닫을 때는 exitSpring을 적용합니다. springFromResponse(0.45, 0.9)는 초 단위 주기와 감쇠비를 강성, 감쇠, 질량으로 변환합니다.",
+              "By default panels use stiffness 380 and damping 36 to open, then 620 and 44 to close. Mass is 1. Set spring to share a profile both ways, snapSpring to tune movement between stops, or exitSpring to change only the close.",
+              "패널을 열 때 기본 강성과 감쇠는 380과 36, 닫을 때는 620과 44입니다. 질량은 1입니다. 양쪽에 같은 설정을 쓰려면 spring을 지정하세요. 정지 위치 간 이동은 snapSpring으로, 닫을 때는 exitSpring으로 따로 조절할 수 있습니다.",
             )}{" "}
             <Link href={href(lang, "sequences")}>
               {t("Try a different damping ratio", "감쇠비 조절하기")}
@@ -540,6 +540,22 @@ export function Guide({ topic, lang }: { topic: GuideTopic; lang: Language }) {
     case "changelog":
       return (
         <>
+          <h2>{t("v0.7.0 · Feedback and time selection", "v0.7.0 · 피드백과 시간 선택")}</h2>
+          <p>
+            {t(
+              "Use a text-only Toast, an actionable Snackbar or a floating Confirm card. Dialog and TimePicker share the 24-hour wheel with optional AM/PM. Feedback settings control result sounds and error vibration.",
+              "문구만 표시하는 Toast, 실행 취소가 가능한 Snackbar, 하단에 뜨는 Confirm을 제공합니다. Dialog와 TimePicker는 24시간제와 오전/오후를 지원합니다. 결과음과 오류 진동은 각각 조절할 수 있습니다.",
+            )}
+          </p>
+          <p>
+            {t(
+              "Sheets and drawers now fade the backdrop as soon as the panel moves to close. The shorter default exit releases the page and advances queued snackbars sooner. The time wheel counts fast consecutive scroll steps, including reversals at the ends.",
+              "시트와 드로어를 닫으면 첫 움직임부터 배경이 함께 옅어집니다. 기본 닫기 시간이 줄어 페이지를 더 일찍 조작할 수 있고 다음 스낵바도 더 빨리 표시됩니다. 시간 휠은 연속 스크롤과 양 끝에서 방향을 바꾸는 동작을 반영합니다.",
+            )}
+          </p>
+          <Link href={href(lang, "feedback-provider")}>
+            {t("Try the feedback controls →", "피드백 기능 체험하기 →")}
+          </Link>
           <h2>{t("v0.6.1 · npm README", "v0.6.1 · npm 사용 안내")}</h2>
           <p>
             {t(

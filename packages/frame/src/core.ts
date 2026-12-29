@@ -42,3 +42,4 @@ export {
   edgeVelocity,
   type ItemBounds,
 } from "./order.js";
+export { createTimeSlots, nearestTime, type TimeSlot, type TimeConstraints } from "./time.js";

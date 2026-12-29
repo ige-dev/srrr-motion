@@ -75,6 +75,62 @@ Next.js App Router에서는 이 페이지를 서버 컴포넌트로 유지할 �
 | 카드 슬라이더, 손을 떼도 관성으로 움직이는 화면     | `useSnapMotion`, `usePanMotion`                  |
 | 직접 그리는 애니메이션이나 서버에서의 계산          | `createSpring`, `createInertia`, `releaseTarget` |
 
+## 피드백과 시간 선택
+
+**0.7.0부터** 아래 컴포넌트를 사용할 수 있습니다. 서버 컴포넌트에서는 `trigger`에 버튼 문구를 지정하세요. 여러 화면에서 훅으로 호출할 때는 공통 레이아웃에 [`FeedbackProvider`](https://srrr-motion.vercel.app/ko/feedback-provider)를 한 번 배치하세요. 컴포넌트 이름을 누르면 동작과 코드를 확인할 수 있습니다.
+
+| 원하는 동작 | 컴포넌트 | 훅 |
+| --- | --- | --- |
+| 상단에 문구만 표시하는 알림 | [`Toast`](https://srrr-motion.vercel.app/ko/toast) | `useToast` |
+| 되돌리기 버튼이 있는 하단 알림 | [`Snackbar`](https://srrr-motion.vercel.app/ko/snackbar) | `useSnackbar` |
+| 하단 확인 카드, 재시도, 성공 체크 표시 | [`Confirm`](https://srrr-motion.vercel.app/ko/confirm) | `useConfirm` |
+| 입력값과 시간 선택, 폼 검증 | [`Dialog`](https://srrr-motion.vercel.app/ko/dialog) | `useDialog` |
+| 시트 또는 본문에서 시간 선택 | [`TimePicker`](https://srrr-motion.vercel.app/ko/time-picker) · `TimeWheel` | `useTimePicker` |
+
+아래 예제는 시간을 선택한 뒤 확인을 누르면 이 브라우저에 저장합니다. 취소하면 이전 값을 유지합니다. 기기 알람을 등록하거나 서버로 전송하지 않습니다.
+
+```tsx
+"use client";
+
+import { FeedbackProvider, useFeedback } from "srrr-motion";
+
+function Reminder() {
+  const { pickTime, confirm } = useFeedback();
+
+  async function edit() {
+    const time = await pickTime({ defaultValue: "08:30" });
+    if (!time) return;
+
+    await confirm({
+      title: "이 시간을 저장할까요?",
+      description: time,
+      onConfirm: () => localStorage.setItem("reminder", time),
+      successMessage: "저장했어요",
+    });
+  }
+
+  return <button onClick={edit}>알림 시간 설정</button>;
+}
+
+export default function App() {
+  return (
+    <FeedbackProvider lang="ko" theme={{ fontFamily: "inherit" }}>
+      <Reminder />
+    </FeedbackProvider>
+  );
+}
+```
+
+기본 시간 휠은 `00:00`부터 `23:59`까지 1분 단위로 선택합니다. `hourCycle={12}`를 넘기면 오전/오후가 나타납니다. `Dialog`에 `time`을 지정하면 같은 휠이 추가됩니다. 두 방식 모두 `form?.get("time")`으로 24시간제 `HH:mm`을 받습니다. 선택 행의 기본 배경색은 `#eee`이며 `theme.selection`으로 바꿀 수 있습니다.
+
+`pickTime()`은 완료하면 `HH:mm` 문자열을, 취소하면 `null`을 반환합니다. 본문에 표시한 `TimeWheel`은 선택 즉시 값을 적용합니다.
+
+`Confirm`은 기본으로 하단에 떠 있는 카드입니다. 체크를 누르면 저장을 시작하고, `onConfirm`이 `false`를 반환하거나 오류가 발생하면 다시 시도할 수 있습니다. 배경 조작을 막으려면 `placement="center"` 또는 `placement="bottom"`을 지정하세요.
+
+`FeedbackProvider`에서 공통값을 정하고 개별 컴포넌트에서 바꿀 수 있습니다. `theme={{ radius: 32, buttonRadius: 999, fieldRadius: 20 }}`으로 카드와 버튼, 입력창의 모서리를 조절하세요. Toast는 상태 아이콘 없이 문구만 표시하고, Snackbar의 기본 반경은 28px입니다.
+
+`Toast`, `Snackbar`, `Confirm`에 `status="success"` 또는 `status="error"`를 지정할 때만 효과음이 납니다. 상태를 생략하거나 `info`, `loading`을 쓰면 조용히 표시됩니다. 확인 질문, 폼 제출, 새로고침도 무음입니다. `sound={false}`로 효과음을, `haptics={false}`로 오류 진동을 따로 끌 수 있습니다. iOS Safari는 웹 진동 API를 지원하지 않습니다. 표시 순서, 폼 반환값, 시간 제한과 테마 설정은 [피드백 가이드](./packages/frame/GUIDE.ko.md)를 참고하세요.
+
 ## 모양과 움직임 바꾸기
 
 공통 디자인은 `theme`부터 설정하세요. `headerPadding`, `bodyPadding`, `footerPadding`으로 영역별 여백을 조절합니다. 바텀시트 손잡이의 기본색은 `#ccc`입니다. 색은 `theme.handleColor`로, 크기는 `handleLength`와 `handleThickness`로 변경하세요. `styles`와 `classNames`는 추가 스타일이 필요할 때만 사용하세요.
@@ -106,6 +162,8 @@ export default function Places() {
 - `Modal`, `BottomSheet`, `Drawer`는 기본적으로 배경을 클릭하거나 터치하면 닫힙니다. `closeOnBackdrop={false}`를 설정하면 배경을 눌러도 열린 상태를 유지하며 Esc 키로는 닫을 수 있습니다.
 - 스크롤바는 중립색이고 기본 패널의 오버레이는 불투명도 40%의 검정입니다. `theme.scrollbarColor`와 `theme.backdrop`으로 각각 바꿀 수 있습니다. `MotionFrame`은 `theme.backdrop`을 생략하면 브라우저의 기본 배경을 사용합니다.
 - 내용이 넘치면 SimpleBar를 불러옵니다. `scrollbar="native"`를 지정하면 브라우저 기본 스크롤바를 사용합니다. 키보드 조작과 운영체제의 동작 줄이기 설정도 지원합니다.
+
+바텀시트와 드로어를 닫으면 패널이 움직일 때부터 배경도 함께 옅어집니다. 닫힐 때의 속도만 바꾸려면 `exitSpring={{ stiffness: 480, damping: 40 }}`을 지정하세요. 다음 화면으로의 이동은 닫기 애니메이션이 끝난 뒤 실행하세요.
 
 ## 링크를 누르면 닫힌 뒤 이동하기
 
@@ -172,7 +230,7 @@ export default function SpringDot() {
 
 패널은 보이는 화면과 브라우저가 제공하는 키보드 위치에 맞춰 움직입니다. 페이지의 키보드 설정은 그대로 두고, 하단 여백을 한 번 더 빼지 마세요. 직접 화면을 그린다면 `resolveKeyboardViewport`에 키보드 영역과 `screenWidth: window.screen.width`를 함께 넘겨 가로 모드의 카메라 영역까지 반영할 수 있습니다.
 
-휴대폰에서 [키보드 데모](https://srrr-motion.vercel.app/ko/keyboard#device)를 열고 댓글 입력창이나 배송지 폼을 눌러 보세요. 패널을 닫으면 최대 배경 이동, 패널 하강, 입력칸 아래 최소 여백이 표시됩니다. **키보드 전환 기록**을 펼치면 본문과 메뉴의 실제 좌표 변화와 화면 이동 추정치를 비교할 수 있습니다. 순간적인 깜박임은 측정 사이에 생길 수 있으니 화면 녹화도 함께 확인하세요. 터치로 닫은 버튼은 Tab으로 이동할 때 다시 포커스가 표시됩니다.
+휴대폰에서 [키보드 데모](https://srrr-motion.vercel.app/ko/keyboard#device)를 열고 댓글 입력창이나 배송지 폼을 눌러 보세요. 패널을 닫으면 최대 배경 이동, 패널 하강, 입력칸 아래 최소 여백이 표시됩니다. **키보드 전환 기록**을 펼치면 본문과 메뉴의 실제 좌표 변화와 화면 이동 추정치를 비교할 수 있습니다. 순간적인 깜박임은 측정 사이에 생길 수 있으니 화면 녹화도 함께 확인하세요. 패널을 닫으면 열기 버튼으로 포커스가 돌아옵니다. 기본 테두리 없이 Tab과 방향키로 이동할 수 있습니다.
 
 구현 방법은 [화면 키보드 가이드](https://srrr-motion.vercel.app/ko/keyboard)에서 확인하세요.
 

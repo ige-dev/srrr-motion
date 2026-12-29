@@ -4,7 +4,9 @@ import { swipe } from "./swipe";
 
 test.use({ hasTouch: true });
 
-test("tapping a segment or a row action never leaves a keyboard ring", async ({ page }) => {
+test("segment and row actions keep focus without outlines on tap, Tab and arrow keys", async ({
+  page,
+}) => {
   const errors = await hydrate(page, "widgetsFixture");
   await page.addStyleTag({ content: "button:focus-visible {outline:2px solid green}" });
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -18,7 +20,12 @@ test("tapping a segment or a row action never leaves a keyboard ring", async ({ 
   await expect(button).toHaveCSS("outline-style", "none");
   await page.keyboard.press("Shift+Tab");
   await expect(target).toBeFocused();
-  await expect(target).toHaveCSS("outline-style", "solid");
+  await expect(target).toHaveCSS("outline-style", "none");
+  await target.press("ArrowLeft");
+  const previous = page.getByRole("radio", { name: "A", exact: true });
+  await expect(previous).toBeFocused();
+  await expect(previous).toBeChecked();
+  await expect(previous).toHaveCSS("outline-style", "none");
   expect(errors).toEqual([]);
 });
 

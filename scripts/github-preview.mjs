@@ -7,6 +7,10 @@ const { description, homepage, keywords, repository } = JSON.parse(
 );
 const npmOnly = new Set([
   "srrr",
+  "toast",
+  "snackbar",
+  "confirm-dialog",
+  "time-picker",
   "react-bottom-sheet",
   "react-modal",
   "snap-points",

@@ -3,7 +3,6 @@
 import { useRef } from "react";
 import { FrameContext } from "./context.js";
 import { fieldDefaults } from "./FrameStyles.js";
-import { isIOSWebKit } from "./editors.js";
 import { useScrollbars } from "./scroll.js";
 import { surfaceStyle } from "./appearance.js";
 import { useDisclosure } from "./disclosure.js";
@@ -81,12 +80,10 @@ export function MotionRuntime(props: Props) {
       onUpdate: paint,
     });
   const { rail, tracks, refresh } = useScrollbars(panel, props.scrollbar, present, entered);
-  // A custom dialog ships without preset CSS. Apply touch defaults before
-  // the first visible frame, including the device's safe area.
+  // Custom dialogs share the input and focus defaults without loading preset layouts.
   useBrowserLayout(() => {
     const surface = panel.current;
-    if (!surface || (!isIOSWebKit() && !window.matchMedia("(any-pointer: coarse)").matches))
-      return;
+    if (!surface) return;
     const fields = surface.ownerDocument.createElement("style");
     fields.textContent = fieldDefaults;
     surface.before(fields);
@@ -146,6 +143,7 @@ export function MotionRuntime(props: Props) {
                 overflow: "auto",
                 overscrollBehavior: "contain",
                 ...surfaceStyle(theme),
+                ...(theme && { borderRadius: theme.radius ?? 32 }),
                 ...(theme?.width != null && { width: "100%" }),
                 ...props.style,
                 ...styles?.panel,

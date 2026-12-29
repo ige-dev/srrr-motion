@@ -2,6 +2,7 @@
 
 import { createContext, useContext, type ComponentPropsWithoutRef } from "react";
 import type { MotionValue } from "motion";
+import { controlStyle } from "./appearance.js";
 
 export type FrameControls = {
   close: () => void;
@@ -27,6 +28,7 @@ export function FrameClose({ onClick, ...props }: ComponentPropsWithoutRef<"butt
     <button
       type="button"
       {...props}
+      style={{ ...controlStyle, ...props.style }}
       onClick={(event) => {
         onClick?.(event);
         if (!event.defaultPrevented) close();
@@ -47,6 +49,7 @@ export function FrameSnap({
       type="button"
       aria-pressed={snapIndex === index}
       {...props}
+      style={{ ...controlStyle, ...props.style }}
       onClick={(event) => {
         onClick?.(event);
         if (!event.defaultPrevented) snapTo(index);

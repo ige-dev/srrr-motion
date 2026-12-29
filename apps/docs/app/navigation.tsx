@@ -220,22 +220,12 @@ export function Navigation({ lang }: { lang: Language }) {
     active?.scrollIntoView({ block: "nearest" });
   }, [path]);
   useEffect(() => {
-    const root = document.documentElement;
     function onPointer(event: PointerEvent) {
-      root.toggleAttribute("data-pointer", true);
       if (version.current && !version.current.contains(event.target as Node))
         version.current.open = false;
     }
-    function onKey(event: KeyboardEvent) {
-      if (!event.isComposing) root.removeAttribute("data-pointer");
-    }
     document.addEventListener("pointerdown", onPointer, true);
-    document.addEventListener("keydown", onKey, true);
-    return () => {
-      document.removeEventListener("pointerdown", onPointer, true);
-      document.removeEventListener("keydown", onKey, true);
-      root.removeAttribute("data-pointer");
-    };
+    return () => document.removeEventListener("pointerdown", onPointer, true);
   }, []);
   function theme() {
     const root = document.documentElement;

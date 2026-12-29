@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { focusTrigger } from "./browser.js";
+import { controlStyle } from "./appearance.js";
 import type { FrameProps, ChangeReason } from "./types.js";
 
 type DisclosureProps = Pick<
@@ -33,7 +33,7 @@ export function useDisclosure(props: DisclosureProps) {
         [props.classNames?.trigger, triggerProps?.className].filter(Boolean).join(" ") ||
         undefined
       }
-      style={{ ...triggerProps?.style, ...props.styles?.trigger }}
+      style={{ ...controlStyle, ...triggerProps?.style, ...props.styles?.trigger }}
       aria-haspopup={props.scope === "container" ? undefined : "dialog"}
       aria-expanded={visible}
       aria-controls={visible ? id : undefined}
@@ -41,7 +41,7 @@ export function useDisclosure(props: DisclosureProps) {
         triggerProps?.onClick?.(event);
         if (event.defaultPrevented) return;
         // A pointer click does not give buttons focus in every browser.
-        if (props.scope !== "container") focusTrigger(event.currentTarget, event.detail > 0);
+        if (props.scope !== "container") event.currentTarget.focus({ preventScroll: true });
         change(true, "trigger");
       }}
     >

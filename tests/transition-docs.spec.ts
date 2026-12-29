@@ -30,7 +30,7 @@ async function audit(page: Page) {
   expect(report.violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([]);
 }
 
-test("touch closes menus and editors without a focus ring, then Tab restores it", async ({
+test("menus and editors restore focus without outlines on touch, Tab or Escape", async ({
   page,
 }) => {
   const errors = await guide(page, "/ko/keyboard#device");
@@ -54,6 +54,7 @@ test("touch closes menus and editors without a focus ring, then Tab restores it"
     if (await editable.count()) {
       await editable.tap();
       await expect(editable).toBeFocused();
+      await expect(editable).toHaveCSS("outline-style", "none");
       await editable.pressSequentially("srrr");
     }
     await dismiss.tap();
@@ -67,12 +68,12 @@ test("touch closes menus and editors without a focus ring, then Tab restores it"
   await page.keyboard.press("Tab");
   await page.keyboard.press("Shift+Tab");
   await expect(menu).toBeFocused();
-  await expect(menu).toHaveCSS("outline-style", "solid");
+  await expect(menu).toHaveCSS("outline-style", "none");
   await menu.press("Enter");
-  await expect(button("목차 닫기")).toHaveCSS("outline-style", "solid");
+  await expect(button("목차 닫기")).toHaveCSS("outline-style", "none");
   await page.keyboard.press("Escape");
   await expect(menu).toBeFocused();
-  await expect(menu).toHaveCSS("outline-style", "solid");
+  await expect(menu).toHaveCSS("outline-style", "none");
   expect(errors).toEqual([]);
 });
 
@@ -95,7 +96,7 @@ test("moving between header controls preserves the reading position", async ({ p
     await page.keyboard.press("Tab");
     await page.keyboard.press("Shift+Tab");
     await expect(trigger).toBeFocused();
-    await expect(trigger).toHaveCSS("outline-style", "solid");
+    await expect(trigger).toHaveCSS("outline-style", "none");
     expect(await page.evaluate(() => window.scrollY)).toBe(offset);
   }
   expect(errors).toEqual([]);

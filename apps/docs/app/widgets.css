@@ -148,7 +148,6 @@
 }
 .itinerary [data-srrr-handle] {
   color: var(--muted) !important;
-  outline-offset: -5px;
   border-radius: 12px;
 }
 .itinerary [data-srrr-handle]:hover,
@@ -273,10 +272,6 @@
   background: var(--action);
   color: white;
   font-size: 12px;
-  outline-offset: -4px;
-}
-.archive-action:focus-visible {
-  outline-color: white;
 }
 .inbox-clear {
   padding-block: 80px;

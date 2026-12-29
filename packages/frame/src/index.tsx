@@ -1,5 +1,4 @@
-import { FrameRuntime } from "./Frame.js";
-import { resolveAppearance } from "./appearance.js";
+import { Frame } from "./FrameSurface.js";
 import { MotionRuntime } from "./MotionFrame.js";
 import { createMotionPath } from "./pose.js";
 import type { FrameProps, MotionFrameProps } from "./types.js";
@@ -90,10 +89,49 @@ export type ModalProps = Omit<
   "side" | "handle" | "showHandle" | "handleLabel" | "draggable"
 >;
 
-export function Frame({ theme, ...props }: FrameProps) {
-  const { parts, ...appearance } = resolveAppearance({ ...props, theme });
-  return <FrameRuntime {...props} styles={parts} appearance={appearance} />;
-}
+export { Frame };
+export {
+  Toast,
+  Snackbar,
+  type ToastProps,
+  type SnackbarProps,
+  type NoticeReason,
+  type NoticeStatus,
+} from "./Notice.js";
+export { Confirm, Dialog, type ConfirmProps, type DialogProps } from "./Decision.js";
+export {
+  TimePicker,
+  TimeWheel,
+  type TimePickerProps,
+  type TimeWheelProps,
+} from "./TimePicker.js";
+export {
+  playFeedback,
+  playFeedbackSound,
+  type FeedbackSound,
+  type FeedbackHaptics,
+  type FeedbackEffects,
+} from "./sound.js";
+export type { FeedbackOutcome } from "./cue.js";
+export type { FeedbackTheme, FeedbackLanguage } from "./feedback-theme.js";
+export {
+  FeedbackProvider,
+  useFeedback,
+  useToast,
+  useSnackbar,
+  useConfirm,
+  useDialog,
+  useTimePicker,
+  type FeedbackProviderProps,
+  type FeedbackApi,
+  type NoticeHandle,
+  type ToastOptions,
+  type SnackbarOptions,
+  type ConfirmOptions,
+  type DialogOptions,
+  type TimePickerOptions,
+} from "./FeedbackProvider.js";
+export { createTimeSlots, nearestTime, type TimeSlot, type TimeConstraints } from "./time.js";
 
 export function BottomSheet(props: BottomSheetProps) {
   return <Frame {...props} placement="bottom" />;

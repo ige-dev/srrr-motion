@@ -1,5 +1,11 @@
 import {
   BookOpen,
+  Bell,
+  MessageSquareText,
+  CircleCheck,
+  TextCursorInput,
+  AlarmClock,
+  AppWindow,
   Keyboard,
   Expand,
   Blend,
@@ -36,15 +42,16 @@ import {
   MountainSnow,
 } from "lucide-react";
 import { translate, type Language } from "./language";
-import { dependencies } from "../package.json";
+import manifest from "../package.json" with { type: "json" };
 
-export const releaseVersion = dependencies["srrr-motion"];
+export const releaseVersion = manifest.dependencies["srrr-motion"];
 
 export function getPages(lang: Language) {
   const t = translate(lang);
   const start = t("Getting started", "시작하기");
   const components = t("Components", "컴포넌트");
   const widgets = t("Native UI", "네이티브 UI");
+  const feedback = t("Feedback", "피드백");
   const motion = t("Custom motion", "커스텀 모션");
   const guides = t("Guides", "가이드");
   const reference = t("Reference", "레퍼런스");
@@ -133,6 +140,48 @@ export function getPages(lang: Language) {
       title: "SegmentedControl",
       icon: Columns3,
       tags: "radio group segment picker switch control tabs 선택 분할 탭 라디오",
+    },
+    {
+      group: feedback,
+      slug: "feedback-provider",
+      title: "FeedbackProvider",
+      icon: AppWindow,
+      tags: "useFeedback toast snackbar dialog confirm time picker trigger queue provider haptics sound 진동 소리 테마 프로바이더 큐 순서 알림 요청",
+    },
+    {
+      group: feedback,
+      slug: "toast",
+      title: "Toast",
+      icon: Bell,
+      tags: "useToast 알림 토스트 상단 저장 로딩 성공 상태 notice loading success error swipe",
+    },
+    {
+      group: feedback,
+      slug: "snackbar",
+      title: "Snackbar",
+      icon: MessageSquareText,
+      tags: "useSnackbar snack bar undo action 알림 스낵바 하단 실행 취소 되돌리기",
+    },
+    {
+      group: feedback,
+      slug: "confirm",
+      title: "Confirm",
+      icon: CircleCheck,
+      tags: "useConfirm confirm floating playFeedback playFeedbackSound haptics vibration 진동 success fail error retry onConfirm 확인창 성공 실패 소리 효과음 재시도",
+    },
+    {
+      group: feedback,
+      slug: "dialog",
+      title: "Dialog",
+      icon: TextCursorInput,
+      tags: "useDialog time hourCycle 24시간 오전 오후 AM PM form data validation input alert prompt 다이얼로그 입력 폼 검증 대화상자",
+    },
+    {
+      group: feedback,
+      slug: "time-picker",
+      title: "TimePicker",
+      icon: AlarmClock,
+      tags: "useTimePicker pickTime TimeWheel hourCycle 24시간 AM PM time picker minuteOptions spinbutton createTimeSlots nearestTime 오전 오후 시간 휠 분 간격 알람 선택",
     },
     {
       group: motion,

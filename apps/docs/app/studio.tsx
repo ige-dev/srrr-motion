@@ -148,8 +148,13 @@ export function Studio({ lang }: { lang: Language }) {
     });
   }
   useEffect(() => {
-    const tab = tabs.find((item) => item.kind === window.location.hash.slice(1));
-    if (tab) selectKind(tab.kind);
+    function syncTab() {
+      const tab = tabs.find((item) => item.kind === window.location.hash.slice(1));
+      if (tab) selectKind(tab.kind);
+    }
+    syncTab();
+    window.addEventListener("hashchange", syncTab);
+    return () => window.removeEventListener("hashchange", syncTab);
   }, []);
   function layout(next: Design["variant"]) {
     if (next === "actions") change({ variant: next, inset: 10, radius: 18, handle: "none" });
@@ -177,6 +182,7 @@ export function Studio({ lang }: { lang: Language }) {
           {tabs.map((tab) => (
             <button
               key={tab.kind}
+              id={tab.kind}
               aria-pressed={kind === tab.kind}
               onClick={() => {
                 selectKind(tab.kind);

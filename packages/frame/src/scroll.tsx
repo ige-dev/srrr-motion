@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type RefObject, type ReactNode } from "react";
-import { surfaceStyle } from "./appearance.js";
+import { controlStyle, surfaceStyle } from "./appearance.js";
 import type { FrameStyle, Scrollbar, ScrollTheme } from "./types.js";
 
 type Rail = { recalculate: () => void; unMount: () => void };
@@ -164,7 +164,12 @@ export function ScrollArea({
         role="region"
         aria-label={label}
         tabIndex={0}
-        style={{ minHeight: 0, overflow: "auto", overscrollBehavior: "contain" }}
+        style={{
+          ...controlStyle,
+          minHeight: 0,
+          overflow: "auto",
+          overscrollBehavior: "contain",
+        }}
       >
         {children}
       </div>

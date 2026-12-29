@@ -1,0 +1,108 @@
+[data-sf-host] {
+  position: fixed;
+  inset: auto;
+  z-index: 2147483600;
+  pointer-events: none;
+  font-size: 1rem;
+  text-align: start;
+}
+[data-sf-anchor] {
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  box-sizing: border-box;
+  left: 0;
+  width: 100%;
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  padding-right: max(12px, env(safe-area-inset-right, 0px));
+}
+[data-sf-anchor="toast"] {
+  top: calc(env(safe-area-inset-top, 0px) + var(--sf-offset, 12px));
+}
+[data-sf-anchor="snackbar"],
+[data-sf-anchor="confirm"] {
+  bottom: calc(
+    max(var(--sf-safe, 0px), env(safe-area-inset-bottom, 0px) - var(--sf-covered, 0px)) +
+      var(--sf-offset, 16px)
+  );
+}
+[data-sf-notice] {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 440px);
+  min-height: 56px;
+  padding: 6px 8px 6px 16px;
+  border-radius: 28px;
+  font-size: 0.9375em;
+  font-weight: 510;
+  line-height: 1.4;
+  box-shadow:
+    0 6px 24px rgb(0 0 0 / 16%),
+    0 2px 6px rgb(0 0 0 / 7%);
+  pointer-events: auto;
+  opacity: 0;
+}
+[data-sf-notice="toast"] {
+  width: fit-content;
+  min-height: 48px;
+  max-width: min(100%, 380px);
+  padding: 10px 18px;
+  border-radius: 999px;
+}
+[data-sf-notice="toast"]:has(button) {
+  padding: 4px 6px 4px 16px;
+}
+[data-sf-notice][data-state="closing"] {
+  pointer-events: none;
+}
+[data-sf-notice] button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--sf-button-radius, 999px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+[data-sf-notice] [data-sf-action] {
+  color: var(--sf-accent, #92edba);
+  max-width: 38%;
+  flex: none;
+}
+[data-sf-dismiss] {
+  flex: none;
+}
+[data-sf-notice] [data-sf-mark] svg {
+  width: 21px;
+  height: 21px;
+}
+[data-sf-message] {
+  flex: 1 1 auto;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  min-width: 0;
+  max-height: max(2.8em, calc(var(--sf-height, 100dvh) * 0.38));
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+@media (max-width: 359px) {
+  [data-sf-notice] {
+    gap: 4px;
+    padding-inline: 16px 6px;
+  }
+  [data-sf-notice="snackbar"] [data-sf-mark="info"] {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  [data-sf-notice] {
+    border: 1px solid CanvasText;
+  }
+}

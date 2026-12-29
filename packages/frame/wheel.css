@@ -1,0 +1,98 @@
+[data-sf-time] {
+  width: 100%;
+  max-width: 360px;
+  padding: 10px;
+  box-sizing: border-box;
+  background: white;
+  color: #17171e;
+  border-radius: 32px;
+}
+[data-sf-wheel] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+[data-sf-dial] {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 12px minmax(0, 1fr);
+  align-items: center;
+  text-align: center;
+  font-size: 1.55rem;
+  font-weight: 560;
+  line-height: 1;
+}
+[data-sf-dial]::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset-inline: 0;
+  height: var(--sf-row);
+  background: var(--sf-selection, #eee);
+  border-radius: var(--sf-button-radius, 999px);
+}
+[data-sf-separator] {
+  position: relative;
+  user-select: none;
+}
+[data-sf-column] {
+  position: relative;
+  height: calc(var(--sf-row) * 5);
+  border-radius: var(--sf-field-radius, 20px);
+  cursor: grab;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  --sf-mask: linear-gradient(transparent, #0007 28%, #000 42% 58%, #0007 72%, transparent);
+  -webkit-mask-image: var(--sf-mask);
+  mask-image: var(--sf-mask);
+}
+[data-sf-column]:active {
+  cursor: grabbing;
+}
+[data-sf-column][aria-disabled="true"] {
+  cursor: default;
+}
+@media not (forced-colors: active) {
+  [data-sf-column]:focus {
+    outline: none;
+  }
+}
+[data-sf-track] {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  margin-top: calc(var(--sf-row) / -2);
+  pointer-events: none;
+}
+[data-sf-track] span {
+  display: grid;
+  place-items: center;
+  height: var(--sf-row);
+}
+@media (max-height: 490px) {
+  [data-sf-column] {
+    height: calc(var(--sf-row) * 3);
+  }
+  [data-sf-wheel] {
+    gap: 6px;
+  }
+  [data-sf-prompt]:has([data-sf-wheel]) {
+    gap: 4px;
+  }
+}
+@media (max-height: 400px) and (min-width: 420px) {
+  [data-sf-wheel]:has([role="radiogroup"]) {
+    grid-template-columns: minmax(0, 1fr) minmax(120px, 0.72fr);
+    align-items: center;
+  }
+}
+@media (forced-colors: active) {
+  [data-sf-column] {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  [data-sf-dial]::before {
+    outline: 2px solid Highlight;
+  }
+}

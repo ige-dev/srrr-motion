@@ -24,19 +24,25 @@ export function connectMotion(
   let height = 0;
   let resize: ResizeObserver | undefined;
   let moving = false;
+  let opacity = 0;
+  let fade: { from: number; to: number; opacity: number } | undefined;
   let gapStart: number | undefined;
   let fit: ReturnType<typeof fitSheet> | undefined;
   let cancel: (() => void) | undefined;
 
   const fraction = (value: number) =>
     sheetFraction(clamp(value, 0, 1), minimum, fit?.first ?? minimum);
+  const dim = (visible: number) => Math.min(1, visible * (placement === "center" ? 1 : 2));
 
   function paint(value: number) {
     const visible = fraction(value);
-    if (backdrop)
-      backdrop.style.opacity = String(
-        Math.min(1, visible * (placement === "center" ? 1 : 2)),
-      );
+    if (backdrop) {
+      if (fade) {
+        const t = clamp((value - fade.from) / (fade.to - fade.from), 0, 1);
+        opacity = fade.opacity + (dim(fraction(fade.to)) - fade.opacity) * t;
+      } else opacity = dim(visible);
+      backdrop.style.opacity = String(opacity);
+    }
     if (placement === "center") {
       panel.style.opacity = String(visible);
       panel.style.transform = `translate3d(0, ${(1 - visible) * 14}px, 0) scale(${0.95 + value * 0.05})`;
@@ -57,7 +63,7 @@ export function connectMotion(
     if (!moving) return;
     const clipped = 1 - Math.max(visible, fit?.first ?? minimum);
     if (floatingMax)
-      panel.style.clipPath = `inset(0 0 ${clipped * 100}% round var(--vf-radius,24px))`;
+      panel.style.clipPath = `inset(0 0 ${clipped * 100}% round var(--vf-radius,32px))`;
     if (footer) footer.style.transform = `translateY(${-clipped * height}px)`;
   }
 
@@ -107,6 +113,11 @@ export function connectMotion(
     done?: () => void,
   ) {
     if (target === 0 && gapStart === 0) gapStart = Math.max(0.001, fraction(progress.get()));
+    // A full-height panel normally saturates the scrim halfway up. On exit
+    // fade from its actual opacity, including a partial drag or a reversal.
+    const from = progress.get();
+    if (backdrop && (target === 0 || fade))
+      fade = from === target ? undefined : { from, to: target, opacity };
     start();
     const finish = () => {
       // The moving sheet uses the tallest viewport. Preserve a scroll to the
@@ -118,6 +129,7 @@ export function connectMotion(
         body.scrollTop > 0 &&
         body.scrollTop + body.clientHeight >= body.scrollHeight - 1;
       moving = false;
+      fade = undefined;
       gapStart = undefined;
       resize?.disconnect();
       panel.style.willChange = "auto";

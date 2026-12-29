@@ -81,6 +81,12 @@ test("GitHub and npm READMEs link to live documentation in the reader's language
         "keyboard#device",
         "hero",
         "fade-zoom",
+        "feedback-provider",
+        "toast",
+        "snackbar",
+        "confirm",
+        "dialog",
+        "time-picker",
       ]) {
         assert.ok(content.includes(base + "/" + route), path + " → " + route);
       }
@@ -102,7 +108,12 @@ test("both languages use local images on GitHub and absolute URLs on npm", () =>
       assert.ok(source.includes('alt="srrr-motion"'));
     }
     assert.doesNotMatch(published, /(?:src="|href="|\]\()\.\//);
-    assert.ok(published.includes("/main/packages/frame/brand/srrr.svg"));
+    assert.ok(local.includes("brand/srrr.svg"));
+    assert.ok(
+      published.includes(
+        `https://cdn.jsdelivr.net/npm/${pkg.name}@${pkg.version}/brand/srrr-npm.svg`,
+      ),
+    );
     assert.ok(published.includes(repository + "/blob/main/"));
     assert.deepEqual(
       published.match(/^## .+$/gm),
@@ -110,4 +121,17 @@ test("both languages use local images on GitHub and absolute URLs on npm", () =>
       "All README sections must be included on npm",
     );
   }
+});
+
+test("the npm logo keeps its contrast independent of the operating system", () => {
+  const logo = "brand/srrr-npm.svg";
+  assert.ok(pkg.files.includes(logo));
+  const image = read("packages/frame/" + logo);
+  assert.doesNotMatch(image, /currentColor|prefers-color-scheme|<style>/i);
+  assert.match(image, /<rect [^>]*fill="#fff"/);
+  assert.match(image, /stroke="#14241c"/);
+  assert.deepEqual(
+    image.match(/<path[^>]+>/g),
+    read("packages/frame/brand/srrr.svg").match(/<path[^>]+>/g),
+  );
 });

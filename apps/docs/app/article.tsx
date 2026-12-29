@@ -18,6 +18,8 @@ import { AdvancedGuide } from "./advanced-guide";
 import { PanGuide } from "./pan-guide";
 import { MotionLab } from "./motion-lab";
 import { WidgetGuide } from "./widget-guide";
+import { FeedbackGuide } from "./feedback-guide";
+import "./feedback.css";
 import { CoreGuide } from "./core-guide";
 import { TransitionGuide } from "./transition-guide";
 import "./advanced.css";
@@ -25,6 +27,30 @@ import "./widgets.css";
 import "./transitions.css";
 
 const descriptions = {
+  "feedback-provider": [
+    "Show a message, ask a question or collect a time from a button anywhere in your app. One provider manages the order, language and theme.",
+    "어느 화면에서든 버튼을 눌러 알림을 띄우고, 필요한 답이나 시간을 받아 보세요. 하나의 프로바이더가 표시 순서와 언어, 테마를 관리합니다.",
+  ],
+  toast: [
+    "Show a short message at the top of the screen. Set status to success or error to play a result sound.",
+    "화면 위쪽에 짧은 문구만 표시합니다. status에 success 또는 error를 지정하면 결과에 맞는 효과음이 납니다.",
+  ],
+  snackbar: [
+    "Pair a message with one useful action at the bottom of the screen. Archive an item and try Undo before the bar closes.",
+    "화면 아래쪽에 알림과 함께 바로 실행할 수 있는 버튼을 표시합니다. 항목을 보관한 다음 알림이 닫히기 전에 되돌려 보세요.",
+  ],
+  confirm: [
+    "Ask for confirmation on a floating card. A check mark signals success. A failed request offers a retry and can vibrate on supported devices.",
+    "하단 카드에서 변경을 확인합니다. 저장하면 체크가 나타나고 실패하면 다시 시도할 수 있습니다. 지원 기기에서는 오류를 진동으로도 알립니다.",
+  ],
+  dialog: [
+    "Collect a name or time in a modal or sheet. Use a 24-hour wheel by default, or add AM/PM. Invalid entries stay editable.",
+    "모달이나 바텀시트에서 이름과 시간을 입력받습니다. 기본 시간 휠은 24시간제이며 오전/오후도 선택할 수 있습니다. 오류가 나도 입력값은 유지됩니다.",
+  ],
+  "time-picker": [
+    "Choose any minute from 00:00 to 23:59 by dragging, tapping or using the arrow keys. Switch to AM/PM or set a minute interval.",
+    "휠을 끌거나 숫자를 눌러 00:00부터 23:59까지 선택하세요. 방향키로 조절하거나 오전/오후 표시와 분 간격을 바꿀 수 있습니다.",
+  ],
   keyboard: [
     "Keep a reply field above the keyboard. Let a long form scroll to the active field and return the sheet to its original height after typing.",
     "키보드 위에 댓글 입력창을 고정합니다. 긴 폼에서는 선택한 입력칸이 보이도록 스크롤하고 키보드를 닫으면 원래 높이로 돌아갑니다.",
@@ -634,6 +660,13 @@ function Content({ topic, lang }: { topic: Topic; lang: Language }) {
           <Code name="Details.tsx" source={samples.hook} />
         </>
       );
+    case "feedback-provider":
+    case "toast":
+    case "snackbar":
+    case "confirm":
+    case "dialog":
+    case "time-picker":
+      return <FeedbackGuide lang={lang} topic={topic} />;
     case "core":
     case "core-api":
       return <CoreGuide lang={lang} reference={topic === "core-api"} />;

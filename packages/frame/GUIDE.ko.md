@@ -388,6 +388,150 @@ export default function Stops() {
 }
 ```
 
+## 피드백과 시간 선택
+
+단독 컴포넌트는 자체 트리거를 제공합니다. 서버 페이지에 넣고 일반 값만 넘기면 필요한 시점에 브라우저가 패널을 엽니다. 기본 언어는 영어입니다. 한국어 버튼에는 `lang="ko"`를 지정하세요.
+
+```tsx
+import { TimePicker, Toast } from "srrr-motion";
+
+export default function Page() {
+  return (
+    <form>
+      <TimePicker
+        lang="ko"
+        name="start"
+        trigger="시작 시간"
+        defaultValue="09:30"
+        min="08:00"
+        max="20:00"
+        step={5}
+        minuteOptions={{ 12: [], 14: [0, 30] }}
+        theme={{ radius: 24, selection: "#e0f3e9" }}
+      />
+      <Toast lang="ko" trigger="알림 보기" message="저장했어요" status="success" />
+    </form>
+  );
+}
+```
+
+기본 범위는 `00:00`부터 `23:59`까지 1분 단위입니다. 시간 선택기는 완료할 때만 24시간제 문자열 `HH:mm`을 반영합니다. `hourCycle={12}`는 오전과 오후 표시를 켭니다. 변경 즉시 반영하려면 `TimeWheel`을 쓰세요. 매시 정각부터 분 간격을 계산합니다. 예제는 12시대를 비우고 14시에는 00분과 30분만 허용합니다. 22:00~02:00처럼 자정을 넘길 수도 있습니다. `srrr-motion/core`의 `createTimeSlots`와 `nearestTime`으로 서버에서도 같은 계산을 하세요. 형식이 틀리거나 가능한 시간이 없으면 RangeError가 발생합니다.
+
+선택한 행의 기본 색은 `#eee`입니다. `theme.selection`으로 배경을 바꾸고 어두운 화면에서는 `theme.color`와의 대비를 확인하세요.
+
+열을 끌거나 가까운 행을 누르거나 마우스 휠과 트랙패드로 스크롤하세요. 한 프레임에 여러 번 돌린 휠 입력은 합산합니다. 처음과 끝에서 방향을 바꾸면 바로 반대로 이동합니다. Tab으로 시와 분을 이동하고 방향키로 값을 바꿉니다. Home과 End는 양 끝으로, Page Up과 Page Down은 다섯 칸씩 이동합니다. [시간 선택기를 직접 사용해 보세요](https://srrr-motion.vercel.app/ko/time-picker).
+
+하단 `Confirm`의 체크 아이콘은 28px이고 터치 영역은 44px입니다. 오류 아이콘은 32px, 성공 아이콘은 48px입니다. `theme.successSize`로 성공 카드의 크기를 바꿀 수 있습니다.
+
+### 대화상자에 시간 선택 넣기
+
+`<Dialog time ... />`은 24시간제입니다. `hourCycle={12}`를 추가하면 오전/오후가 보입니다. `time`에 객체를 전달하면 `TimeWheel`과 같은 설정을 적용할 수 있습니다. 필드 이름은 기본적으로 `time`입니다. 훅에서는 `await dialog({ title: "알림", time: true })`로 엽니다. 두 방식 모두 시간대 변환 없이 현지 시각을 반환합니다. 자정은 `00:00`이고 정오는 `12:00`입니다.
+
+```tsx
+"use client";
+
+import { Dialog } from "srrr-motion";
+
+export default function Alarm({ save }: { save: (time: string) => void }) {
+  return (
+    <Dialog
+      lang="ko"
+      title="알림"
+      trigger="시간 선택"
+      time={{ name: "alarm", defaultValue: "18:30" }}
+      hourCycle={12}
+      onResult={form => {
+        if (form) save(String(form.get("alarm")));
+      }}
+    />
+  );
+}
+```
+
+### 여러 화면에서 호출하기
+
+레이아웃의 body 안에 `<FeedbackProvider lang="ko">{children}</FeedbackProvider>`를 넣으세요. 레이아웃은 서버에 유지할 수 있습니다. 클라이언트 자식에서는 `useFeedback`으로 다섯 메서드를 얻거나 `useToast`, `useSnackbar`, `useConfirm`, `useDialog`, `useTimePicker`로 필요한 함수만 가져옵니다.
+
+```tsx
+"use client";
+
+import { useFeedback } from "srrr-motion";
+
+export default function Edit() {
+  const { dialog, confirm, snackbar } = useFeedback();
+
+  async function rename() {
+    const previous = localStorage.getItem("name") ?? "";
+    const data = await dialog({
+      title: "이름 변경",
+      children: <label>이름<input name="name" defaultValue={previous} required /></label>,
+      validate: form => String(form.get("name")).trim().length < 2
+        ? "두 글자 이상 입력하세요." : null,
+    });
+    if (!data) return;
+    const name = String(data.get("name")).trim();
+    const saved = await confirm({
+      title: "이 이름을 저장할까요?",
+      description: name,
+      onConfirm: () => localStorage.setItem("name", name),
+      theme: { accent: "#20784e", onAccent: "white", buttonRadius: 14 },
+    });
+    if (saved) {
+      snackbar("이름을 저장했어요", {
+        status: "success",
+        sound: { volume: 0.25 },
+        action: { label: "되돌리기", onClick: () => localStorage.setItem("name", previous) },
+        duration: 8000,
+      });
+    }
+  }
+
+  return <button onClick={rename}>이름 변경</button>;
+}
+```
+
+- Toast는 새 알림으로 교체됩니다. `const job = toast("저장 중", { status: "loading" })`을 호출한 뒤 `job.update("저장 완료", { status: "success" })`로 변경하거나 `job.dismiss()`로 닫으세요. Snackbar는 앞의 알림 퇴장 후 나타납니다. 누르고 있거나 포커스가 있으면 시간이 멈춥니다. `duration: 0`은 계속 표시합니다.
+- Confirm, Dialog, TimePicker는 요청 순서대로 열리고 퇴장 후 결과를 반환합니다. 취소하면 확인창은 `false`, 폼과 시간은 `null`을 받습니다. 단독 컴포넌트에서는 `onResult`를 쓰세요.
+- `onConfirm(signal)`, `onSubmit(data, signal)`에서 false를 반환하거나 오류가 발생하면 재시도할 수 있습니다. 요청에 signal을 넘기세요. 창을 취소하면 중단 신호를 보냅니다. 입력값은 서버에서도 확인하세요.
+- 기본 `Confirm`은 배경을 계속 조작할 수 있는 하단 카드입니다. 체크를 누르거나 Enter로 확인하세요. 질문은 바깥을 누르면 닫힙니다. 오류가 나면 다시 시도할 수 있습니다. 취소 버튼이 필요하면 `cancelLabel`을 지정하세요. 배경을 막으려면 `placement="center"` 또는 `"bottom"`을 선택하세요.
+- 결과만 보여 주려면 `confirm({ status: "success" })` 또는 `confirm({ status: "error", title: "저장하지 못했어요" })`를 사용합니다. 성공 체크는 1.2초 뒤 사라집니다. `successDuration: 0`이면 제목과 닫기 버튼이 남습니다. `successIcon`과 `errorIcon`으로 아이콘을 바꿉니다.
+- Toast는 직접 `icon`을 넣어야 아이콘이 보입니다. `status`는 효과음과 화면 읽기에도 쓰입니다. Snackbar는 기본 상태 아이콘을 표시하며 `icon={null}`로 숨길 수 있습니다.
+- 가장 가까운 프로바이더의 설정을 JSX와 훅이 함께 사용합니다. `themes.timePicker`는 `TimeWheel`에도 적용됩니다. 각 컴포넌트와 개별 요청에서 지원하는 설정을 다시 지정할 수 있습니다. 앱 글꼴을 쓰려면 `theme.fontFamily`를 `"inherit"`로 지정하세요.
+- 공통 색상은 프로바이더의 `theme`, 개별 설정은 `themes={{ toast: {...}, confirm: {...} }}`에 넣고 호출할 때 다시 조절할 수 있습니다. 기존 패널 테마에 `accent`, `onAccent`, `danger`, `onDanger`, `success`, `subtle`, `muted`, `selection`, `offset`, `fontFamily`, `buttonRadius`, `fieldRadius`, `successSize`를 사용할 수 있습니다. 모서리 반경은 기본 패널 32px, 스낵바 28px, 입력칸 20px입니다. 기본 글꼴은 각 기기의 시스템 글꼴입니다.
+- 공식 문서의 **피드백**에서 예제를 체험하세요. 휴대폰에서는 입력 중 포커스 이동, 창을 연 채 화면 회전, 스와이프 놓기, 동작 줄이기를 켠 채 닫기도 점검하세요.
+
+### 효과음과 진동
+
+`Toast`, `Snackbar`, `Confirm`에 `status="success"` 또는 `status="error"`를 지정할 때만 효과음이 납니다. 상태를 생략하거나 `info`, `loading`을 쓰면 무음입니다. 로딩 알림을 결과로 바꾸면 효과음이 한 번 납니다. 같은 알림에 같은 상태를 다시 지정해도 반복되지 않습니다.
+
+`onConfirm`을 쓰는 질문에서는 저장, 실패, 재시도 모두 조용히 처리됩니다. 소리로 결과를 알리려면 `confirm({ status: "success" })` 또는 `toast("저장했어요", { status: "success" })`를 호출하세요. `Dialog`, `TimePicker`, `PullToRefresh`에는 효과음이 없습니다. `sound={false}`로 음소거하거나 `sound={{ error: false }}`로 성공음만 남기세요. 오류 진동은 `haptics={false}`로 따로 끕니다.
+
+탭이나 클릭에서 요청을 시작하세요. 브라우저 권한, 기기 설정, 백그라운드 상태에 따라 효과가 제한되므로 결과는 화면에도 표시하세요. iOS Safari는 [웹 진동 API](https://caniuse.com/vibration)를 지원하지 않습니다. 앱에 포함한 웹뷰에서는 클라이언트 컴포넌트에 앱의 네이티브 진동 함수를 넘길 수 있습니다.
+
+```tsx
+"use client";
+
+import { FeedbackProvider } from "srrr-motion";
+import type { ReactNode } from "react";
+
+export default function Feedback({ children, pulse }: {
+  children: ReactNode;
+  pulse?: (event: "error") => void;
+}) {
+  return (
+    <FeedbackProvider
+      lang="ko"
+      sound={{ volume: 0.25 }}
+      haptics={pulse ?? true}
+      theme={{ radius: 32, buttonRadius: 999, fieldRadius: 20 }}
+      themes={{ snackbar: { radius: 28 }, confirm: { successSize: 86 } }}
+    >
+      {children}
+    </FeedbackProvider>
+  );
+}
+```
+
 ## 자주 쓰는 모바일 동작
 
 ### 밀어서 작업 열기
@@ -790,7 +934,9 @@ MotionFrame은 닫힌 자세에서 `via`의 각 지점을 지나 열린 자세�
 
 - `gesture.projection`은 0~0.5초 범위로, 0이면 거리만으로 위치를 고릅니다. `gesture.snapMode`를 `adjacent`로 두면 닫기를 포함해 한 번에 한 단계씩 움직입니다.
 - `gesture.dismissThreshold`는 가장 낮은 열린 위치에서 얼마나 내려야 닫히는지 정합니다. 놓을 때의 속도를 반영하며 0~1 사이의 값입니다.
-- `spring`이 기본값입니다. `snapSpring`과 `exitSpring`으로 위치 변경과 닫기 동작에 필요한 속성만 덮어씁니다. `springFromResponse(0.45, 0.9)`는 감쇠가 없을 때 주기 0.45초와 감쇠비 0.9를 뜻합니다. 주기와 실제 정착 시간은 다릅니다. 세 번째 인수로 질량을 지정할 수 있습니다.
+- 스프링을 따로 지정하지 않으면 패널을 열 때 강성 380, 감쇠 36, 질량 1을 사용합니다. 닫을 때는 620, 44, 1을 사용합니다. 시트와 드로어의 배경은 패널이 닫히기 시작할 때부터 함께 옅어집니다.
+- `spring`으로 열기와 닫기에 공통으로 쓸 값을 지정합니다. `snapSpring`과 `exitSpring`은 위치를 바꾸거나 닫을 때 지정한 속성만 덮어씁니다. 이전 버전의 닫기 속도를 유지하려면 `exitSpring={{ stiffness: 380, damping: 36, mass: 1 }}`을 지정하세요.
+- `springFromResponse(0.45, 0.9)`는 감쇠가 없을 때 주기 0.45초와 감쇠비 0.9를 뜻합니다. 주기와 실제 정착 시간은 다릅니다. 세 번째 인수로 질량을 지정할 수 있습니다.
 
 ### 픽셀 단위로 드래그하기
 
@@ -912,7 +1058,9 @@ export default function Filter() {
 **구버전 Motion의 타입 호환성**  
 React 18.3.1, Motion 12.23.0, framer-motion 12.43.0, csstype 3.2.4 조합에서 `motion/react`를 직접 가져오면 엄격한 타입 검사 중 `pathLength` 충돌로 TS2320이 발생할 수 있습니다. Motion만 가져온 파일에서도 재현됐습니다. 같은 환경에서 srrr API는 통과했습니다. `motion/react`도 직접 사용한다면 React 18.3.1과 19.3.1에서 통과한 Motion 15.0.3 조합을 참고하세요.
 
-미리보기 버전에서 업데이트할 때는 `srrr-motion`을 설치하고 가져오는 경로를 `srrr-motion`, `srrr-motion/motion`, `srrr-motion/core`로 바꾸세요. 이전 전역 스타일시트 import는 지워도 됩니다. 기존 `--vf-*` CSS 변수와 `data-vf-*` 선택자, 정지 위치, 모션 기본값은 유지됩니다. 브라우저의 기본 스크롤바는 `scrollbar="native"`로 선택할 수 있습니다. `srrr-motion/styles.css` 경로와 `showHandle`은 호환을 위해 유지합니다. 새 코드에서는 `handle={false}`로 손잡이와 여백을 함께 지우세요.
+0.7.0에서는 패널과 알림, 표시 상태를 바꾸는 전환 훅의 기본 닫기 시간이 짧아졌습니다. 직접 지정한 스프링과 iOS·Android 프리셋은 이전과 같습니다. 후속 동작은 패널의 `onAfterClose` 또는 전환 훅의 `present`를 기준으로 처리하면 애니메이션 시간에 맞춰 타이머를 둘 필요가 없습니다.
+
+`--vf-*` CSS 변수와 `data-vf-*` 선택자, 정지 위치, import 경로는 그대로 사용할 수 있습니다. 스타일시트 import는 선택 사항입니다. 브라우저 기본 스크롤바는 `scrollbar="native"`로 선택할 수 있습니다. 기존 `showHandle`도 지원합니다. 새 코드에서는 `handle={false}`로 손잡이와 여백을 함께 지우세요.
 
 기본 UI는 브라우저 모달 대화상자, Pointer Events, ResizeObserver와 CSS 레이어를 사용합니다. iOS와 Android 프리셋은 설정을 바꿀 수 있는 웹 모션입니다. 대상 기기에서 안전 영역, 가상 키보드, 화면 읽기 도구와 스크롤을 확인하세요.
 

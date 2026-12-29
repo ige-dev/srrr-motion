@@ -1,5 +1,12 @@
 import { StrictMode, useEffect, useState } from "react";
 export { keyboardFixture } from "./keyboard-fixture";
+export {
+  feedbackFixture,
+  defaultFeedbackFixture,
+  mountFeedbackFixture,
+  controlledFeedbackFixture,
+  themedFeedbackFixture,
+} from "./feedback-fixture";
 export { navigationFixture } from "./navigation-fixture";
 export { transitionFixture } from "./transitions-fixture";
 import {

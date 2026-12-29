@@ -10,11 +10,16 @@ import { FrameStyles } from "./FrameStyles.js";
 import { motionValue } from "motion";
 import { FrameContext } from "./context.js";
 import { Handle } from "./Handle.js";
-import { mountDialog, useBrowserLayout, useMotionPreference } from "./browser.js";
+import {
+  mountDialog,
+  refreshNotices,
+  useBrowserLayout,
+  useMotionPreference,
+} from "./browser.js";
 import { bindDrag } from "./drag.js";
 import { followKeyboard } from "./keyboard-browser.js";
 import { connectMotion } from "./motion.js";
-import { gestureSettings, snapStops, springOptions } from "./physics.js";
+import { DEFAULT_EXIT_SPRING, gestureSettings, snapStops, springOptions } from "./physics.js";
 import { useStops } from "./stops.js";
 
 type RuntimeProps = Omit<FrameProps, "theme"> & {
@@ -117,7 +122,11 @@ function Layer({
   const instant = motion === "instant" || Boolean(reduced);
   const options = springOptions(spring);
   const settling = snapSpring ? springOptions({ ...options, ...snapSpring }) : options;
-  const leaving = exitSpring ? springOptions({ ...options, ...exitSpring }) : options;
+  const leaving = exitSpring
+    ? springOptions({ ...options, ...exitSpring })
+    : spring
+      ? options
+      : DEFAULT_EXIT_SPRING;
   const dialog = useRef<HTMLDialogElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
@@ -145,6 +154,7 @@ function Layer({
       refresh.current?.();
       latest.current.onAfterOpen?.();
     }
+    refreshNotices();
     latest.current.snap.complete();
   }
 

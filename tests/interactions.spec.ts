@@ -67,6 +67,8 @@ test("preview tabs, spring controls, code view, reset, zoom, and close policies"
   await expect(button(page, "50%")).toHaveAttribute("aria-pressed", "true");
   await button(page, "Modal").click();
   await button(page, "추가").click();
+  // The reopen button is below the outgoing panel until the exit completes.
+  await expect(page.locator(".scene .demo-modal")).toHaveCount(0);
   await button(page, "Modal 열기").click();
   await expect(button(page, "삭제")).toBeVisible();
   await button(page, "Drawer").click();

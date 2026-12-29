@@ -1,6 +1,7 @@
 import { useRef, type PointerEvent, type MouseEvent, type HTMLAttributes } from "react";
 import { beginGesture, captureDrag, interactive, type Gesture } from "./gesture.js";
 import { useBrowserLayout } from "./browser.js";
+import { controlStyle } from "./appearance.js";
 
 export type DragProps = Pick<
   HTMLAttributes<HTMLElement>,
@@ -80,6 +81,7 @@ export function useDragSurface(
   return {
     style: enabled
       ? {
+          ...controlStyle,
           touchAction: axis === "x" ? "pan-y pinch-zoom" : "pan-x pinch-zoom",
           userSelect: "none",
         }

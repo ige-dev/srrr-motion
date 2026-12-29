@@ -1,6 +1,5 @@
-import { firstEditor, isEditor, isIOSWebKit } from "./editors.js";
+import { firstEditor, isIOSWebKit } from "./editors.js";
 import { beginIOSFocus } from "./ios-focus.js";
-import { rememberStyles } from "./inline-styles.js";
 import type { InitialFocus } from "./types.js";
 import { lockScroll } from "./scroll-lock.js";
 import { useEffect, useLayoutEffect, useSyncExternalStore } from "react";
@@ -55,40 +54,25 @@ export function hideDialogBackdrop(dialog: HTMLDialogElement) {
   };
 }
 
-// A touch click can leave :focus-visible on both the initial modal control
-// and the button restored by dialog.close(), especially on WebKit.
-const pointerOpeners = new WeakSet<HTMLElement>();
-
-export function focusTrigger(button: HTMLButtonElement, pointer: boolean) {
-  if (pointer) pointerOpeners.add(button);
-  else pointerOpeners.delete(button);
-  button.focus({ preventScroll: true });
+// Native dialogs make everything outside the top layer inert. Keep notices in
+// the active dialog without cloning them or resetting their dismissal timers.
+const layers = new Set<HTMLDialogElement>();
+const layerListeners = new Set<() => void>();
+export function refreshNotices() {
+  layerListeners.forEach((sync) => sync());
 }
-
-function quietPointerFocus(node: Element | null) {
-  if (
-    !(node instanceof HTMLElement) ||
-    node.isContentEditable ||
-    !node.matches(":focus") ||
-    node.style.outlineStyle === "none"
-  )
-    return;
-  if (!node.matches("button, dialog, a[href], [role=button], [role=slider]")) return;
-  const restore = rememberStyles(node.style, ["outline-style"]);
-  const clear = () => {
-    node.removeEventListener("blur", clear);
-    node.removeEventListener("keydown", clear, true);
-    if (node.style.outlineStyle === "none") restore();
+export function watchDialog(listener: (target: HTMLElement) => void) {
+  const sync = () => listener(Array.from(layers).at(-1) ?? document.body);
+  layerListeners.add(sync);
+  sync();
+  return () => {
+    layerListeners.delete(sync);
   };
-  node.style.outlineStyle = "none";
-  node.addEventListener("blur", clear);
-  node.addEventListener("keydown", clear, true);
 }
 
 export function mountDialog(dialog: HTMLDialogElement, initialFocus: InitialFocus = "auto") {
   const root = dialog.getRootNode() as Document | ShadowRoot;
   const previous = root.activeElement;
-  let pointer = previous instanceof HTMLElement && pointerOpeners.has(previous);
   // Let showModal choose the right focus target in one step. Blurring a field
   // after showModal can already have started a virtual keyboard animation.
   const editor = firstEditor(dialog);
@@ -120,30 +104,21 @@ export function mountDialog(dialog: HTMLDialogElement, initialFocus: InitialFocu
     if (autofocus) editor.autofocus = false;
   }
 
+  layers.add(dialog);
+  refreshNotices();
   const endFocus =
     focusInput && isIOSWebKit() ? beginIOSFocus(window.visualViewport) : undefined;
   if (focusInput) editor.focus({ preventScroll: true });
-  if (pointer) quietPointerFocus(root.activeElement);
-  function pressed() {
-    pointer = true;
-  }
-  function keyed(event: KeyboardEvent) {
-    if (event.key === "Tab" || event.key === "Escape" || !isEditor(root.activeElement))
-      pointer = false;
-  }
-  dialog.addEventListener("pointerdown", pressed, true);
-  dialog.addEventListener("keydown", keyed, true);
 
   return () => {
     endFocus?.();
-    dialog.removeEventListener("pointerdown", pressed, true);
-    dialog.removeEventListener("keydown", keyed, true);
     const restore =
       dialog.contains(root.activeElement) || root.activeElement === document.body;
+    layers.delete(dialog);
+    refreshNotices();
     dialog.close();
     if (restore && previous instanceof HTMLElement && previous.isConnected) {
       previous.focus({ preventScroll: true });
-      if (pointer) quietPointerFocus(previous);
     }
     unlock();
   };

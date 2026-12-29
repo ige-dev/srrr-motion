@@ -117,13 +117,23 @@ test("headless springs interrupt cleanly and never trigger a React commit per fr
 test("custom presence keeps the dialog modal through reversal and respects native form close", async ({
   page,
 }) => {
+  const time = new Date("2026-01-01T12:00:00Z");
+  await page.clock.install({ time });
   const errors = await hydrate(page, "customFixture");
   const events = () => page.evaluate(() => window.changes);
   await page.getByText("Launch").click();
   await expect.poll(events).toEqual(["entered"]);
+
+  // Reverse four frames into the exit, independent of automation latency.
+  await page.clock.pauseAt(new Date(time.getTime() + 30000));
   await page.keyboard.press("Escape");
-  await expect.poll(events).toEqual(["entered", "escape"]);
+  await page.clock.runFor(64);
+  expect(await events()).toEqual(["entered", "escape"]);
+  const progress = await page.evaluate(() => window.lastFrame);
+  expect(progress).toBeGreaterThan(0);
+  expect(progress).toBeLessThan(1);
   await page.evaluate(() => window.openPanel(true));
+  await page.clock.resume();
   await expect.poll(events).toEqual(["entered", "escape", "entered"]);
   await expect(page.locator("dialog")).toHaveCount(1);
   await expect(page.locator("html")).toHaveCSS("overflow", "hidden");

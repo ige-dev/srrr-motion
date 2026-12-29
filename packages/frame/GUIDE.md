@@ -388,6 +388,148 @@ export default function Stops() {
 }
 ```
 
+## Feedback and time selection
+
+A standalone component owns its trigger. Import it in a server page and pass plain values. The browser opens the panel on demand. Set `lang="ko"` for Korean labels. The English labels are the default.
+
+```tsx
+import { TimePicker, Toast } from "srrr-motion";
+
+export default function Page() {
+  return (
+    <form>
+      <TimePicker
+        lang="en"
+        name="start"
+        trigger="Start time"
+        defaultValue="09:30"
+        min="08:00"
+        max="20:00"
+        step={5}
+        minuteOptions={{ 12: [], 14: [0, 30] }}
+        theme={{ radius: 24, selection: "#e0f3e9" }}
+      />
+      <Toast lang="en" trigger="Show toast" message="Saved" status="success" />
+    </form>
+  );
+}
+```
+
+By default you can select any minute from `00:00` to `23:59`. The picker commits a 24-hour `HH:mm` string only on Done. Switch the display with `hourCycle={12}`. Use `TimeWheel` to apply changes immediately. Each hour starts at minute 0. The example disables noon and restricts 14:00 to two choices. An overnight range such as 22:00–02:00 works too. The server-safe `createTimeSlots` and `nearestTime` helpers in `srrr-motion/core` use the same rules. Invalid input and empty schedules throw a RangeError.
+
+The selected row uses `#eee` by default. Set `theme.selection` to match your palette. Check the contrast with `theme.color` on a dark surface.
+
+Drag either column, tap a nearby row or scroll with a mouse or trackpad. Fast wheel steps are combined for each frame. At an end stop, reversing moves back immediately. Tab switches columns, the arrow keys change the value, Home and End jump to the limits and Page Up and Page Down move five choices. [Try the time picker](https://srrr-motion.vercel.app/time-picker).
+
+A floating `Confirm` uses a 28 px check inside a 44 px button. The error icon is 32 px and the success icon is 48 px. `theme.successSize` controls the size of the compact card.
+
+### Add time to a dialog
+
+Use `<Dialog time ... />` for the 24-hour wheel. Add `hourCycle={12}` to show AM/PM. Pass an object to `time` for the same options as `TimeWheel`. A field defaults to the name `time`. When using the hook, call `await dialog({ title: "Reminder", time: true })`. Both modes return local time without converting time zones. Midnight is `00:00` and noon is `12:00`.
+
+```tsx
+"use client";
+
+import { Dialog } from "srrr-motion";
+
+export default function Alarm({ save }: { save: (time: string) => void }) {
+  return (
+    <Dialog
+      title="Reminder"
+      trigger="Pick a time"
+      time={{ name: "alarm", defaultValue: "18:30" }}
+      hourCycle={12}
+      onResult={form => {
+        if (form) save(String(form.get("alarm")));
+      }}
+    />
+  );
+}
+```
+
+### Ask from any component
+
+Place `<FeedbackProvider>{children}</FeedbackProvider>` inside your layout’s body. You can keep the layout on the server. In a client child, read all five methods with `useFeedback`, or import only `useToast`, `useSnackbar`, `useConfirm`, `useDialog` or `useTimePicker`. Each hook returns the corresponding function. Set the provider’s `lang` to match your application.
+
+```tsx
+"use client";
+
+import { useFeedback } from "srrr-motion";
+
+export default function Edit() {
+  const { dialog, confirm, snackbar } = useFeedback();
+
+  async function rename() {
+    const previous = localStorage.getItem("name") ?? "";
+    const data = await dialog({
+      title: "Edit name",
+      children: <label>Name<input name="name" defaultValue={previous} required /></label>,
+      validate: form => String(form.get("name")).trim().length < 2
+        ? "Enter at least two characters." : null,
+    });
+    if (!data) return;
+    const name = String(data.get("name")).trim();
+    const saved = await confirm({
+      title: "Save this name?",
+      description: name,
+      onConfirm: () => localStorage.setItem("name", name),
+      theme: { accent: "#20784e", onAccent: "white", buttonRadius: 14 },
+    });
+    if (saved) {
+      snackbar("Name saved", {
+        status: "success",
+        sound: { volume: 0.25 },
+        action: { label: "Undo", onClick: () => localStorage.setItem("name", previous) },
+        duration: 8000,
+      });
+    }
+  }
+
+  return <button onClick={rename}>Rename</button>;
+}
+```
+
+- A new Toast replaces the previous one. Call `const job = toast("Saving", { status: "loading" })`, then `job.update("Saved", { status: "success" })` or `job.dismiss()`. A Snackbar waits until the previous one exits. Hold or focus it to pause the timer. Set `duration: 0` for a persistent action.
+- Confirm, Dialog and TimePicker wait their turn. Cancellation returns `false` for a decision and `null` for a form or time. Results arrive after the exit. A standalone component can use `onResult` to receive the same values.
+- Return `false` or reject in `onConfirm(signal)` or `onSubmit(data, signal)` to offer a retry. Pass the signal to your request. Cancelling a pending panel aborts the signal. Also validate inputs on your server.
+- The default `Confirm` is a non-blocking bottom card. Tap its check or press Enter to accept. Outside taps close a question. An error remains available for retry. Pass `cancelLabel` for a dedicated cancel button, or use `placement="center"` or `"bottom"` to require a modal decision.
+- For an existing outcome, use `confirm({ status: "success" })` or `confirm({ status: "error", title: "Could not save" })`. The check stays for 1200 ms. Set `successDuration: 0` to keep a titled result until closed. Use `successIcon` and `errorIcon` to replace the marks.
+- A Toast is text-only unless you set `icon`. Set `status` for sounds and screen reader announcements. Snackbar also uses a status icon by default. Set `icon={null}` to remove it.
+- The nearest provider supplies defaults to JSX and hook calls. `themes.timePicker` also applies to `TimeWheel`. Individual components and requests can override the feedback settings they support. Set `theme.fontFamily` to `"inherit"` for the app font.
+- Use `theme` for shared colors or `themes={{ toast: {...}, confirm: {...} }}` on the provider. Per-call overrides win. `accent`, `onAccent`, `danger`, `onDanger`, `success`, `subtle`, `muted`, `selection`, `offset`, `fontFamily`, `buttonRadius`, `fieldRadius` and `successSize` complement the panel theme. Default panels have a 32 px radius, snackbars 28 px and input fields 20 px. By default, text uses the operating system’s UI font.
+- Try the demos under **Feedback** in the docs. On a phone, test changing focus while typing, rotating with a panel open, releasing a swipe and closing with reduced motion enabled.
+
+### Sounds and vibration
+
+Only `Toast`, `Snackbar` and `Confirm` play a sound when you explicitly set `status="success"` or `status="error"`. A missing status, `info` and `loading` are silent. Updating a loading message to a result plays one cue. Repeating the same status on that message does not replay it.
+
+A question with `onConfirm` stays silent during submission, failure and retry. To announce a result, use `confirm({ status: "success" })` or `toast("Saved", { status: "success" })`. `Dialog`, `TimePicker` and `PullToRefresh` do not play sounds. Set `sound={false}` to mute cues or `sound={{ error: false }}` to allow only success. Use `haptics={false}` to disable error vibration independently.
+
+Use a tap or click to start a request. Browser policy, device settings and background tabs can prevent playback. Keep the visual message. Safari on iOS does not expose the [Vibration API](https://caniuse.com/vibration). An embedded app can supply its own bridge from a Client Component.
+
+```tsx
+"use client";
+
+import { FeedbackProvider } from "srrr-motion";
+import type { ReactNode } from "react";
+
+export default function Feedback({ children, pulse }: {
+  children: ReactNode;
+  pulse?: (event: "error") => void;
+}) {
+  return (
+    <FeedbackProvider
+      sound={{ volume: 0.25 }}
+      haptics={pulse ?? true}
+      theme={{ radius: 32, buttonRadius: 999, fieldRadius: 20 }}
+      themes={{ snackbar: { radius: 28 }, confirm: { successSize: 86 } }}
+    >
+      {children}
+    </FeedbackProvider>
+  );
+}
+```
+
 ## Common mobile interactions
 
 ### Swipe actions
@@ -790,7 +932,9 @@ MotionFrame interpolates from the closed pose through each `via` entry to the op
 
 - `gesture.projection` is a time in seconds from 0 to 0.5. Zero selects by distance. Set `gesture.snapMode` to `adjacent` to move one step per swipe, including dismissal.
 - `gesture.dismissThreshold` is the fraction of the smallest open position to pull toward closed, including release velocity. Use a number from 0 to 1.
-- `spring` sets the baseline. `snapSpring` and `exitSpring` override selected properties on stop changes and dismissal. Use `springFromResponse(0.45, 0.9)` for a 0.45 second undamped period and 0.9 damping ratio. The period differs from the settling time. The optional third argument sets mass.
+- With no spring props, a panel opens at stiffness 380, damping 36 and mass 1. It closes at 620, 44 and 1. The sheet and drawer backdrops start fading with the closing panel.
+- Pass `spring` to share one base across both directions. `snapSpring` and `exitSpring` override individual base values for changes of stop and dismissal. To preserve the earlier exit curve, pass `exitSpring={{ stiffness: 380, damping: 36, mass: 1 }}`.
+- Use `springFromResponse(0.45, 0.9)` for a 0.45 second undamped period and 0.9 damping ratio. The period differs from the settling time. The optional third argument sets mass.
 
 ### Drag in pixels
 
@@ -911,7 +1055,9 @@ Call `useFrame()` inside a panel for `close`, `closeThen(run)`, `snapTo(index)`,
 
 **Older Motion types.** In an app using React 18.3.1, Motion 12.23.0, framer-motion 12.43.0 and csstype 3.2.4, a direct `motion/react` import can report TS2320 for `pathLength` during strict type checking. We reproduced this with Motion alone. The srrr APIs passed on that combination. When importing `motion/react` directly, Motion 15.0.3 passed with React 18.3.1 and 19.3.1.
 
-When moving from a preview, install `srrr-motion` and use `srrr-motion`, `srrr-motion/motion` or `srrr-motion/core` in imports. You can remove the old stylesheet import. The existing `--vf-*` CSS variables, `data-vf-*` selectors, snap points and motion defaults still work. For the original browser scrollbar, pass `scrollbar="native"`. The optional `srrr-motion/styles.css` export and `showHandle` are retained for compatibility. Prefer `handle={false}` to remove the grip and its space.
+In 0.7.0 the default exit is shorter for panels, notices and visibility transitions. Explicit springs and the iOS and Android presets keep their tuning. Use `onAfterClose` on a panel or `present` on a transition hook to coordinate cleanup instead of guessing a duration.
+
+The `--vf-*` CSS variables, `data-vf-*` selectors, snap points and import paths remain compatible. The stylesheet import is optional. For the original browser scrollbar, pass `scrollbar="native"`. Existing `showHandle` props still work. Use `handle={false}` to remove the grip and its space.
 
 The preset UI uses native modal dialogs, Pointer Events, ResizeObserver and CSS cascade layers. The iOS and Android presets are tunable web motion profiles. Check safe areas, virtual keyboards, screen readers and scrolling on your target devices.
 
