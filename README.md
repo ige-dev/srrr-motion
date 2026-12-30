@@ -87,6 +87,8 @@ In the Next.js App Router, this page stays a Server Component. srrr handles gest
 | Validate text and time fields | [`Dialog`](https://srrr-motion.vercel.app/dialog) | `useDialog` |
 | Choose a time in a sheet or inline | [`TimePicker`](https://srrr-motion.vercel.app/time-picker) · `TimeWheel` | `useTimePicker` |
 
+Custom toast icons align with the first line of text. Long messages wrap without a visible scrollbar. If a toast or snackbar runs out of room, scroll the text to read the rest. Use `duration: 0` to keep it open until dismissed.
+
 This example saves a time in this browser after you confirm. Cancel to keep the previous time or choose Undo to restore it. The example uses browser storage only.
 
 ```tsx

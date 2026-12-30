@@ -603,6 +603,22 @@ export function Guide({ topic, lang }: { topic: GuideTopic; lang: Language }) {
     case "changelog":
       return (
         <>
+          <h2>{t("v0.7.1 · Toast layout and scrolling", "v0.7.1 · 토스트 정렬과 스크롤")}</h2>
+          <p>
+            {t(
+              "Custom toast icons line up with the first line of text as fonts load or the message wraps. Long messages scroll without a visible scrollbar. Swipe from the edge of the notification to dismiss it.",
+              "웹폰트가 로드되거나 문구가 여러 줄로 바뀌어도 토스트 아이콘은 첫 줄의 글자와 나란히 정렬됩니다. 긴 알림은 스크롤바 없이 본문을 밀어 읽고, 가장자리에서 밀어 닫을 수 있습니다.",
+            )}
+          </p>
+          <p>
+            {t(
+              'Dialog, TimePicker and modal Confirm hide scrollbars by default. Pass scrollbar="auto" to show a bar while scrolling.',
+              'Dialog, TimePicker와 모달 형태의 Confirm도 기본적으로 스크롤바를 숨깁니다. 스크롤할 때만 표시하려면 scrollbar="auto"를 지정하세요.',
+            )}
+          </p>
+          <Link href={href(lang, "toast")}>
+            {t("See Toast options →", "토스트 옵션 보기 →")}
+          </Link>
           <h2>{t("v0.7.0 · Feedback and time selection", "v0.7.0 · 피드백과 시간 선택")}</h2>
           <p>
             {t(

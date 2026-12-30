@@ -87,6 +87,8 @@ Next.js App Router에서는 이 페이지를 서버 컴포넌트로 유지할 �
 | 입력값과 시간 선택, 폼 검증 | [`Dialog`](https://srrr-motion.vercel.app/ko/dialog) | `useDialog` |
 | 시트 또는 본문에서 시간 선택 | [`TimePicker`](https://srrr-motion.vercel.app/ko/time-picker) · `TimeWheel` | `useTimePicker` |
 
+토스트에 아이콘을 넣으면 첫 줄의 글자와 나란히 정렬됩니다. 긴 알림은 자동으로 줄이 바뀌며 스크롤바는 보이지 않습니다. 토스트나 스낵바에 문구가 다 들어가지 않으면 본문을 밀어 나머지를 읽을 수 있습니다. 직접 닫을 때까지 유지하려면 `duration: 0`을 지정하세요.
+
 아래 예제는 시간을 선택한 뒤 확인을 누르면 이 브라우저에 저장합니다. 취소하면 기존 시각이 유지됩니다. 저장 후에는 되돌리기로 복원할 수 있습니다. 기기 알람을 등록하거나 서버로 전송하지 않습니다.
 
 ```tsx

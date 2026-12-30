@@ -139,14 +139,25 @@ export function PromptBody({
   );
 }
 
-export function promptStyles(
-  { theme, style, motion }: FeedbackOptions,
-  styles: FrameProps["styles"],
-) {
+export function promptPanelProps({
+  theme,
+  style,
+  motion,
+  styles,
+  className,
+  scrollbar,
+}: FeedbackOptions & Pick<FrameProps, "styles" | "scrollbar">) {
   return {
-    ...feedbackStyle(theme),
-    ...(motion === "instant" && { "--sf-animation": "none" }),
-    ...style,
-    ...styles?.panel,
+    // Keep native scrolling without loading a rail unless the caller requests one.
+    scrollbar: scrollbar ?? ("native" as const),
+    className: scrollbar
+      ? className
+      : ["srrr-prompt-scroll", className].filter(Boolean).join(" "),
+    style: {
+      ...feedbackStyle(theme),
+      ...(motion === "instant" && { "--sf-animation": "none" }),
+      ...style,
+      ...styles?.panel,
+    },
   };
 }

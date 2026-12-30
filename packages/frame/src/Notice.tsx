@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { useBrowserLayout } from "./browser.js";
 import { prepareSound, useOutcomeFeedback, type FeedbackEffects } from "./sound.js";
 import { useNoticeHost } from "./notice-layout.js";
+import { alignToastText } from "./toast-text.js";
 import { useSpringController } from "./controller.js";
 import { useDragSurface } from "./pointer.js";
 import { clamp } from "./physics.js";
@@ -155,6 +156,7 @@ function VisibleNotice(
     close,
   } = props;
   const toast = kind === "toast";
+  const withIcon = toast && icon != null && typeof icon !== "boolean" && icon !== "";
   const duration = props.duration ?? (status === "loading" ? 0 : toast ? 2400 : 5500);
   const closable = props.closable ?? (!toast || duration === 0);
   const host = useNoticeHost();
@@ -188,15 +190,32 @@ function VisibleNotice(
   );
   useBrowserLayout(() => {
     if (!node) return;
+    const label = withIcon ? node.querySelector<HTMLElement>("[data-sf-message]") : null;
+    const fonts = label?.ownerDocument.fonts;
     function measure() {
       setDistance(Math.max(44, node!.offsetHeight + 18));
+      if (label) alignToastText(label);
     }
     measure();
     const observer =
       typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
     observer?.observe(node);
-    return () => observer?.disconnect();
-  }, [node]);
+    if (label) observer?.observe(label);
+    fonts?.addEventListener("loadingdone", measure);
+    return () => {
+      observer?.disconnect();
+      fonts?.removeEventListener("loadingdone", measure);
+      label?.style.removeProperty("--sf-ink-offset");
+    };
+  }, [
+    node,
+    withIcon,
+    message,
+    theme?.fontFamily,
+    theme?.lineHeight,
+    props.className,
+    props.style,
+  ]);
 
   useBrowserLayout(() => {
     if (!node) return;
@@ -232,6 +251,21 @@ function VisibleNotice(
     ...theme,
   };
   if (!host) return null;
+  const messageNode = (
+    <span
+      data-sf-message=""
+      role={status === "error" ? "alert" : "status"}
+      aria-atomic="true"
+      onPointerDown={(event) => {
+        // Let long text scroll instead of dragging the whole notice. Ignore rounding.
+        const text = event.currentTarget;
+        if (swipe && text.scrollHeight > text.clientHeight + 1) event.stopPropagation();
+      }}
+    >
+      {withIcon && <span data-sf-baseline="" aria-hidden="true" />}
+      {message}
+    </span>
+  );
   return createPortal(
     <div
       data-sf-anchor={kind}
@@ -260,14 +294,17 @@ function VisibleNotice(
         className={props.className}
         style={{ ...surfaceStyle(palette), ...drag.style, ...props.style }}
       >
-        {icon === undefined && !toast ? <Mark key={status} status={status} /> : icon}
-        <span
-          data-sf-message=""
-          role={status === "error" ? "alert" : "status"}
-          aria-atomic="true"
-        >
-          {message}
-        </span>
+        {toast ? (
+          <span data-sf-toast-content="">
+            {withIcon && <span data-sf-toast-icon="">{icon}</span>}
+            {messageNode}
+          </span>
+        ) : (
+          <>
+            {icon === undefined ? <Mark key={status} status={status} /> : icon}
+            {messageNode}
+          </>
+        )}
         {action && (
           <button
             type="button"

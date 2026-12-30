@@ -1,4 +1,4 @@
-# [<img src="https://cdn.jsdelivr.net/npm/srrr-motion@0.7.0/brand/srrr-npm.svg" width="200" height="60" alt="srrr-motion">](https://srrr-motion.vercel.app/)
+# [<img src="https://cdn.jsdelivr.net/npm/srrr-motion@0.7.1/brand/srrr-npm.svg" width="200" height="60" alt="srrr-motion">](https://srrr-motion.vercel.app/)
 
 [Documentation](https://srrr-motion.vercel.app/) · [Playground](https://srrr-motion.vercel.app/playground) · [API reference](https://srrr-motion.vercel.app/api) · [한국어](https://github.com/ige-dev/srrr-motion/blob/main/README.ko.md) · [Issues](https://github.com/ige-dev/srrr-motion/issues)
 
@@ -81,6 +81,8 @@ In the Next.js App Router, this page stays a Server Component. srrr handles gest
 | Floating question, retry or success check | [`Confirm`](https://srrr-motion.vercel.app/confirm) | `useConfirm` |
 | Validate text and time fields | [`Dialog`](https://srrr-motion.vercel.app/dialog) | `useDialog` |
 | Choose a time in a sheet or inline | [`TimePicker`](https://srrr-motion.vercel.app/time-picker) · `TimeWheel` | `useTimePicker` |
+
+Custom toast icons align with the first line of text. Long messages wrap without a visible scrollbar. If a toast or snackbar runs out of room, scroll the text to read the rest. Use `duration: 0` to keep it open until dismissed.
 
 This example saves a time in this browser after you confirm. Cancel to keep the previous time or choose Undo to restore it. The example uses browser storage only.
 

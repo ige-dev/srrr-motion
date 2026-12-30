@@ -2,6 +2,7 @@ import { StrictMode, useEffect, useState } from "react";
 export { keyboardFixture } from "./keyboard-fixture";
 export {
   feedbackFixture,
+  overflowFeedbackFixture,
   defaultFeedbackFixture,
   mountFeedbackFixture,
   controlledFeedbackFixture,

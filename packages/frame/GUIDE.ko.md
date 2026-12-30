@@ -538,6 +538,9 @@ export default function Edit() {
 ```
 
 - Toast는 새 알림으로 교체됩니다. `const job = toast("저장 중", { status: "loading" })`을 호출한 뒤 `job.update("저장 완료", { status: "success" })`로 변경하거나 `job.dismiss()`로 닫으세요. Snackbar는 앞의 알림 퇴장 후 나타납니다. 누르고 있거나 포커스가 있으면 시간이 멈춥니다. `duration: 0`은 계속 표시합니다.
+- Toast는 기본적으로 문구만 표시합니다. `icon`을 전달하면 첫 줄 글자에 맞춰 장식용 아이콘을 배치합니다. SVG와 이미지의 기본 크기는 18px이고 간격은 8px입니다. 웹폰트가 로드되면 정렬을 다시 맞춥니다.
+- 긴 알림은 자동으로 줄이 바뀌고 스크롤바는 보이지 않습니다. 본문을 밀어 나머지를 읽거나 알림 가장자리에서 밀어 닫으세요. 하단에 떠 있는 Confirm 카드도 스크롤바를 숨깁니다.
+- Dialog, TimePicker, 모달 형태의 Confirm은 기본적으로 스크롤바 없이 스크롤할 수 있습니다. 스크롤하는 동안만 표시하려면 `scrollbar="auto"`, 내용이 넘칠 때 계속 표시하려면 `scrollbar="always"`, 브라우저 기본 표시를 사용하려면 `scrollbar="native"`를 지정하세요.
 - Confirm, Dialog, TimePicker는 요청 순서대로 열리고 퇴장 후 결과를 반환합니다. 취소하면 확인창은 `false`, 폼과 시간은 `null`을 받습니다. 단독 컴포넌트에서는 `onResult`를 쓰세요.
 - `onConfirm(signal)`, `onSubmit(data, signal)`에서 false를 반환하거나 오류가 발생하면 재시도할 수 있습니다. 요청에 signal을 넘기세요. 창을 취소하면 중단 신호를 보냅니다. 입력값은 서버에서도 확인하세요.
 - 기본 `Confirm`은 배경을 계속 조작할 수 있는 하단 카드입니다. 체크를 누르거나 Enter로 확인하세요. 질문은 바깥을 누르면 닫힙니다. 오류가 나면 다시 시도할 수 있습니다. 취소 버튼이 필요하면 `cancelLabel`을 지정하세요. 배경을 막으려면 `placement="center"` 또는 `"bottom"`을 선택하세요.

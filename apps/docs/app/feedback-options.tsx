@@ -33,8 +33,8 @@ export function FeedbackOptions({
           "string",
           required,
           t(
-            "Put the complete update here. With a hook, pass the string as the first argument.",
-            "짧은 문장 하나로 결과를 안내하세요. 훅을 쓸 때는 이 문구를 첫 번째 인수로 보냅니다.",
+            "Pass the message as the first argument to the hook. Long text wraps. If space is tight, scroll the text without a visible scrollbar.",
+            "훅을 쓸 때는 첫 번째 인수로 안내 문구를 보냅니다. 긴 문구는 자동으로 줄이 바뀝니다. 공간이 부족하면 스크롤바 없이 본문을 밀어 나머지를 읽을 수 있습니다.",
           ),
           t('message="Saved to drafts"', 'message="임시 저장했어요"'),
         ],
@@ -84,12 +84,12 @@ export function FeedbackOptions({
           "true",
           toast
             ? t(
-                "Swipe up to dismiss. Disable if another gesture conflicts.",
-                "위로 밀어 닫습니다. 상단의 다른 제스처와 겹치면 끄세요.",
+                "Swipe up to dismiss. When the message scrolls, swipe from the edge of the toast or use the close button.",
+                "위로 밀어 닫습니다. 본문이 길어 스크롤되는 경우에는 토스트 가장자리에서 밀거나 닫기 버튼을 누르세요.",
               )
             : t(
-                "Swipe down to dismiss. The action button remains usable when swiping is off.",
-                "아래로 밀어 닫습니다. 꺼도 알림의 동작 버튼은 계속 사용할 수 있습니다.",
+                "Swipe down to dismiss. Start at the edge if the text scrolls. The action button also works with swipe disabled.",
+                "아래로 밀어 닫습니다. 본문이 스크롤되면 스낵바 가장자리에서 밀어 주세요. 스와이프를 꺼도 동작 버튼은 사용할 수 있습니다.",
               ),
           "swipe={false}",
         ],
@@ -99,8 +99,8 @@ export function FeedbackOptions({
           toast ? optional : t("Status icon", "상태 아이콘"),
           toast
             ? t(
-                "A toast normally shows text only, even on success. Add a custom decorative icon if useful.",
-                "토스트는 성공 상태에서도 기본적으로 문구만 보여 줍니다. 필요한 경우에만 장식용 아이콘을 더하세요.",
+                "Toasts show text by default. A custom icon aligns with the first line, even when the text wraps. SVG and image icons default to 18px with an 8px gap.",
+                "기본 토스트에는 문구만 표시합니다. 아이콘을 추가하면 여러 줄에서도 첫 줄의 글자와 나란히 정렬됩니다. SVG와 이미지의 기본 크기는 18px이고 글자와의 간격은 8px입니다.",
               )
             : t(
                 "Replace the status icon or pass null to remove it.",
@@ -682,10 +682,10 @@ export function FeedbackOptions({
               [
                 "scrollbar",
                 '"auto" | "always" | "native"',
-                '"auto"',
+                t("Hidden", "표시 안 함"),
                 t(
-                  "Choose an auto-hiding, persistent or browser scrollbar for overflowing content.",
-                  "내용이 길 때 스크롤바를 자동으로 숨기거나 항상 표시하거나 브라우저 기본값으로 사용합니다.",
+                  "Long panels scroll without a visible bar by default. Choose auto to show it while scrolling, always to keep it visible on overflow, or native for the browser default.",
+                  "기본적으로 긴 내용은 스크롤바 없이 스크롤됩니다. 스크롤 중에만 보이려면 auto, 내용이 넘칠 때 계속 보이려면 always, 브라우저 기본 표시를 쓰려면 native를 지정하세요.",
                 ),
                 'scrollbar="native"',
               ],

@@ -312,6 +312,55 @@ export const controlledFeedbackFixture = (
   </StrictMode>
 );
 
+const mapError = "지도를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 불러와 주세요.";
+const toastIcon = (
+  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20">
+    <circle cx="10" cy="10" r="10" fill="#ef4848" />
+  </svg>
+);
+const longMessage = (mapError + "\n").repeat(18) + "End";
+export const overflowFeedbackFixture = (
+  <SrrrMotionProvider lang="ko" motion="instant" sound={false} haptics={false}>
+    <Toast
+      trigger="Map error"
+      status="error"
+      message={mapError}
+      icon={toastIcon}
+      theme={{ lineHeight: 1.46 }}
+      duration={0}
+      closable={false}
+    />
+    <Toast
+      trigger="Short toast"
+      message="저장했어요."
+      icon={toastIcon}
+      duration={0}
+      closable={false}
+    />
+    <Toast
+      trigger="Custom font"
+      message={"Saved to your library.\nNext item"}
+      theme={{ fontFamily: "Arial, sans-serif", lineHeight: 1.8 }}
+      style={{ fontSize: 20 }}
+      icon={toastIcon}
+      duration={0}
+      closable={false}
+    />
+    <Toast trigger="Long toast" message={longMessage} duration={0} icon={toastIcon} />
+    <Snackbar
+      trigger="Long snackbar"
+      message={longMessage}
+      duration={0}
+      action={{ label: "Retry", onClick: () => window.changes.push("retry") }}
+    />
+    <Confirm trigger="Report" status="error" title="Error" description={longMessage} />
+    <Confirm trigger="Decision" placement="center" title="Save?" description={longMessage} />
+    <Dialog trigger="Form" className="custom" title="Edit" description={longMessage} />
+    <TimePicker trigger="Clock" title={longMessage} />
+    <Dialog trigger="Rails" scrollbar="always" title="Edit" description={longMessage} />
+  </SrrrMotionProvider>
+);
+
 // Dispatch once after the child binds its listeners, before StrictMode
 // disconnects and reconnects layout effects in development.
 function FirstWheelInput() {

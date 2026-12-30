@@ -1,6 +1,6 @@
 {
   "name": "srrr-motion",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Native-feeling gestures and spring animations for React and Next.js. Build iOS and Android-style bottom sheets, modals, drawers and swipe actions on the web.",
   "keywords": [
     "srrr",

@@ -7,7 +7,7 @@ import { useSnapMotion } from "./snap-motion.js";
 import { Frame } from "./FrameSurface.js";
 import { SegmentedControl } from "./SegmentedControl.js";
 import { surfaceStyle } from "./appearance.js";
-import { Actions, FeedbackStyles, PromptBody, promptStyles } from "./FeedbackParts.js";
+import { Actions, FeedbackStyles, PromptBody, promptPanelProps } from "./FeedbackParts.js";
 import {
   feedbackStyle,
   useFeedbackOptions,
@@ -361,7 +361,7 @@ export function TimePicker(options: TimePickerProps) {
         initialFocus={props.initialFocus ?? "dialog"}
         handleLabel={props.handleLabel ?? t.handle}
         theme={promptTheme(theme, 410)}
-        style={promptStyles(props, props.styles)}
+        {...promptPanelProps(props)}
         triggerProps={{
           ...props.triggerProps,
           disabled: disabled || props.triggerProps?.disabled,

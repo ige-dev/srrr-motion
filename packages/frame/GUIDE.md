@@ -537,6 +537,9 @@ export default function Edit() {
 ```
 
 - A new Toast replaces the previous one. Call `const job = toast("Saving", { status: "loading" })`, then `job.update("Saved", { status: "success" })` or `job.dismiss()`. A Snackbar waits until the previous one exits. Hold or focus it to pause the timer. Set `duration: 0` for a persistent action.
+- Toast shows text by default. Pass `icon` to add a decorative icon beside the first line. SVG and image icons default to 18px with an 8px gap. The alignment adjusts when a web font loads.
+- Long notifications wrap and scroll without a visible bar. Drag the text to read more, or swipe from the edge to dismiss. A floating Confirm also hides its scrollbar.
+- Dialog, TimePicker and modal Confirm panels hide scrollbars by default. To show one, pass `scrollbar="auto"` while scrolling, `scrollbar="always"` for overflowing content or `scrollbar="native"` for the browser default.
 - Confirm, Dialog and TimePicker wait their turn. Cancellation returns `false` for a decision and `null` for a form or time. Results arrive after the exit. A standalone component can use `onResult` to receive the same values.
 - Return `false` or reject in `onConfirm(signal)` or `onSubmit(data, signal)` to offer a retry. Pass the signal to your request. Cancelling a pending panel aborts the signal. Also validate inputs on your server.
 - The default `Confirm` is a non-blocking bottom card. Tap its check or press Enter to accept. Outside taps close a question. An error remains available for retry. Pass `cancelLabel` for a dedicated cancel button, or use `placement="center"` or `"bottom"` to require a modal decision.

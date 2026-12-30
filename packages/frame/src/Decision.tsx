@@ -5,7 +5,7 @@ import { Frame } from "./FrameSurface.js";
 import { FloatingConfirm } from "./FloatingConfirm.js";
 import { TimeWheel, type TimeWheelProps } from "./TimePicker.js";
 import { useBrowserLayout } from "./browser.js";
-import { Actions, Mark, PromptBody, promptStyles } from "./FeedbackParts.js";
+import { Actions, Mark, PromptBody, promptPanelProps } from "./FeedbackParts.js";
 import {
   labels,
   promptTheme,
@@ -198,7 +198,7 @@ function Decision(props: DecisionProps) {
       placement={placement === "bottom" ? "bottom" : "center"}
       handleLabel={props.handleLabel ?? text.handle}
       theme={promptTheme(theme, dialog ? 420 : 360)}
-      style={promptStyles(props, props.styles)}
+      {...promptPanelProps(props)}
       initialFocus={props.initialFocus ?? (dialog ? "auto" : "dialog")}
       onOpenChange={change}
       footer={
